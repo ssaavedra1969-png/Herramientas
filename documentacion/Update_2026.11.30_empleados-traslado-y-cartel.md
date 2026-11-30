@@ -18,7 +18,8 @@ Después el usuario detectó que Quiroz Julian seguía figurando como chofer en 
   - Resultado verificado por el pull: `PATENTE/AG719US/dni.pdf` y `PATENTE/AG719US/registro.pdf` actualizados; DNI/Registro de Quiroz movidos a `PATENTE/EMPLEADOS/efEqcA88tD64xykw6naP/` con backups `*_al 30.11.26.pdf`.
 - **Commit propio ya pusheado antes de esta parte**: `f55926f Equipos e Instrumentos: módulo, tests y manual v2.0`. Vercel deploya automáticamente por push a `main`.
 - La limpieza de `AE947GR` generó 4 commits vía la API de GitHub, ya pusheados: `bc81865 Docs: respaldo dni AE947GR`, `9d0a78e Docs: quitar dni del origen`, `5a50a86 Docs: respaldo registro AE947GR`, `66500db Docs: quitar registro del origen`. `HEAD == origin/main == 66500db` después del pull.
-- **Cambios incluidos en el commit de esta sesión**:
+- **Commit de código/tests/docs**: `9fcc0eb Empleados: cartel del chofer desplazado y desasignación sin destino` (12 archivos, 585 inserciones / 17 borrados), pusheado a `main`. El cierre documental con este hash se incluye en el commit siguiente de la sesión.
+- **Archivos incluidos en `9fcc0eb`**:
   - `lib/empleados.js`
   - `package.json`
   - `public/js/empleados.js`
@@ -26,9 +27,9 @@ Después el usuario detectó que Quiroz Julian seguía figurando como chofer en 
   - `scripts/desasignar-empleado.js`
   - `tests/empleados.test.js`
   - `views/empleados.ejs`
-  - este `Update_2026.11.30_empleados-traslado-y-cartel.md` y los índices que se actualicen.
-  - `D PATENTE/AE449YW/BACKUP/seguro_al 21.11.26.pdf` (ajeno a esta sesión; dejar afuera).
-- El usuario autorizó primero la limpieza de datos y después el commit/push. Los 4 commits de movimientos de PDF los generó el script; el código/tests/docs se commitean y pushean en esta entrega.
+  - `AGENTS.md`, `documentacion/CHANGELOG.md`, `documentacion/README.md`, `tests/README.md` y `documentacion/Update_2026.11.30_empleados-traslado-y-cartel.md`.
+- **Fuera del commit**: `D PATENTE/AE449YW/BACKUP/seguro_al 21.11.26.pdf` (ajeno a esta sesión; no se tocó).
+- El usuario autorizó primero la limpieza de datos y después el commit/push. Los 4 commits de movimientos de PDF los generó el script antes del commit de código; Vercel deploya automáticamente con cada push a `main`.
 
 ## Continuación de Equipos e Instrumentos (cierre de la sesión anterior)
 
@@ -197,9 +198,11 @@ npm test
 - `git diff --check`: sin errores; solo avisos de LF → CRLF de Git en Windows.
 - `EJS`: compila (`ejs.compile`) con el label nuevo.
 - Prueba manual del helper: `destino ocupado Quiroz Julian` y `mismo empleado null`.
-- `npm test`: **354 checks, 0 fallas** (eran 338 antes del flujo de desasignación).
-  - `test:empleados`: **56 checks, 0 fallas** (40 del cartel + 16 nuevos).
-  - El resto de las 11 suites sigue en 0 fallas.
+- `npm test`: **354 checks, 0 fallas** (eran 338 antes del flujo de desasignación). Desglose de las 11 suites:
+  - `test:escrituras` 47 · `test:negocio` 39 · `test:numeracion` 16 · `test:import` 17 · `test:deshabilitado` 30 · `test:inventario` 21 · `test:informes` 42 · `test:flota` 40 · `test:github` 9.
+  - `test:empleados` **56** (40 del cartel + 16 nuevos: 15 de `desasignarChofer` y 1 de botón en UI).
+  - `test:equipos` 37.
+  - Total: 47+39+16+17+30+21+42+40+9+56+37 = **354**.
 
 Dry-run real y aplicación:
 
