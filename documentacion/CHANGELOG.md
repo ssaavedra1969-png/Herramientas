@@ -1,6 +1,16 @@
 # CHANGELOG — Sistema de Control de Mantenimiento
 
-Cambios registrados por sesión. Última actualización: 2026-11-28.
+Cambios registrados por sesión. Última actualización: 2026-11-30.
+
+## 2026-11-30 — Empleados: cartel del chofer desplazado y desasignación sin destino
+
+- Verificación del traslado `AG388HP` → `AG719US`: Aranda quedó en la patente destino y Quiroz Julian sigue activo / Sin asignar con sus PDF en `PATENTE/EMPLEADOS/efEqcA88tD64xykw6naP/`.
+- `public/js/empleados.js` y `views/empleados.ejs`: el confirm de traslado ahora nombra al chofer desplazado y dice que quedará Sin asignar; label del checkbox aclarado; toast final con el nombre del desplazado.
+- Se detectó un espejo viejo de Quiroz en `AE947GR` (`chofer`, `empleadoId`, DNI/Registro y PDF en la patente) aunque el perfil ya estaba `patenteActual: null`.
+- `lib/empleados.js`: nueva `desasignarChofer()` con **dry-run por defecto**, búsqueda por `empleadoId` o nombre+DNI, cierre de historial, limpieza de espejos con `sinChofer: true` y respaldo de PDFs antes de quitarlos del origen.
+- `routes/empleados.js`: `POST /api/empleados/desasignar` (`verifyToken` + `requireAdmin`). UI: botón **Desasignar**. Script: `npm run desasignar:empleado -- --empleado=<ID> [--patente=<PATENTE>] [--dry-run|--apply]`.
+- Limpieza real de `AE947GR`: dry-run revisado y `--apply` autorizado; `chofer`/`empleadoId`/vencimientos vacíos, `sinChofer: true`, PDFs viejos respaldados como `*_al 30.11.26_AE947GR.pdf`. Commits de PDF `bc81865`, `9d0a78e`, `5a50a86`, `66500db`; código/tests/docs se entregan en el commit de esta sesión.
+- `npm test`: **354 checks, 0 fallas** (`test:empleados` 56). Detalle: `documentacion/Update_2026.11.30_empleados-traslado-y-cartel.md`.
 
 ## 2026-11-28 — Equipos e Instrumentos: demo, tolerancias, manual e integración (commits `ca27da3`, `22b0a46`, `2b5952c`, `2719547`)
 

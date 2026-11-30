@@ -77,11 +77,11 @@ lib/
   service-parametros.js      # Config editable de service en config/serviceParametros: defaults (21 ítems), normalización, get/guardar (verifyToken + requireAdmin en la ruta)
   mailer.js                  # enviarInforme(): Brevo (BREVO_API_KEY) → SMTP → {enviado:false,motivo}; adjunto opcional
   github-docs.js             # Lectura/escritura de PATENTE/ vía API de GitHub (listarPatenteGlobal, listarEmpleadosGlobal, cambiosDesde, leer/escribir/borrar/moverRuta; excluye EMPLEADOS del árbol de patentes)
-  empleados.js               # Perfiles de chofer por nombre+DNI, espejos en vehicles, PATENTE/EMPLEADOS/{id}/, historial y traslado con verificación antes de borrar
+  empleados.js               # Perfiles de chofer por nombre+DNI, espejos en vehicles, PATENTE/EMPLEADOS/{id}/, historial, traslado con verificación antes de borrar y desasignarChofer() sin patente destino (dry-run)
 middleware/auth.js           # verifyToken, requireAdmin, loadUser, requireAuth
 routes/
   auth.js                    # Login/session
-  empleados.js               # API /api/empleados: perfiles, documentos, historial, traslado y sincronización (POST/PUT/PATCH requieren Admin)
+  empleados.js               # API /api/empleados: perfiles, documentos, historial, traslado, sincronización y POST /desasignar (POST/PUT/PATCH requieren Admin)
   vehicles.js                # CRUD vehículos + combustible/repuestos subcolecciones + services panel + GET/PUT /api/vehicles/services/parametros
   admin.js                   # Dashboard stats, reports, backup
   informes.js                # Admin → Correos: config + vista previa + envío manual + novedades de flota (requireAdmin)
@@ -102,7 +102,7 @@ views/
   partials/footer.ejs        # Firebase init + auth-client.js
 public/js/
   auth-client.js             # Helpers: isAdmin(), getAuthHeaders(), deleteWithBackup(), etc.
-  empleados.js               # UI de Empleados: perfiles, filtros, traslado, historial, documentos y export
+  empleados.js               # UI de Empleados: perfiles, filtros, traslado, desasignar, historial, documentos y export
   dashboard.js               # Dashboard: clock, search, modales alertas, fleet health, empresas, alertas VTV/choferes
   vehicles.js                # CRUD, bulk delete, filtros, import CSV/Excel (modal edit NO cierra con click afuera)
   vehicle-detail.js          # Combustible + repuestos CRUD + reglas de service (getServiceRegla/applyReglaServicio/updateProximoKm) (sin backdrop click-to-close en modal)
@@ -126,6 +126,7 @@ scripts/
   cargar-compania-seguros.js        # Completa seguro.compania vacío (dry-run; --apply) → npm run cargar:companias
   limpiar-service-fields.js         # Recalcula proximoService* desde la subcolección services (--dry-run) → npm run limpiar:service
   inspeccionar-counters.js    # SOLO LECTURA: cómo se llaman los docs de counters y si hay internos duplicados → npm run inspect:counters
+  desasignar-empleado.js      # Desasigna perfil de todas las patentes o --patente=; dry-run por defecto, --apply escribe → npm run desasignar:empleado
 tests/
   fake-firestore.js          # Firestore falso en memoria (permite testear escrituras sin producción)
   helpers.js                 # Lo inyecta en require.cache + monta routes/*.js + reporter
@@ -136,7 +137,7 @@ tests/
   deshabilitado-orden.test.js  # Campo deshabilitado + orden de Vencimientos → npm run test:deshabilitado
   informes-config.test.js    # Config del informe, plantillas y cron → npm run test:informes (42 checks)
   informe-flota.test.js      # Novedades de flota: período, filtros, correo, pendientes y errores → npm run test:flota (40 checks)
-  empleados.test.js          # API Empleados con fake Firestore y GitHub mockeado → npm run test:empleados (35 checks)
+  empleados.test.js          # API Empleados con fake Firestore y GitHub mockeado (traslado, cartel, desasignar) → npm run test:empleados (56 checks)
   github-empleados.test.js   # Helpers PATENTE/EMPLEADOS/ y exclusión del árbol de patentes → npm run test:github (9 checks)
   inventario-casares.test.js # Import/inventario Casares → npm run test:inventario (21 checks)
   README.md                  # Cómo escribir tests + las trampas del fake
@@ -261,6 +262,8 @@ Cuando llega un PDF con todas las constancias juntas, el **procedimiento complet
 
 ## Registro de cambios recientes (para puesta al día de IA)
 
+- **Sesión 2026-11-30 (Empleados: traslado, cartel y desasignación; detalle en `documentacion/Update_2026.11.30_empleados-traslado-y-cartel.md`)** — se confirmó que el traslado `AG388HP` → `AG719US` estaba correcto y que Quiroz Julian quedó activo / Sin asignar; se ajustó el cartel del chofer desplazado y el toast final. Después se detectó un espejo viejo de Quiroz en `AE947GR` aunque su perfil ya tenía `patenteActual: null`: la causa es que `moverChofer()` solo limpia la patente de origen que recibe. Se agregó `desasignarChofer()` en `lib/empleados.js` (búsqueda por `empleadoId` o nombre+DNI, cierre de historial, `sinChofer: true`, respaldo de PDFs), `POST /api/empleados/desasignar` (Admin), botón **Desasignar** en la UI y `npm run desasignar:empleado -- --empleado=<ID> [--patente=<PATENTE>] [--dry-run|--apply]` (**dry-run por defecto**). Dry-run real revisado y `--apply` ejecutado para `AE947GR`: chofer/empleadoId/vencimientos vacíos, PDFs viejos renombrados a `*_al 30.11.26_AE947GR.pdf` en la carpeta del empleado, commits de PDF `bc81865`…`66500db`. `npm test` = **354 checks, 0 fallas** (`test:empleados` 56). No usar `POST /api/empleados/sincronizar` (dirección inversa). Código/tests/docs se commitean y pushean en esta entrega; `stash@{0}` intacto; borrado `D PATENTE/AE449YW/BACKUP/seguro_al 21.11.26.pdf` es ajeno y se deja afuera.
+
 - **Sesión 2026-11-25 (fechas de chofer dd/mm/aaaa; detalle en `documentacion/Update_2026.11.25_choferes-fechas-handoff.md`)** — corrección de visualización/carga de vencimientos de chofer: `employees/{id}` es la **fuente de verdad** y `vehicles/{id}` el espejo operativo; no usar `POST /api/empleados/sincronizar` (copia inversa). Fechas como string `dd/mm/aaaa` con parsers explícitos (`parseFecha`, `fechaParaInput`, `fechaDesdeValor`); no escribir `Timestamp` en `camposEspejo()`. Inputs de vencimiento del modal de vehículo como texto `dd/mm/aaaa`. Commit `87cdc89` pusheado/deployado, y `ce283fb` agregó doc de verificación. `npm test` = **296 checks, 0 fallas**. Pendiente manual: hard refresh y confirmación visual.
 
 - **Sesión 2026-11-21 (módulo Empleados; detalle en `documentacion/Update_2026.11.21_empleados.md`)** — nueva sección `/empleados`: perfiles de chofer por nombre + DNI en `employees`, espejos en `vehicles`, PDFs en `PATENTE/EMPLEADOS/{id}/`, historial de patentes, traslado con verificación antes de borrar, sincronización de perfiles virtuales y guardas `sinChofer` en reportes/Excel/informes (DNI y Registro “No aplica” en vehículos sin chofer). API `/api/empleados` (lectura con `verifyToken`, escrituras Admin, 409 en conflictos). Tests nuevos: `npm run test:github` (**9 checks**) y `npm run test:empleados` (**35 checks** en total actual); `npm test` pasó a 296 checks tras la sesión 11-25. No usar `npm start` si hay stash viejo pendiente; para probar escrituras usar `npm test` con el fake, no bajar `DEV_READ_ONLY=true`.
@@ -275,7 +278,7 @@ Cuando llega un PDF con todas las constancias juntas, el **procedimiento complet
 
 - **Publicación de documentos `PATENTE/` (2026-10-24; `documentacion/Update_2026.10.24.md`)** — no existe sincronización automática al guardar archivos locales. `PATENTE/Update.bat` ejecuta manualmente `npm run subir:docs`; el script hace pull fast-forward de `main`, incluye todos los cambios versionables dentro de `PATENTE/`, crea commit y push, y el push inicia el deploy Vercel. `.xlsx` está ignorado. Subir PDF no carga fecha de vencimiento: se actualiza aparte en Firestore. El botón Admin de la ficha sube directamente a GitHub con `GITHUB_TOKEN`; la lectura de listados GitHub puede tener caché de hasta 10 min. Revisar nombres `*_seg.pdf` antes de publicar: el patrón de documento reconocido es `<tipo>.<ext>` dentro de la carpeta de patente.
 
-Últimos commits relevantes: **`2719547`** (fix handlers huérfanos de Equipos e Instrumentos, 2026-11-28), **`2b5952c`** (integración real de Equipos e Instrumentos en Utilidades, 2026-11-28), **`22b0a46`** (servir Equipos e Instrumentos en Vercel, 2026-11-28), **`ca27da3`** (demo, tolerancias y manual de Equipos e Instrumentos, 2026-11-28), **`ae9ec74`** ("Fix: auth plantilla Excel, mobile centros y permisos UI", 2026-11-26), **`ce283fb`** (doc verificación choferes, 2026-11-25), **`87cdc89`** ("Choferes: vencimientos dd/mm/aaaa y handoff 2026-11-25"), **`78e16ff`** y **`d655e92`** (service, 2026-11-21), **`6e016b7`** y **`60ade3a`** (seguros 07/04/2027 + `AH657LB`, 2026-11-21). El registro de abajo es temático, no cronológico; para el detalle reciente ver `Update_2026.11.28.md`, `Update_2026.11.26.md`, `Update_2026.11.25_choferes-fechas-handoff.md`, `Update_2026.11.21_empleados.md` y `Update_2026.11.21_service-y-seguros.md`.
+Últimos commits relevantes: **`66500db`**, **`5a50a86`**, **`9d0a78e`**, **`bc81865`** (PDFs de `AE947GR`, 2026-11-30), **`f55926f`** (manual de Equipos e Instrumentos v2.0, 2026-11-30), **`2719547`** (fix handlers huérfanos de Equipos e Instrumentos, 2026-11-28), **`2b5952c`** (integración real de Equipos e Instrumentos en Utilidades, 2026-11-28), **`22b0a46`** (servir Equipos e Instrumentos en Vercel, 2026-11-28), **`ca27da3`** (demo, tolerancias y manual de Equipos e Instrumentos, 2026-11-28), **`ae9ec74`** ("Fix: auth plantilla Excel, mobile centros y permisos UI", 2026-11-26), **`ce283fb`** (doc verificación choferes, 2026-11-25), **`87cdc89`** ("Choferes: vencimientos dd/mm/aaaa y handoff 2026-11-25"), **`78e16ff`** y **`d655e92`** (service, 2026-11-21), **`6e016b7`** y **`60ade3a`** (seguros 07/04/2027 + `AH657LB`, 2026-11-21). El registro de abajo es temático, no cronológico; para el detalle reciente ver `Update_2026.11.30_empleados-traslado-y-cartel.md`, `Update_2026.11.28.md`, `Update_2026.11.26.md`, `Update_2026.11.25_choferes-fechas-handoff.md`, `Update_2026.11.21_empleados.md` y `Update_2026.11.21_service-y-seguros.md`.
 
 - **Sesión 2026-10-19 (informe semanal de vencimientos, `documentacion/Update_2026.10.19.md`)** — PDF que comparten **la web y la tarea programada**: `lib/informe-vencimientos.js` (`armarFilas()` + `generarPDF()`), `GET /api/admin/report/vencimientos/semanal/pdf` (`routes/admin.js:647`) y botón **Semanal** en la card Vencimientos. `npm run informe:vencimientos` escribe `informes/VENCIMIENTOS_SEMANAL_<fecha>.pdf` (gitignored) y lo manda por mail si hay SMTP en `.env`; la tarea **"Falpat Informe Vencimientos"** corre los viernes 08:00 (`scripts/instalar-tarea-vencimientos.bat` → `ejecutar-informe-vencimientos.bat`). Cubre **VTV, Seguro, Registro y Service** de los habilitados. **Trampa:** comentarios y tooltip dicen "vencidos + 30 días", pero el código **excluye los vencidos** (`dias < 0`) y la ventana default es **90** (route y script), no 30. A4 horizontal, **una hoja por documento + hoja de resumen**. Aparte, `e406f9f` solo agregó 6 PDF de `PATENTE/LFI597/` (sin código ni Firestore).
 

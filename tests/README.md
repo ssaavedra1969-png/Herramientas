@@ -5,7 +5,7 @@ falso en memoria. Sirven para probar POST/PUT/DELETE, validaciones, batches y
 transacciones, que con `DEV_READ_ONLY=true` no se pueden probar de otra forma.
 
 ```bash
-npm test              # 10 suites (296 checks)
+npm test              # 10 suites (354 checks)
 npm run test:escrituras
 npm run test:negocio
 npm run test:numeracion
@@ -48,7 +48,7 @@ hace falta tocar `DEV_READ_ONLY` ni hacer backup.
 | `informes-config.test.js` | Config del informe, plantillas y cron (42 checks). |
 | `informe-flota.test.js` | Novedades de flota: período, filtros, correo, pendientes y errores (40 checks). |
 | `github-empleados.test.js` | Helpers `PATENTE/EMPLEADOS/` y exclusión del árbol de patentes (9 checks). |
-| `empleados.test.js` | API Empleados con fake Firestore y GitHub mockeado (35 checks). |
+| `empleados.test.js` | API Empleados con fake Firestore y GitHub mockeado: perfiles, traslado, cartel del chofer desplazado y desasignación sin destino (56 checks). |
 
 ## Testear código de `public/js/` (sin navegador)
 

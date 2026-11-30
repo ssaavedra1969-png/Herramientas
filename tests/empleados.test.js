@@ -266,6 +266,67 @@ function perfil(nombreCompleto, dni, registro, patenteActual, id) {
   r = await req('GET', '/api/empleados/empA/documentos/dni', { as: 'user' });
   report.check('lectura autenticada de documento', r.status === 200, `status=${r.status}`);
 
+  report.section('DESASIGNAR SIN PATENTE DESTINO');
+  limpiarDatos();
+  fake.seed('employees', 'empDes', perfil('Ana Sola', '111', '222', 'ORIA', 'empDes'));
+  fake.seed('vehicles', 'vOri', vehiculo('ORIA', {
+    chofer: 'Ana Sola',
+    dni: '111',
+    registro: '222',
+    vencimientoDNI: '01/01/2030',
+    vencimientoRegistro: '02/02/2030',
+    empleadoId: 'empDes',
+    documentacion: { dni: { fechaVencimiento: '01/01/2030' }, registro: { fechaVencimiento: '02/02/2030' } }
+  }));
+  fake.seed('vehicles', 'vVieja', vehiculo('VIEJA', {
+    chofer: 'Ana Sola',
+    conductorHabitual: 'Ana Sola',
+    dni: '111',
+    registro: '222',
+    empleadoId: 'empDes'
+  }));
+  fake.seed('employees/empDes/historial', 'hDes', {
+    patente: 'ORIA',
+    interno: 'V-ORIA',
+    desde: '2026-01-01',
+    hasta: null,
+    motivo: 'Asignación',
+    creadoPor: 'Admin'
+  });
+  archivos.set('PATENTE/ORIA/dni.pdf', b64('DNI-ORIA'));
+  archivos.set('PATENTE/ORIA/registro.pdf', b64('REG-ORIA'));
+  archivos.set('PATENTE/VIEJA/dni.pdf', b64('DNI-VIEJA'));
+  archivos.set('PATENTE/VIEJA/registro.pdf', b64('REG-VIEJA'));
+
+  r = await req('POST', '/api/empleados/desasignar', { as: 'user', body: { empleadoId: 'empDes' } });
+  report.check('desasignar como Usuario -> 403', r.status === 403, `status=${r.status}`);
+
+  r = await req('POST', '/api/empleados/desasignar', { as: 'admin', body: { patente: 'ORIA' } });
+  report.check('desasignar sin empleado -> 400', r.status === 400, `status=${r.status}`);
+
+  const planeado = await empleadosLib.desasignarChofer(fake.db, { empleadoId: 'empDes' }, 'Admin', { dryRun: true });
+  report.check('dry-run lista TODAS las patentes', planeado.dryRun === true && planeado.patentes.join(',') === 'ORIA,VIEJA', JSON.stringify(planeado.patentes));
+  report.check('dry-run NO toca Firestore', fake.dump('vehicles').find(v => v.patente === 'ORIA')?.chofer === 'Ana Sola' && fake.dump('employees').find(e => e.id === 'empDes')?.patenteActual === 'ORIA', 'chofer/patenteActual intactos');
+  report.check('dry-run NO mueve PDFs', archivos.has('PATENTE/ORIA/dni.pdf') && !archivos.has('PATENTE/EMPLEADOS/empDes/dni.pdf'), [...archivos.keys()].join(','));
+
+  r = await req('POST', '/api/empleados/desasignar', { as: 'admin', body: { empleadoId: 'empDes' } });
+  report.check('desasignar sin destino -> 200', r.status === 200 && r.json?.ok === true && r.json.dryRun === false, `status=${r.status} ${JSON.stringify(r.json?.error || '')}`);
+
+  const perfilDes = fake.dump('employees').find(e => e.id === 'empDes');
+  report.check('perfil queda disponible y activo', perfilDes?.patenteActual === null && perfilDes?.activo === true, JSON.stringify(perfilDes));
+  const vehOriDes = fake.dump('vehicles').find(v => v.patente === 'ORIA');
+  const vehViejaDes = fake.dump('vehicles').find(v => v.patente === 'VIEJA');
+  report.check('todos los espejos quedan sin chofer', [vehOriDes, vehViejaDes].every(v => v.chofer === '' && v.dni === '' && v.empleadoId === undefined && v.documentacion?.dni?.sinChofer === true && v.documentacion?.registro?.noVence === true), JSON.stringify([vehOriDes, vehViejaDes]));
+  report.check('legacy conductorHabitual tambien se limpia', vehViejaDes?.conductorHabitual === '', String(vehViejaDes?.conductorHabitual));
+  report.check('historial se cierra', fake.dump('employees/empDes/historial').every(h => !!h.hasta), JSON.stringify(fake.dump('employees/empDes/historial')));
+  report.check('PDF se archiva en la carpeta del empleado', Buffer.from(archivos.get('PATENTE/EMPLEADOS/empDes/dni.pdf') || '', 'base64').toString() === 'DNI-ORIA', [...archivos.keys()].join(','));
+  report.check('PDF anterior se conserva como respaldo', [...archivos.keys()].some(k => /^PATENTE\/EMPLEADOS\/empDes\/dni_al .*_VIEJA\.pdf$/.test(k)) && Buffer.from(archivos.get([...archivos.keys()].find(k => /^PATENTE\/EMPLEADOS\/empDes\/dni_al .*_VIEJA\.pdf$/.test(k))) || '', 'base64').toString() === 'DNI-VIEJA', [...archivos.keys()].join(','));
+  report.check('PDFs salen de las patentes', !archivos.has('PATENTE/ORIA/dni.pdf') && !archivos.has('PATENTE/VIEJA/dni.pdf') && !archivos.has('PATENTE/ORIA/registro.pdf') && !archivos.has('PATENTE/VIEJA/registro.pdf'), [...archivos.keys()].join(','));
+  report.check('metadata del perfil apunta a EMPLEADOS', perfilDes?.documentos?.dni?.ruta === 'PATENTE/EMPLEADOS/empDes/dni.pdf' && perfilDes?.documentos?.registro?.presente === true, JSON.stringify(perfilDes?.documentos));
+
+  r = await req('POST', '/api/empleados/desasignar', { as: 'admin', body: { empleadoId: 'empDes', patente: 'NOEXISTE' } });
+  report.check('desasignar de patente inexistente -> 409', r.status === 409, `status=${r.status}`);
+
   report.section('GUARDAS sinChofer EN REPORTES');
   limpiarDatos();
   fake.seed('vehicles', 'vSC', vehiculo('SINCH', { documentacion: { dni: { sinChofer: true, noVence: true }, registro: { sinChofer: true, noVence: true } } }));
@@ -287,9 +348,22 @@ function perfil(nombreCompleto, dni, registro, patenteActual, id) {
   const fechaEmpleado = new Function('valor', mFecha[1]);
   report.check('tabla muestra la fecha cargada', fechaEmpleado('05/05/2029') === '05/05/2029', fechaEmpleado('05/05/2029'));
   report.check('tabla deja vacio el dato invalido', fechaEmpleado('[object Object]') === '' && fechaEmpleado('') === '' && fechaEmpleado('undefined') === '', JSON.stringify([fechaEmpleado('[object Object]'), fechaEmpleado(''), fechaEmpleado('undefined')]));
+  const mTraslado = /function choferEnPatente\(patente, idActual\) \{[\s\S]*?\n\}/.exec(jsEmpleados);
+  report.check('helper de traslado extraible del JS', !!mTraslado, String(!!mTraslado));
+  if (mTraslado) {
+    const choferEnPatente = new Function('empleadosData', mTraslado[0] + '; return choferEnPatente;')([
+      { id: 'empA', nombre: 'Aranda', patenteActual: 'ORIA' },
+      { id: 'empB', nombre: 'Quiroz Julian', patenteActual: 'DESTB' }
+    ]);
+    report.check('detecta chofer desplazado en la patente destino', choferEnPatente('destb', 'empA')?.nombre === 'Quiroz Julian', String(choferEnPatente('destb', 'empA')?.nombre));
+    report.check('no marca al mismo empleado como desplazado', choferEnPatente('DESTB', 'empB') === null, String(choferEnPatente('DESTB', 'empB')));
+  }
+  report.check('cartel de traslado avisa que queda Sin asignar', /quedará Sin asignar/.test(jsEmpleados) && /quedó Sin asignar/.test(jsEmpleados), String(/quedará Sin asignar/.test(jsEmpleados) && /quedó Sin asignar/.test(jsEmpleados)));
   let vistaOk = true;
   try { require('ejs').compile(vistaEmpleados, { filename: rutaVista }); } catch { vistaOk = false; }
   report.check('vista compila y tiene las 2 columnas', vistaOk && /Venc\. DNI/.test(vistaEmpleados) && /Venc\. Registro/.test(vistaEmpleados) && /colspan="9"/.test(vistaEmpleados), String(vistaOk));
+  report.check('modal de traslado menciona reemplazar chofer', /Reemplazar chofer, DNI y Registro/.test(vistaEmpleados), String(/Reemplazar chofer, DNI y Registro/.test(vistaEmpleados)));
+  report.check('UI tiene boton de desasignar', /desasignarEmpleado\(/.test(jsEmpleados) && /\/api\/empleados\/desasignar/.test(jsEmpleados), String(/desasignarEmpleado\(/.test(jsEmpleados)));
 
   report.done();
 })().catch(e => { console.error(e); process.exit(1); });

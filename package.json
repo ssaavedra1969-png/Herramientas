@@ -22,6 +22,7 @@
     "completar:vencimientos-empleados": "node scripts/completar-vencimientos-empleados.js",
     "cargar:companias": "node scripts/cargar-compania-seguros.js",
     "limpiar:service": "node scripts/limpiar-service-fields.js",
+    "desasignar:empleado": "node scripts/desasignar-empleado.js",
     "test": "npm run test:escrituras && npm run test:negocio && npm run test:numeracion && npm run test:import && npm run test:deshabilitado && npm run test:inventario && npm run test:informes && npm run test:flota && npm run test:github && npm run test:empleados && npm run test:equipos",
     "test:github": "node tests/github-empleados.test.js",
     "test:empleados": "node tests/empleados.test.js",

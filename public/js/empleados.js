@@ -151,6 +151,7 @@ function renderEmpleados() {
       if (e.id) {
         acciones.push(`<button type="button" onclick="editarEmpleado('${escEmp(e.id)}')" class="${accionCls}" title="Editar"><svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-5M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4Z"/></svg>Editar</button>`);
         acciones.push(`<button type="button" onclick="abrirTraslado('${escEmp(e.id)}')" class="${accionCls}" title="Trasladar"><svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-6-6 6 6-6 6"/></svg>Trasladar</button>`);
+        if ((e.patentes || []).length) acciones.push(`<button type="button" onclick="desasignarEmpleado('${escEmp(e.id)}')" class="${accionCls}" title="Desasignar"><svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2-11H7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Z"/></svg>Desasignar</button>`);
       } else {
         acciones.push(`<button type="button" onclick="sincronizarEmpleados()" class="${accionCls}" title="Crear perfil desde los vehículos"><svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 11a8.1 8.1 0 0 0-15.5-2M4 4v5h5M4 13a8.1 8.1 0 0 0 15.5 2M20 20v-5h-5"/></svg>Sincronizar</button>`);
       }
@@ -266,6 +267,15 @@ async function sincronizarEmpleados() {
   }
 }
 
+function choferEnPatente(patente, idActual) {
+  const destino = String(patente || '').trim().toUpperCase();
+  if (!destino) return null;
+  return empleadosData.find(e =>
+    String(e.id || '') !== String(idActual || '') &&
+    String(e.patenteActual || '').toUpperCase() === destino
+  ) || null;
+}
+
 function abrirTraslado(ref) {
   if (!isAdmin()) return showToast('No tenés permisos para esta acción', 'error');
   const e = resolverEmpleado(ref);
@@ -287,9 +297,16 @@ async function confirmarTraslado() {
   const patenteOrigen = document.getElementById('emp-traslado-origen').value.trim().toUpperCase();
   const reemplazar = document.getElementById('emp-traslado-reemplazar').checked;
   if (!id || !patenteDestino) return showToast('Seleccioná la patente destino', 'error');
+  const desplazado = choferEnPatente(patenteDestino, id);
+  const nombreDesplazado = escEmp(desplazado?.nombre || 'El chofer asignado');
+  const avisoDesplazado = desplazado
+    ? (reemplazar
+      ? `<br><br><span class="text-amber-300 font-semibold">${nombreDesplazado}</span> quedará Sin asignar; sus documentos DNI y Registro se guardarán en su carpeta de empleado.`
+      : `<br><br><span class="text-amber-300 font-semibold">${nombreDesplazado}</span> está asignado a ${escEmp(patenteDestino)}. Marcá «Reemplazar» para desplazarlo.`)
+    : '';
   const confirmacion = await Swal.fire({
     title: 'Confirmar traslado',
-    html: `Se moverá al empleado de <strong>${escEmp(patenteOrigen || '—')}</strong> a <strong>${escEmp(patenteDestino)}</strong>, junto con sus documentos DNI y Registro.`,
+    html: `Se moverá al empleado de <strong>${escEmp(patenteOrigen || '—')}</strong> a <strong>${escEmp(patenteDestino)}</strong>, junto con sus documentos DNI y Registro.${avisoDesplazado}`,
     icon: 'warning',
     showCancelButton: true,
     confirmButtonText: 'Trasladar',
@@ -313,7 +330,46 @@ async function confirmarTraslado() {
     }
     if (!res.ok) throw new Error(data.error || 'HTTP ' + res.status);
     hideModal('modal-traslado');
-    showToast('Traslado realizado');
+    const nombreMovido = String(data.empleado?.nombre || '').trim();
+    const nombreDesplazadoReal = String(data.desplazado?.nombre || (desplazado && desplazado.nombre) || '').trim();
+    let mensaje = 'Traslado realizado';
+    if (nombreMovido) mensaje += `: ${nombreMovido} → ${patenteDestino}`;
+    if (nombreDesplazadoReal) mensaje += `. ${nombreDesplazadoReal} quedó Sin asignar`;
+    showToast(mensaje);
+    await cargarEmpleados();
+  } catch (err) {
+    showToast('Error: ' + err.message, 'error');
+  }
+}
+
+async function desasignarEmpleado(ref) {
+  if (!isAdmin()) return showToast('No tenés permisos para esta acción', 'error');
+  const e = resolverEmpleado(ref);
+  if (!e) return showToast('No se encontró el empleado', 'error');
+  if (!e.id) return showToast('Sincronizá este perfil antes de desasignarlo', 'error');
+  const patentes = [...new Set((e.patentes || []).map(p => p.patente).filter(Boolean))];
+  if (!patentes.length) return showToast('El empleado ya no figura en ninguna patente', 'error');
+  const confirmacion = await Swal.fire({
+    title: 'Desasignar empleado',
+    html: `<strong>${escEmp(e.nombre || '—')}</strong> quedará <span class="text-amber-300 font-semibold">Sin asignar / Disponible</span>.<br><br>Se limpiarán ${patentes.map(p => `<strong>${escEmp(p)}</strong>`).join(', ')} y sus documentos DNI y Registro se guardarán en la carpeta del empleado.`,
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonText: 'Desasignar',
+    cancelButtonText: 'Cancelar'
+  });
+  if (!confirmacion.isConfirmed) return;
+  try {
+    const headers = await getAuthHeaders();
+    const res = await fetch('/api/empleados/desasignar', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ empleadoId: e.id })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'HTTP ' + res.status);
+    const nombre = String(data.empleado?.nombre || e.nombre || '').trim();
+    const lista = Array.isArray(data.patentes) && data.patentes.length ? data.patentes.join(', ') : patentes.join(', ');
+    showToast(`${nombre || 'Empleado'} desasignado de ${lista}. Quedó Sin asignar`);
     await cargarEmpleados();
   } catch (err) {
     showToast('Error: ' + err.message, 'error');

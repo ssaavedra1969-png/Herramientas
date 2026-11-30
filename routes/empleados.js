@@ -99,6 +99,16 @@ router.post('/mover', verifyToken, requireAdmin, async (req, res) => {
   }
 });
 
+router.post('/desasignar', verifyToken, requireAdmin, async (req, res) => {
+  try {
+    const resultado = await empleados.desasignarChofer(db, req.body || {}, actor(req));
+    invalidarCachesRelacionados();
+    res.json({ ok: true, ...resultado });
+  } catch (error) {
+    responderError(res, error);
+  }
+});
+
 router.post('/sincronizar', verifyToken, requireAdmin, async (req, res) => {
   try {
     const resultado = await empleados.sincronizarDesdeVehiculos(db, actor(req));
