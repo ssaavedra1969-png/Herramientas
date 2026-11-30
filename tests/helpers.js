@@ -27,8 +27,8 @@ require.cache[fbPath] = {
 // Los usuarios tienen que existir antes de los tests: en producción el primer
 // usuario que se autentica se vuelve Admin (ensureFirstAdmin, auth.js:12), y
 // eso rompería los tests de roles.
-fake.seed('users', 'u-admin', { role: 'Admin', displayName: 'Admin', email: 'admin@local.dev' });
-fake.seed('users', 'u-user', { role: 'Usuario', displayName: 'User', email: 'user@local.dev' });
+fake.seed('users', 'u-admin', { role: 'Admin', displayName: 'Admin', email: 'admin@local.dev', responsable: 'Administración' });
+fake.seed('users', 'u-user', { role: 'Usuario', displayName: 'Laboratorio', email: 'user@local.dev', responsable: 'Laboratorio' });
 
 const express = require(path.join(ROOT, 'node_modules/express'));
 const app = express();
@@ -37,6 +37,7 @@ app.use('/api/centros', require(path.join(ROOT, 'routes/centros.js')));
 app.use('/api/vehicles', require(path.join(ROOT, 'routes/vehicles.js')));
 app.use('/api/admin', require(path.join(ROOT, 'routes/admin.js')));
 app.use('/api/empleados', require(path.join(ROOT, 'routes/empleados.js')));
+app.use('/api/equipos-instrumentos', require(path.join(ROOT, 'routes/equipos-instrumentos.js')));
 
 const server = app.listen(0);
 const URL = (p) => `http://127.0.0.1:${server.address().port}${p}`;

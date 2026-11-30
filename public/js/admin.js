@@ -31,7 +31,7 @@ function initRealtimeListener() {
   }, (error) => {
     console.error('Error loading users:', error);
     document.getElementById('users-table-body').innerHTML =
-      '<tr><td colspan="5" class="text-center py-8 text-red-500">Error al cargar usuarios</td></tr>';
+      '<tr><td colspan="6" class="text-center py-8 text-red-500">Error al cargar usuarios</td></tr>';
     showLoading(false);
   });
 }
@@ -41,7 +41,7 @@ function renderUsers(users) {
   if (!tbody) return;
 
   if (users.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="5" class="text-center py-8 text-gray-400">No hay usuarios registrados</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="6" class="text-center py-8 text-gray-400">No hay usuarios registrados</td></tr>';
     return;
   }
 
@@ -56,6 +56,7 @@ function renderUsers(users) {
         <td class="py-3 pr-3 font-medium">${u.displayName || '—'} ${isCurrentUser ? '<span class="text-xs text-blue-500 ml-1">(tú)</span>' : ''}</td>
         <td class="py-3 pr-3">${u.email || '—'}</td>
         <td class="py-3 pr-3"><span class="status-badge" style="${roleStyle}">${u.role || 'Usuario'}</span></td>
+        <td class="py-3 pr-3">${u.responsable || '—'}</td>
         <td class="py-3 pr-3 text-xs">${formatDate(u.createdAt)}</td>
         <td class="py-3 no-print flex gap-2">
           <button onclick="viewUser('${u.id}')" class="text-[#8b9bb4] hover:text-[#ffffff]" title="Ver detalle">
@@ -90,6 +91,7 @@ function openUserModal(userId) {
   document.getElementById('user-display-name').textContent = user.displayName || '—';
   document.getElementById('user-email').textContent = user.email || '—';
   document.getElementById('user-role').value = user.role || 'Usuario';
+  document.getElementById('user-responsable').value = user.responsable || '';
 
   showModal('modal-usuario');
 }
@@ -120,6 +122,7 @@ function viewUser(userId) {
     { label: 'Nombre', value: user.displayName || '—' },
     { label: 'Email', value: user.email || '—' },
     { label: 'Rol', value: user.role || 'Usuario' },
+    { label: 'Responsable', value: user.responsable || 'Sin asignar' },
     { label: 'Registrado', value: formatDate(user.createdAt) },
     { label: 'Último ingreso', value: formatDate(user.lastLoginAt) || '—' },
     { label: 'UID', value: user.id }
@@ -187,6 +190,7 @@ async function saveUserRole(e) {
 
   const userId = document.getElementById('user-id').value;
   const newRole = document.getElementById('user-role').value;
+  const newResponsable = document.getElementById('user-responsable').value;
 
   if (!userId) return;
 
@@ -194,11 +198,13 @@ async function saveUserRole(e) {
     showLoading(true);
     await db.collection('users').doc(userId).update({
       role: newRole,
+      responsable: newResponsable,
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
     });
-    showToast('Rol actualizado exitosamente');
+    showToast('Usuario actualizado exitosamente');
     if (userId === currentUser?.uid) {
       currentUserData.role = newRole;
+      currentUserData.responsable = newResponsable;
     }
     closeUserModal();
   } catch (error) {

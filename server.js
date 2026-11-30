@@ -1,5 +1,64 @@
 require('dotenv').config();
 
+function sembrarEjemplos(fake) {
+  const por = 'Laboratorio Local · Laboratorio';
+  const en = '2026-11-30T09:00:00.000Z';
+  const base = { activo: true, creadoPor: por, creadoEn: en, actualizadoPor: '', actualizadoEn: null };
+  const equipos = [
+    { codigo: 'MED-001', nombre: 'Balanza Moretti', planta: 'Luján', sector: 'Laboratorio', marcaModelo: 'Moretti M-30', numeroSerie: 'SER-001', rango: '0 a 30 kg', resolucion: '1 g', tolerancia: 0.1, estado: 'en uso', pruebas: ['Peso'] },
+    { codigo: 'MED-002', nombre: 'Balanza UTEST', planta: 'Luján', sector: 'Laboratorio', marcaModelo: 'UTW-600', numeroSerie: 'SER-002', rango: '0 a 600 g', resolucion: '0,1 g', tolerancia: 0.1, estado: 'en uso', pruebas: ['Peso'] },
+    { codigo: 'MED-003', nombre: 'Prensa Cosacob', planta: 'Campana', sector: 'Laboratorio', marcaModelo: 'UTC-2000', numeroSerie: 'SER-003', rango: '0 a 2000 kN', resolucion: '1 kN', tolerancia: 0.5, estado: 'en uso', pruebas: ['Presión'] },
+    { codigo: 'MED-004', nombre: 'Balanza Casilda', planta: 'Campana', sector: 'Balanza', marcaModelo: 'Casilda B-50', numeroSerie: 'SER-004', rango: '0 a 50 kg', resolucion: '2 g', tolerancia: 0.1, estado: 'en uso', pruebas: ['Peso'] },
+    { codigo: 'MED-005', nombre: 'Dosificadora Luján', planta: 'Luján', sector: 'Laboratorio', marcaModelo: 'Dos-200', numeroSerie: 'SER-005', rango: '0 a 200 kg', resolucion: '5 g', tolerancia: 0.2, estado: 'fuera de servicio', pruebas: ['Peso'] }
+  ];
+  equipos.forEach((e, i) => {
+    const id = 'eq-ejemplo-' + (i + 1);
+    fake.seed('equiposInstrumentos', id, Object.assign({}, base, e));
+    fake.db.collection('equiposInstrumentos').doc(id).collection('auditoria').add({ campo: 'creacion', antes: null, despues: e.codigo, por, en });
+  });
+  const mantenimientos = [
+    { parte: 'mant', codigo: 'MANT-001', equipoId: 'eq-ejemplo-1', equipo: 'Balanza Moretti', tipoMant: 'Calibración', fecha: '2026-11-10', periodicidad: 90, docs: ['calibracion_moretti.pdf'], calibracionExterna: false, laboratorioCalibrador: '', estado: 'Apto' },
+    { parte: 'mant', codigo: 'MANT-002', equipoId: 'eq-ejemplo-2', equipo: 'Balanza UTEST', tipoMant: 'Mantenimiento Preventivo', fecha: '2026-11-05', periodicidad: 90, docs: ['preventivo_utest.pdf'], calibracionExterna: false, laboratorioCalibrador: '', estado: 'Apto' },
+    { parte: 'mant', codigo: 'MANT-003', equipoId: 'eq-ejemplo-5', equipo: 'Dosificadora Luján', tipoMant: 'Mantenimiento Correctivo', fecha: '2026-11-28', periodicidad: 90, docs: ['correctivo_dosificadora.pdf'], calibracionExterna: false, laboratorioCalibrador: '', falla: 'Dosificación fuera de rango', causa: 'Tornillo de ajuste flojo', accionCorrectiva: 'Ajuste y verificación con pesa patrón', fechaVueltaServicio: '2026-11-28', estado: 'Apto' },
+    { parte: 'mant', codigo: 'MANT-004', equipoId: 'eq-ejemplo-3', equipo: 'Prensa Cosacob', tipoMant: 'Chequeo de sensores', fecha: '2026-11-20', periodicidad: 60, docs: ['sensores_cosacob.pdf'], calibracionExterna: false, laboratorioCalibrador: '', estado: 'Apto' },
+    { parte: 'mant', codigo: 'MANT-005', equipoId: 'eq-ejemplo-4', equipo: 'Balanza Casilda', tipoMant: 'Calibración', fecha: '2026-11-15', periodicidad: 90, docs: ['calibracion_casilda.pdf'], calibracionExterna: true, laboratorioCalibrador: 'Laboratorio externo SRL', estado: 'Apto' }
+  ];
+  mantenimientos.forEach((r, i) => {
+    const id = 'mant-ejemplo-' + (i + 1);
+    fake.seed('eqRegistros', id, Object.assign({}, base, r));
+    fake.db.collection('eqRegistros').doc(id).collection('auditoria').add({ campo: 'creacion', antes: null, despues: r.codigo, por, en });
+  });
+  const pruebas = [
+    { parte: 'prueba', codigo: 'PRUEBA-001', equipoId: 'eq-ejemplo-1', equipo: 'Balanza Moretti', prueba: 'Peso', fecha: '2026-11-29', periodicidad: 30, docs: ['peso_moretti.pdf'], resultado: 20.02, referencia: 20, desviacion: 0.02, estado: 'Apto', fueraDeServicio: false, origen: 'pesa patrón' },
+    { parte: 'prueba', codigo: 'PRUEBA-002', equipoId: 'eq-ejemplo-2', equipo: 'Balanza UTEST', prueba: 'Peso', fecha: '2026-11-29', periodicidad: 30, docs: ['peso_utest.pdf'], resultado: 9.99, referencia: 10, desviacion: 0.01, estado: 'Apto', fueraDeServicio: false, origen: 'pesa patrón' },
+    { parte: 'prueba', codigo: 'PRUEBA-003', equipoId: 'eq-ejemplo-3', equipo: 'Prensa Cosacob', prueba: 'Presión', fecha: '2026-11-28', periodicidad: 30, docs: ['presion_cosacob.pdf'], resultado: 250, referencia: 250, desviacion: 0, estado: 'Apto', fueraDeServicio: false, origen: 'prensa' },
+    { parte: 'prueba', codigo: 'PRUEBA-004', equipoId: 'eq-ejemplo-4', equipo: 'Balanza Casilda', prueba: 'Peso', fecha: '2026-11-27', periodicidad: 30, docs: ['peso_casilda.pdf'], resultado: 50.05, referencia: 50, desviacion: 0.05, estado: 'Apto', fueraDeServicio: false, origen: 'pesa patrón' },
+    { parte: 'prueba', codigo: 'PRUEBA-005', equipoId: 'eq-ejemplo-5', equipo: 'Dosificadora Luján', prueba: 'Peso', fecha: '2026-11-30', periodicidad: 30, docs: ['peso_dosificadora.pdf'], resultado: 25.8, referencia: 25, desviacion: 0.8, estado: 'No apto', fueraDeServicio: true, origen: 'pesa patrón', accionTomada: 'Recalibrar y verificar con pesa patrón', impactoEnsayos: 'Revisar ensayos del 25/11/2026', afectaProducto: true, noConformidad: 'NC-2026-015' }
+  ];
+  pruebas.forEach((r, i) => {
+    const id = 'prueba-ejemplo-' + (i + 1);
+    fake.seed('eqRegistros', id, Object.assign({}, base, r));
+    fake.db.collection('eqRegistros').doc(id).collection('auditoria').add({ campo: 'creacion', antes: null, despues: r.codigo, por, en });
+  });
+}
+
+if (process.env.EI_LOCAL_TEST === 'true') {
+  const fbPath = require.resolve('./config/firebase.js');
+  const { makeFake } = require('./tests/fake-firestore');
+  const fake = makeFake();
+  fake.seed('users', 'u-admin', { role: 'Admin', displayName: 'Admin Local', email: 'admin@local.dev', responsable: 'Administración' });
+  fake.seed('users', 'u-user', { role: 'Usuario', displayName: 'Laboratorio Local', email: 'user@local.dev', responsable: 'Laboratorio' });
+  sembrarEjemplos(fake);
+  require.cache[fbPath] = {
+    id: fbPath,
+    filename: fbPath,
+    loaded: true,
+    exports: { db: fake.db, admin: fake.admin, auth: fake.auth, clientConfig: { devReadOnly: false, env: 'test', eiLocalTest: true } },
+    children: [],
+    paths: []
+  };
+}
+
 const express = require('express');
 const path = require('path');
 const fs = require('fs');
@@ -19,6 +78,7 @@ const adminRoutes = require('./routes/admin');
 const cronRoutes = require('./routes/cron');
 const informesRoutes = require('./routes/informes');
 const empleadosRoutes = require('./routes/empleados');
+const equiposInstrumentosRoutes = require('./routes/equipos-instrumentos');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -95,6 +155,7 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/cron', cronRoutes);
 app.use('/api/informes', informesRoutes);
 app.use('/api/empleados', empleadosRoutes);
+app.use('/api/equipos-instrumentos', equiposInstrumentosRoutes);
 
 app.get('/login', (req, res) => {
   if (res.locals.currentUser) return res.redirect('/dashboard');
@@ -226,7 +287,8 @@ app.get('/equipos-instrumentos', requireAuth, (req, res) => {
     page: 'equipos-instrumentos',
     clientConfig: res.locals.clientConfig,
     currentUser: res.locals.currentUser,
-    currentUserData: res.locals.currentUserData
+    currentUserData: res.locals.currentUserData,
+    eiLocalTest: process.env.EI_LOCAL_TEST === 'true'
   });
 });
 
