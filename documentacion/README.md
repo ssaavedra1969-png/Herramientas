@@ -307,8 +307,10 @@ de vencimientos ni el cron de los lunes: usa los **mismos destinatarios** y el
   haya novedades**, si hay documentación pendiente para reportar. Si no hay ni
   novedades ni pendientes responde **409**; si faltan destinatarios, **400**.
 - **GitHub estricto**: si `GITHUB_TOKEN` falta o la API falla, **no envía** y
-  avisa (antes que omitir documentación en silencio). Si hay más de 25 commits
-  de `PATENTE/` en el período, pide enviar más seguido para no perder cambios.
+  avisa (antes que omitir documentación en silencio). El listado de commits de
+  `PATENTE/` se pagina (100 por página, hasta 500) y se procesan todos; el
+  detalle de los que no traen `files` se consulta en lotes de 8. Recién con
+  500 o más commits pide enviar más seguido.
 - **Datos cargados por script**: `npm run cargar:vencimientos` actualiza
   `updatedAt` solo cuando la fecha realmente cambió (si no, no ensucia el
   resumen). El resto de las cargas hechas desde la web ya escribe `updatedAt`.

@@ -30,7 +30,15 @@ function nombreBase(ruta) {
   return ruta.split('/').pop();
 }
 
-const estado = { archivos: new Map(), llamadas: [], fallarVerificacion: false };
+const estado = {
+  archivos: new Map(),
+  llamadas: [],
+  fallarVerificacion: false,
+  commits: [],
+  commitsPorPagina: null,
+  detallesCommits: {},
+  fallarCommits: false
+};
 
 const arbol = [
   { type: 'blob', path: 'PATENTE/AB123CD/titulo.pdf' },
@@ -44,6 +52,10 @@ function reiniciar() {
   estado.archivos.set('PATENTE/EMPLEADOS/e1/registro.pdf', Buffer.from('REGISTRO').toString('base64'));
   estado.llamadas = [];
   estado.fallarVerificacion = false;
+  estado.commits = [{ sha: 'c1', files: [{ filename: 'PATENTE/EMPLEADOS/e1/dni.pdf' }] }];
+  estado.commitsPorPagina = null;
+  estado.detallesCommits = {};
+  estado.fallarCommits = false;
 }
 
 global.fetch = async (url, opts = {}) => {
@@ -56,7 +68,14 @@ global.fetch = async (url, opts = {}) => {
   }
   if (u.includes('/git/trees/main')) return respuesta(200, { tree: arbol, truncated: false });
   if (u.includes('/commits?path=PATENTE')) {
-    return respuesta(200, [{ sha: 'c1', files: [{ filename: 'PATENTE/EMPLEADOS/e1/dni.pdf' }] }]);
+    if (estado.fallarCommits) return respuesta(503, {});
+    const page = Number(new URL(u).searchParams.get('page') || 1);
+    if (estado.commitsPorPagina) return respuesta(200, estado.commitsPorPagina[page] || []);
+    return respuesta(200, estado.commits);
+  }
+  if (u.includes('/commits/')) {
+    const sha = decodeURIComponent(u.split('/').pop());
+    return respuesta(200, { files: estado.detallesCommits[sha] || [] });
   }
 
   const m = /\/contents\/(.+)$/.exec(u);
@@ -188,6 +207,54 @@ global.fetch = async (url, opts = {}) => {
     reiniciar();
     const cambios = await gh.cambiosDesde('2026-01-01', { estricto: true });
     assert.deepStrictEqual(Object.keys(cambios), []);
+  });
+
+  await t('cambiosDesde procesa más de 25 commits sin error', async () => {
+    reiniciar();
+    estado.commits = Array.from({ length: 30 }, (_, i) => ({
+      sha: 'c' + i,
+      files: [{ filename: 'PATENTE/AB123CD/dni.pdf' }]
+    }));
+    estado.commits.push({ sha: 'c30', files: [{ filename: 'PATENTE/XY999ZZ/seguro.pdf' }] });
+    const cambios = await gh.cambiosDesde('2026-01-01', { estricto: true });
+    assert.deepStrictEqual(Object.keys(cambios).sort(), ['AB123CD', 'XY999ZZ']);
+    assert.strictEqual(cambios.AB123CD.has('dni'), true);
+    assert.strictEqual(cambios.XY999ZZ.has('seguro'), true);
+  });
+
+  await t('cambiosDesde pagina el listado de commits', async () => {
+    reiniciar();
+    estado.commitsPorPagina = {
+      1: Array.from({ length: 100 }, (_, i) => ({
+        sha: 'p1-' + i,
+        files: [{ filename: 'PATENTE/AB123CD/titulo.pdf' }]
+      })),
+      2: [{ sha: 'p2-1', files: [{ filename: 'PATENTE/ZZ111AA/vtv.pdf' }] }]
+    };
+    const cambios = await gh.cambiosDesde('2026-01-01', { estricto: true });
+    assert.strictEqual(cambios.ZZ111AA && cambios.ZZ111AA.has('vtv'), true);
+    assert.strictEqual(estado.llamadas.some(l => l.url.includes('page=2')), true);
+  });
+
+  await t('cambiosDesde consulta el detalle de commits sin files', async () => {
+    reiniciar();
+    estado.commits = [{ sha: 'det1' }];
+    estado.detallesCommits = { det1: [{ filename: 'PATENTE/AB123CD/seguro.pdf' }] };
+    const cambios = await gh.cambiosDesde('2026-01-01', { estricto: true });
+    assert.strictEqual(cambios.AB123CD && cambios.AB123CD.has('seguro'), true);
+    assert.strictEqual(estado.llamadas.some(l => l.url.includes('/commits/det1')), true);
+  });
+
+  await t('cambiosDesde sigue fallando si GitHub no responde (estricto)', async () => {
+    reiniciar();
+    estado.fallarCommits = true;
+    let error = null;
+    try {
+      await gh.cambiosDesde('2026-01-01', { estricto: true });
+    } catch (e) {
+      error = e;
+    }
+    assert.ok(error && /no permitió consultar/.test(error.message), String(error && error.message));
   });
 
   console.log('\n================================');

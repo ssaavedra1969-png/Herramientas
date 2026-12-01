@@ -269,9 +269,10 @@ faltan destinatarios, **400**.
 
 **Qué incluye:** vehículos con `createdAt`/`fechaAlta` o `updatedAt` dentro del
 período (`Alta` / `Datos actualizados`, sin deshabilitados) y documentos de
-`PATENTE/{patente}/{tipo}.ext` tocados según los commits de GitHub. Con más de
-**25 commits** de `PATENTE/` en el período pide enviar más seguido para no omitir
-cambios.
+`PATENTE/{patente}/{tipo}.ext` tocados según los commits de GitHub. Desde el
+2026-12-01 el listado se pagina y se procesan todos los commits (tope de
+seguridad 500), sin el límite viejo de 25; si GitHub falla o se llega al tope,
+sigue avisando para no omitir documentación.
 
 **Orden del correo:** primero **Datos cargados** agrupados por **patente**
 (Alta / Datos actualizados + documentos actualizados de esa patente); al final
