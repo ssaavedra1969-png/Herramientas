@@ -296,6 +296,32 @@ function perfil(nombreCompleto, dni, registro, patenteActual, id) {
   r = await req('GET', '/api/empleados/empA/documentos/dni', { as: 'user' });
   report.check('lectura autenticada de documento', r.status === 200, `status=${r.status}`);
 
+  report.section('LECTURA CON PERFIL SIN RUTA');
+  limpiarDatos();
+  archivos.set('PATENTE/HOA036/dni.pdf', b64('DNI-ZANNI'));
+  archivos.set('PATENTE/HOA036/registro.pdf', b64('REG-ZANNI'));
+  const perfilZanni = perfil('Zanni Eduardo', '25023205', 'RZ', 'HOA036', 'zanni');
+  perfilZanni.documentos = {
+    dni: { ruta: null, presente: false },
+    registro: { ruta: null, presente: false }
+  };
+  fake.seed('employees', 'zanni', perfilZanni);
+  fake.seed('vehicles', 'vZanni', vehiculo('HOA036', { chofer: 'Zanni Eduardo', dni: '25023205', registro: 'RZ', empleadoId: 'zanni' }));
+
+  r = await req('GET', '/api/empleados/zanni/documentos/dni', { as: 'user' });
+  report.check('lectura usa la patente actual si el perfil no tiene ruta', r.status === 200, `status=${r.status}`);
+  r = await req('GET', '/api/empleados/zanni/documentos/registro', { as: 'user' });
+  report.check('lectura de registro usa la patente actual', r.status === 200, `status=${r.status}`);
+
+  report.section('LECTURA CON RUTA VIEJA EN EL PERFIL');
+  limpiarDatos();
+  archivos.set('PATENTE/NUEVA/dni.pdf', b64('DNI-ACTUAL'));
+  const perfilRutaVieja = perfil('Ruta Vieja', '555', 'R5', 'NUEVA', 'vieja');
+  perfilRutaVieja.documentos.dni = { ruta: 'PATENTE/ANTIGUA/dni.pdf', presente: false };
+  fake.seed('employees', 'vieja', perfilRutaVieja);
+  r = await req('GET', '/api/empleados/vieja/documentos/dni', { as: 'user' });
+  report.check('lectura cae a la patente actual si la ruta guardada no existe', r.status === 200, `status=${r.status}`);
+
   report.section('ASIGNAR EMPLEADO NUEVO SIN PATENTE DE ORIGEN');
   limpiarDatos();
   archivos.set('PATENTE/EMPLEADOS/empNuevo/dni.pdf', b64('DNI-NUEVO'));

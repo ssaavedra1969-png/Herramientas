@@ -12,6 +12,8 @@ Cambios registrados por sesión. Última actualización: 2026-12-01.
 - `npm test`: **368 checks, 0 fallas** (`test:empleados` 70). Sin escrituras en Firestore; publicado el 2026-12-01. Detalle en `documentacion/Update_2026.11.30_empleados-traslado-y-cartel.md`.
 - Novedades de flota: se quitó el bloqueo por **>25 commits** de `PATENTE/`. `lib/github-docs.js` pagina el listado (100 por página, hasta 500), usa los `files` que vienen en cada commit y consulta los detalles faltantes en lotes de 8; si GitHub falla o se alcanza el tope, sigue avisando en modo estricto para no omitir documentos.
 - Verificación real de solo lectura: desde `ultimoEnvio=2026-11-21T14:49:06Z` hay **32 commits** (antes daban error); ahora devuelve **30 patentes / 41 tipos** en ~6,5 s. `npm run test:github` = **13 OK**; `npm test` = **372 checks, 0 fallas**.
+- Empleados: al querer ver DNI/Registro de **Zanni Eduardo** (`55tEy3D58MtSRJ91Q2OI`) daba `Error: Documento no encontrado`. Su perfil tiene `patenteActual: HOA036` pero `documentos.dni|registro.ruta: null`; la tabla igual marcaba los documentos como presentes porque los PDF están en `PATENTE/HOA036/`. `obtenerDocumentoEmpleado()` ahora iguala a la UI: prueba la ruta guardada y, si falta o no sirve, cae a `PATENTE/{patenteActual}/{tipo}` con `leerRuta(..., {tipo})`.
+- Verificación real de solo lectura: `dni.pdf` (306.590 bytes) y `registro.pdf` (274.592 bytes) se leen bien. `test:empleados` = **73 OK**; `npm test` = **375 checks, 0 fallas**. Sin escrituras en Firestore.
 
 ## 2026-11-30 — Empleados: cartel del chofer desplazado y desasignación sin destino (commit `9fcc0eb`)
 
