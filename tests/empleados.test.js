@@ -68,6 +68,7 @@ global.fetch = async (url, opts = {}) => {
 };
 
 const { fake, req, makeReporter } = require('./helpers');
+const { Timestamp } = require('./fake-firestore');
 const empleadosLib = require('../lib/empleados');
 const vehiculoRoutes = require('../routes/vehicles');
 const adminRoutes = require('../routes/admin');
@@ -226,6 +227,35 @@ function perfil(nombreCompleto, dni, registro, patenteActual, id) {
   back = await empleadosLib.completarVencimientosDesdeVehiculos(fake.db, { aplicar: true });
   report.check('backfill reporta fecha invalida sin copiarla', back.invalidos.length === 1 && back.planes.length === 0 && back.escritos === 0 && fake.dump('employees')[0].vencimientoDNI === '[object Object]', JSON.stringify(back.invalidos));
 
+  report.section('FECHAS INVALIDAS Y TIMESTAMP');
+  limpiarDatos();
+  const tsDni = new Timestamp(new Date(2036, 7, 24, 12, 0, 0));
+  const tsReg = new Timestamp(new Date(2031, 7, 28, 12, 0, 0));
+  const conTs = await empleadosLib.crearEmpleado(fake.db, {
+    nombre: 'Arballo Ricardo', dni: '26320538', registro: 'R3',
+    vencimientoDNI: tsDni, vencimientoRegistro: tsReg
+  }, 'Admin');
+  report.check('crear perfil convierte Timestamp a dd/mm/aaaa', conTs.vencimientoDNI === '24/08/2036' && conTs.vencimientoRegistro === '28/08/2031' && !/\[object Object\]/.test(JSON.stringify(conTs)), JSON.stringify(conTs));
+
+  const conSucio = await empleadosLib.crearEmpleado(fake.db, {
+    nombre: 'Fecha Sucia', dni: '777', registro: 'R7',
+    vencimientoDNI: '[object Object]', vencimientoRegistro: 'INVALID DATE'
+  }, 'Admin');
+  report.check('crear perfil descarta fechas invalidas', conSucio.vencimientoDNI === '' && conSucio.vencimientoRegistro === '', JSON.stringify(conSucio));
+
+  const editadoTs = await empleadosLib.actualizarEmpleado(fake.db, conTs.id, { vencimientoDNI: tsReg }, 'Admin');
+  const perfilEditado = fake.dump('employees').find(e => e.id === conTs.id);
+  report.check('editar perfil convierte Timestamp', editadoTs.vencimientoDNI === '28/08/2031' && perfilEditado.vencimientoDNI === '28/08/2031', JSON.stringify(perfilEditado));
+
+  const patchEspejo = empleadosLib.camposEspejo({ id: conTs.id, nombre: 'Arballo Ricardo', dni: '26320538', registro: 'R3', vencimientoDNI: tsDni, vencimientoRegistro: tsReg });
+  report.check('camposEspejo no replica objetos en vehicles', patchEspejo.vencimientoDNI === '24/08/2036' && patchEspejo['documentacion.dni.fechaVencimiento'] === '24/08/2036' && patchEspejo.vencimientoRegistro === '28/08/2031', JSON.stringify(patchEspejo));
+
+  limpiarDatos();
+  fake.seed('vehicles', 'vTs', vehiculo('AG092TP', { chofer: 'Arballo Ricardo', dni: '26320538', registro: 'R3', vencimientoDNI: tsDni, vencimientoRegistro: tsReg }));
+  r = await req('POST', '/api/empleados/sincronizar', { as: 'admin', body: {} });
+  const perfilSync = fake.dump('employees')[0];
+  report.check('sincronizar desde vehicle con Timestamp guarda texto', r.status === 200 && perfilSync?.vencimientoDNI === '24/08/2036' && perfilSync?.vencimientoRegistro === '28/08/2031', JSON.stringify(perfilSync));
+
   report.section('HISTORIAL');
   limpiarDatos();
   fake.seed('employees', 'emp1', perfil('Ana Perez', '111', 'R1', 'ORIA', 'emp1'));
@@ -265,6 +295,28 @@ function perfil(nombreCompleto, dni, registro, patenteActual, id) {
 
   r = await req('GET', '/api/empleados/empA/documentos/dni', { as: 'user' });
   report.check('lectura autenticada de documento', r.status === 200, `status=${r.status}`);
+
+  report.section('ASIGNAR EMPLEADO NUEVO SIN PATENTE DE ORIGEN');
+  limpiarDatos();
+  archivos.set('PATENTE/EMPLEADOS/empNuevo/dni.pdf', b64('DNI-NUEVO'));
+  archivos.set('PATENTE/EMPLEADOS/empNuevo/registro.pdf', b64('REG-NUEVO'));
+  const perfilNuevo = perfil('Laura Nueva', '444', 'R4', null, 'empNuevo');
+  perfilNuevo.patenteActual = null;
+  perfilNuevo.documentos = {
+    dni: { ruta: 'PATENTE/EMPLEADOS/empNuevo/dni.pdf', presente: true },
+    registro: { ruta: 'PATENTE/EMPLEADOS/empNuevo/registro.pdf', presente: true }
+  };
+  fake.seed('employees', 'empNuevo', perfilNuevo);
+  fake.seed('vehicles', 'vNuevo', vehiculo('NUEVO', { interno: 'V099' }));
+
+  r = await req('POST', '/api/empleados/mover', { as: 'admin', body: { empleadoId: 'empNuevo', patenteOrigen: '', patenteDestino: 'NUEVO' } });
+  const empAsignado = fake.dump('employees').find(e => e.id === 'empNuevo');
+  const vAsignado = fake.dump('vehicles').find(v => v.patente === 'NUEVO');
+  const histAsignado = fake.dump('employees/empNuevo/historial');
+  report.check('asignar sin patente de origen -> 200', r.status === 200 && r.json?.ok === true, `status=${r.status} ${JSON.stringify(r.json)}`);
+  report.check('empleado queda asignado al camion', empAsignado?.patenteActual === 'NUEVO' && vAsignado?.empleadoId === 'empNuevo' && vAsignado?.chofer === 'Laura Nueva', JSON.stringify([empAsignado, vAsignado]));
+  report.check('documentos salen de la carpeta del empleado', Buffer.from(archivos.get('PATENTE/NUEVO/dni.pdf') || '', 'base64').toString() === 'DNI-NUEVO' && Buffer.from(archivos.get('PATENTE/NUEVO/registro.pdf') || '', 'base64').toString() === 'REG-NUEVO' && !archivos.has('PATENTE/EMPLEADOS/empNuevo/dni.pdf'), [...archivos.keys()].join(','));
+  report.check('historial abre la asignacion sin patente previa', histAsignado.length === 1 && !histAsignado[0].hasta && histAsignado[0].patente === 'NUEVO', JSON.stringify(histAsignado));
 
   report.section('DESASIGNAR SIN PATENTE DESTINO');
   limpiarDatos();
@@ -364,6 +416,22 @@ function perfil(nombreCompleto, dni, registro, patenteActual, id) {
   report.check('vista compila y tiene las 2 columnas', vistaOk && /Venc\. DNI/.test(vistaEmpleados) && /Venc\. Registro/.test(vistaEmpleados) && /colspan="9"/.test(vistaEmpleados), String(vistaOk));
   report.check('modal de traslado menciona reemplazar chofer', /Reemplazar chofer, DNI y Registro/.test(vistaEmpleados), String(/Reemplazar chofer, DNI y Registro/.test(vistaEmpleados)));
   report.check('UI tiene boton de desasignar', /desasignarEmpleado\(/.test(jsEmpleados) && /\/api\/empleados\/desasignar/.test(jsEmpleados), String(/desasignarEmpleado\(/.test(jsEmpleados)));
+
+  const mOpciones = /function opcionesPatentes\(flota, empleados\) \{[\s\S]*?\n\}/.exec(jsEmpleados);
+  report.check('helper de patentes extraible del JS', !!mOpciones, String(!!mOpciones));
+  if (mOpciones) {
+    const opcionesPatentes = new Function('flota', 'empleados', mOpciones[0] + '; return opcionesPatentes;')();
+    const pats = opcionesPatentes([
+      { patente: 'AG719US', interno: 'V036' },
+      { patente: 'AE947GR', interno: 'V015' },
+      { patente: 'BAJA1', interno: 'V001', estadoGeneral: 'Baja' },
+      { patente: 'OFF1', interno: 'V002', deshabilitado: true }
+    ], [{ patentes: [{ patente: 'LEGACY1', interno: 'V010' }] }]).map(o => o.patente);
+    report.check('selector incluye camiones sin empleado y excluye bajas', pats.join(',') === 'AE947GR,AG719US,LEGACY1', pats.join(','));
+  }
+  report.check('patente de origen es editable y tiene sugerencias', !/id="emp-traslado-origen"[^>]*readonly/.test(vistaEmpleados) && /id="emp-flota-patentes"/.test(vistaEmpleados) && /list="emp-flota-patentes"/.test(vistaEmpleados), String(/list="emp-flota-patentes"/.test(vistaEmpleados)));
+  report.check('selector de destino se arma desde la flota real', /fetch\('\/api\/vehicles'/.test(jsEmpleados) && /opcionesPatentes\(flotaData/.test(jsEmpleados), String(/fetch\('\/api\/vehicles'/.test(jsEmpleados)));
+  report.check('UI tiene accion de asignar sin origen', /abrirTraslado\('[^']*', 'asignar'\)/.test(jsEmpleados) && /Confirmar asignación/.test(jsEmpleados), String(/'asignar'/.test(jsEmpleados)));
 
   report.done();
 })().catch(e => { console.error(e); process.exit(1); });

@@ -1,6 +1,15 @@
 # CHANGELOG — Sistema de Control de Mantenimiento
 
-Cambios registrados por sesión. Última actualización: 2026-11-30.
+Cambios registrados por sesión. Última actualización: 2026-12-01.
+
+## 2026-12-01 — Empleados: fechas inválidas y `Timestamp` (publicado el 2026-12-01)
+
+- Verificación real de solo lectura: **0** valores `[object Object]` en `employees` (29 perfiles) y en `vehicles` (62); el backfill ya reporta 0 fechas inválidas. Quedan **2 `Timestamp`** en `AG092TP` (`oj3yjmLQy6HpuL8q7AzB`) que podían regenerar el dato al sincronizar.
+- `lib/empleados.js`: nueva helper `fechaTexto()` — `Timestamp`/`Date` → `dd/mm/aaaa`, texto inválido → `''`. Se aplica en `construirPerfil()`, `actualizarEmpleado()` y `camposEspejo()` para que ni `employees` ni los espejos de `vehicles` vuelvan a guardar objetos.
+- `tests/empleados.test.js`: 5 checks nuevos; `npm run test:empleados` = **61 OK / 0 FAIL**.
+- Continuación del mismo día: el modal de traslado acepta **Patente de origen** editable (con sugerencias de la flota), agrega acción **Asignar** para empleados nuevos/sin patente actual y pobla **Patente destino** con los **56 camiones activos** (`GET /api/vehicles`) en vez de las 28 patentes con chofer. Verificación real: antes faltaban 28 patentes en el selector.
+- `lib/empleados.js` ya soportaba `patenteOrigen` vacío: sin origen, `moverChofer()` toma DNI/Registro de `PATENTE/EMPLEADOS/{id}/`. Se agregó un test de asignación sin origen (200, espejo del vehículo, PDFs movidos e historial abierto) y 5 checks de UI.
+- `npm test`: **368 checks, 0 fallas** (`test:empleados` 70). Sin escrituras en Firestore; publicado el 2026-12-01. Detalle en `documentacion/Update_2026.11.30_empleados-traslado-y-cartel.md`.
 
 ## 2026-11-30 — Empleados: cartel del chofer desplazado y desasignación sin destino (commit `9fcc0eb`)
 

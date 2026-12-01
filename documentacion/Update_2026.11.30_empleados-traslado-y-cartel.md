@@ -235,7 +235,7 @@ El usuario pidió dejar para después:
 
 1. **P2-3 — dedup de helpers de fecha** (`documentacion/TAREAS_PENDIENTES/P2-Refactor/03-dedup-dateHelpers.md`). Ojo: el ejemplo `new Date(val)` de esa tarea quedó obsoleto; el handoff del 2026-11-25 manda parsers `dd/mm/aaaa`.
 2. **Verificación visual** de las pantallas de chofer en producción, incluido el botón **Desasignar**.
-3. **Dato sucio `[object Object]`** en 27 perfiles de empleados.
+3. ~~**Dato sucio `[object Object]`** en 27 perfiles de empleados.~~ **Resuelto el 2026-12-01:** verificación real dio 0 valores inválidos en `employees`/`vehicles` y se cerró la causa raíz (`fechaTexto()` en `lib/empleados.js`).
 4. **DNI/Registro de `AE449YW`**.
 5. No queda código/tests/docs por commitear de esta sesión; el borrado ajeno de `AE449YW` sigue afuera.
 
@@ -262,3 +262,29 @@ npm run desasignar:empleado -- --empleado=<ID> --patente=<PATENTE> --apply
 ```
 
 El commit de esta sesión incluye solo los archivos de código/tests/docs acordados y deja afuera el borrado de `AE449YW` hasta aclararlo.
+
+## Continuación 2026-12-01 — origen editable, alta sin origen y selector con toda la flota
+
+El usuario retomó el modal y reportó tres problemas: no podía cargar la **patente de origen**, no había forma de asignar a un camión a un empleado nuevo y en la lista no aparecían todos los camiones.
+
+Causas encontradas:
+
+1. `views/empleados.ejs` tenía `emp-traslado-origen` con `readonly`.
+2. `abrirTraslado()` armaba `emp-traslado-patente` solo con las patentes que devolvía `/api/empleados` (calculadas desde vehículos con chofer). Verificación real de solo lectura: **28** patentes en ese selector contra **56** vehículos activos; faltaban 28 (por ejemplo `AG388HP`, `AE947GR`, `HOA036`, `AH657LB`).
+3. La tabla solo ofrecía **Trasladar** cuando `patenteActual` existía; para un perfil nuevo/sin asignar no había acción equivalente.
+
+Cambios aplicados:
+
+- `views/empleados.ejs`: etiqueta "Patente de origen (opcional)", input editable con `list="emp-flota-patentes"`, `<datalist id="emp-flota-patentes">` y ayuda para cargar la patente previa si el empleado ya estaba en otro camión. El `<h3>` ahora tiene id `emp-traslado-titulo`.
+- `public/js/empleados.js`: `flotaData` + `cargarFlota()` consultan `GET /api/vehicles` al abrir la página (y bajo demanda al abrir el modal). `opcionesPatentes()` une la flota activa con patentes legacy de empleados, descarta `estadoGeneral === 'Baja'` y deshabilitados, dedupe por patente y ordena con `localeCompare(..., { numeric: true })`; el `<option>` muestra `PATENTE · interno`.
+- `abrirTraslado(ref, modo)`: con `modo === 'asignar'` deja el origen vacío y cambia título a **Asignar empleado a un camión** y botón a **Asignar**; con traslado mantiene el texto anterior y precarga `e.patenteActual`.
+- `renderEmpleados()`: si `e.patenteActual` existe muestra **Trasladar**; si no, muestra **Asignar** con el mismo modal. El checkbox "Reemplazar chofer, DNI y Registro..." se mantiene para ambos casos.
+- `confirmarTraslado()`: si no hay origen, el cartel dice que los documentos se toman de la carpeta del empleado y avisa que, si ya figuraba en otro camión, hay que volver y cargar esa patente. El toast final dice **Empleado asignado** en ese caso.
+
+Backend (sin cambios): `moverChofer()` ya resolvía `patenteOrigen` opcional (`lib/empleados.js:462`); con origen vacío usa `gh.rutaDocumentoEmpleado(id, tipo)` como fuente de DNI/Registro y apertura el historial con motivo `Traslado`. No se tocó esa lógica.
+
+Tests y verificación:
+
+- `tests/empleados.test.js`: nuevo bloque **ASIGNAR EMPLEADO NUEVO SIN PATENTE DE ORIGEN** (4 checks: 200, espejo del vehículo, PDFs desde `PATENTE/EMPLEADOS/empNuevo/`, historial abierto) y 5 checks de UI (origen editable con datalist, selector desde `/api/vehicles`, acción `asignar`, helper de patentes y exclusión de bajas).
+- `npm run test:empleados`: **70 OK / 0 FAIL**. `npm test`: **368 checks, 0 fallas**. `node --check` y `git diff --check` limpios (solo avisos de LF→CRLF).
+- **Sin escrituras en Firestore; publicado el 2026-12-01.** El stash viejo y los cambios ajenos de `PATENTE/` (`AE449YW`, `HOA036`) quedaron afuera del commit. Para ver el cambio en el navegador, pedir `/js/empleados.js?v=<mtime>` para no leer la versión cacheada.

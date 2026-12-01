@@ -1,4 +1,5 @@
 let empleadosData = [];
+let flotaData = [];
 let filtro = { search: '', estado: '' };
 let historialData = [];
 let urlDocumentoActual = null;
@@ -21,6 +22,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btn-descargar-documento')?.addEventListener('click', descargarDocumentoActual);
   document.getElementById('form-empleado')?.addEventListener('submit', guardarEmpleado);
   document.getElementById('emp-traslado-confirmar')?.addEventListener('click', confirmarTraslado);
+  cargarFlota();
   cargarEmpleados();
 });
 
@@ -52,6 +54,34 @@ function resolverEmpleado(ref) {
 
 function refEmpleado(e) {
   return e.id || String(empleadosData.indexOf(e));
+}
+
+async function cargarFlota() {
+  try {
+    const headers = await getAuthHeaders();
+    const res = await fetch('/api/vehicles', { headers });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    flotaData = Array.isArray(data) ? data : (Array.isArray(data?.vehicles) ? data.vehicles : []);
+  } catch (e) {
+    flotaData = [];
+  }
+}
+
+function opcionesPatentes(flota, empleados) {
+  const mapa = new Map();
+  (Array.isArray(flota) ? flota : []).forEach(v => {
+    const patente = String(v?.patente || '').trim().toUpperCase();
+    if (!patente || v?.estadoGeneral === 'Baja' || v?.deshabilitado === true || v?.deshabilitado === 'true') return;
+    if (!mapa.has(patente)) mapa.set(patente, { patente, interno: String(v?.interno || '').trim() });
+  });
+  (Array.isArray(empleados) ? empleados : []).forEach(e => {
+    (Array.isArray(e?.patentes) ? e.patentes : []).forEach(p => {
+      const patente = String(p?.patente || '').trim().toUpperCase();
+      if (patente && !mapa.has(patente)) mapa.set(patente, { patente, interno: String(p?.interno || '').trim() });
+    });
+  });
+  return [...mapa.values()].sort((a, b) => a.patente.localeCompare(b.patente, undefined, { numeric: true }));
 }
 
 function estadoTexto(e) {
@@ -150,7 +180,11 @@ function renderEmpleados() {
     if (isAdmin()) {
       if (e.id) {
         acciones.push(`<button type="button" onclick="editarEmpleado('${escEmp(e.id)}')" class="${accionCls}" title="Editar"><svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-5M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4Z"/></svg>Editar</button>`);
-        acciones.push(`<button type="button" onclick="abrirTraslado('${escEmp(e.id)}')" class="${accionCls}" title="Trasladar"><svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-6-6 6 6-6 6"/></svg>Trasladar</button>`);
+        if (e.patenteActual) {
+          acciones.push(`<button type="button" onclick="abrirTraslado('${escEmp(e.id)}')" class="${accionCls}" title="Trasladar"><svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-6-6 6 6-6 6"/></svg>Trasladar</button>`);
+        } else {
+          acciones.push(`<button type="button" onclick="abrirTraslado('${escEmp(e.id)}', 'asignar')" class="${accionCls}" title="Asignar a un camión"><svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14m-7-7h14"/></svg>Asignar</button>`);
+        }
         if ((e.patentes || []).length) acciones.push(`<button type="button" onclick="desasignarEmpleado('${escEmp(e.id)}')" class="${accionCls}" title="Desasignar"><svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2-11H7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Z"/></svg>Desasignar</button>`);
       } else {
         acciones.push(`<button type="button" onclick="sincronizarEmpleados()" class="${accionCls}" title="Crear perfil desde los vehículos"><svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 11a8.1 8.1 0 0 0-15.5-2M4 4v5h5M4 13a8.1 8.1 0 0 0 15.5 2M20 20v-5h-5"/></svg>Sincronizar</button>`);
@@ -276,17 +310,24 @@ function choferEnPatente(patente, idActual) {
   ) || null;
 }
 
-function abrirTraslado(ref) {
+async function abrirTraslado(ref, modo = 'trasladar') {
   if (!isAdmin()) return showToast('No tenés permisos para esta acción', 'error');
   const e = resolverEmpleado(ref);
   if (!e) return showToast('No se encontró el empleado', 'error');
-  if (!e.id) return showToast('Sincronizá este perfil antes de trasladarlo', 'error');
-  const patentes = [...new Set(empleadosData.reduce((acc, x) => acc.concat((x.patentes || []).map(p => p.patente).filter(Boolean)), []))].sort();
+  if (!e.id) return showToast('Sincronizá este perfil antes de asignarlo', 'error');
+  if (!flotaData.length) await cargarFlota();
+  const opciones = opcionesPatentes(flotaData, empleadosData);
+  const etiquetas = opciones.map(o => `<option value="${escEmp(o.patente)}">${escEmp(o.patente)}${o.interno ? ' · ' + escEmp(o.interno) : ''}</option>`).join('');
   const sel = document.getElementById('emp-traslado-patente');
-  sel.innerHTML = '<option value="">Seleccionar patente...</option>' + patentes.map(p => `<option value="${escEmp(p)}">${escEmp(p)}</option>`).join('');
+  sel.innerHTML = '<option value="">Seleccionar patente...</option>' + etiquetas;
   sel.value = '';
+  const lista = document.getElementById('emp-flota-patentes');
+  if (lista) lista.innerHTML = opciones.map(o => `<option value="${escEmp(o.patente)}">${escEmp(o.interno || o.patente)}</option>`).join('');
+  const esAsignacion = modo === 'asignar';
   document.getElementById('emp-traslado-id').value = e.id;
-  document.getElementById('emp-traslado-origen').value = e.patenteActual || '';
+  document.getElementById('emp-traslado-origen').value = esAsignacion ? '' : (e.patenteActual || '');
+  document.getElementById('emp-traslado-titulo').textContent = esAsignacion ? 'Asignar empleado a un camión' : 'Trasladar empleado';
+  document.getElementById('emp-traslado-confirmar').textContent = esAsignacion ? 'Asignar' : 'Confirmar traslado';
   document.getElementById('emp-traslado-reemplazar').checked = false;
   showModal('modal-traslado');
 }
@@ -304,9 +345,12 @@ async function confirmarTraslado() {
       ? `<br><br><span class="text-amber-300 font-semibold">${nombreDesplazado}</span> quedará Sin asignar; sus documentos DNI y Registro se guardarán en su carpeta de empleado.`
       : `<br><br><span class="text-amber-300 font-semibold">${nombreDesplazado}</span> está asignado a ${escEmp(patenteDestino)}. Marcá «Reemplazar» para desplazarlo.`)
     : '';
+  const notaOrigen = patenteOrigen
+    ? `Se moverá al empleado de <strong>${escEmp(patenteOrigen)}</strong> a <strong>${escEmp(patenteDestino)}</strong>, junto con sus documentos DNI y Registro.`
+    : `Se asignará al empleado a <strong>${escEmp(patenteDestino)}</strong>. Sus documentos DNI y Registro se tomarán de su carpeta de empleado.<br><br><span class="text-slate-400">Si ya figuraba en otro camión, volvé y cargá esa patente en «Patente de origen» para mover también sus documentos.</span>`;
   const confirmacion = await Swal.fire({
-    title: 'Confirmar traslado',
-    html: `Se moverá al empleado de <strong>${escEmp(patenteOrigen || '—')}</strong> a <strong>${escEmp(patenteDestino)}</strong>, junto con sus documentos DNI y Registro.${avisoDesplazado}`,
+    title: patenteOrigen ? 'Confirmar traslado' : 'Confirmar asignación',
+    html: `${notaOrigen}${avisoDesplazado}`,
     icon: 'warning',
     showCancelButton: true,
     confirmButtonText: 'Trasladar',
@@ -332,7 +376,7 @@ async function confirmarTraslado() {
     hideModal('modal-traslado');
     const nombreMovido = String(data.empleado?.nombre || '').trim();
     const nombreDesplazadoReal = String(data.desplazado?.nombre || (desplazado && desplazado.nombre) || '').trim();
-    let mensaje = 'Traslado realizado';
+    let mensaje = patenteOrigen ? 'Traslado realizado' : 'Empleado asignado';
     if (nombreMovido) mensaje += `: ${nombreMovido} → ${patenteDestino}`;
     if (nombreDesplazadoReal) mensaje += `. ${nombreDesplazadoReal} quedó Sin asignar`;
     showToast(mensaje);

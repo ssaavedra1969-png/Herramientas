@@ -154,14 +154,16 @@
 <div id="modal-traslado" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center">
   <div class="w-full max-w-md mx-4 rounded-xl border border-slate-800 bg-slate-900/95 p-6 shadow-2xl shadow-black/50">
     <div class="flex items-center justify-between mb-4">
-      <h3 class="text-lg font-bold text-slate-100">Trasladar empleado</h3>
+      <h3 id="emp-traslado-titulo" class="text-lg font-bold text-slate-100">Trasladar empleado</h3>
       <button type="button" onclick="hideModal('modal-traslado')" class="text-slate-500 hover:text-white"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
     </div>
     <input type="hidden" id="emp-traslado-id">
+    <datalist id="emp-flota-patentes"></datalist>
     <div class="space-y-3">
       <div>
-        <label class="block text-xs text-slate-400 mb-1">Patente de origen</label>
-        <input type="text" id="emp-traslado-origen" readonly class="w-full px-3 py-2 border border-slate-800 bg-slate-950/60 rounded-lg text-sm text-slate-400 input-neon">
+        <label class="block text-xs text-slate-400 mb-1">Patente de origen (opcional)</label>
+        <input type="text" id="emp-traslado-origen" list="emp-flota-patentes" placeholder="Vacío = empleado nuevo / documentos en su carpeta" class="w-full px-3 py-2 border border-slate-800 bg-slate-950/60 rounded-lg text-sm text-slate-100 input-neon">
+        <p class="mt-1 text-[11px] text-slate-500">Si el empleado ya figuraba en otro camión, cargá esa patente para mover también sus DNI y Registro.</p>
       </div>
       <div>
         <label class="block text-xs text-slate-400 mb-1">Patente destino *</label>
