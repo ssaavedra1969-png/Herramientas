@@ -85,6 +85,46 @@ const { check, section, done } = makeReporter('escrituras');
   check('crear vehiculo -> 201', rVeh.status === 201, JSON.stringify(rVeh.json).slice(0, 200));
   const vehId = rVeh.json && rVeh.json.id;
 
+  section('CENTROS: asignar vehiculo (sync con MIXERs)');
+  const rCentroAsig = await req('POST', '/api/centros', { body: { nombre: 'Carlos Casares' } });
+  const centroAsig = rCentroAsig.json && rCentroAsig.json.id;
+  const rVehiculoAsig = await req('POST', `/api/centros/${centroAsig}/elementos`, {
+    body: { interno: 'AB123CD', elementoTipo: 'vehiculo', origenCentro: 'Lujan' }
+  });
+  check('asignar vehiculo a centro -> 201', rVehiculoAsig.status === 201, JSON.stringify(rVehiculoAsig.json));
+  const elemId = rVehiculoAsig.json && rVehiculoAsig.json.id;
+  let vehAsig = fake.dump('vehicles').find((v) => v.id === vehId) || {};
+  check('vehicles.centroTrabajo = nombre del centro', vehAsig.centroTrabajo === 'Carlos Casares', vehAsig.centroTrabajo);
+  check('vehicles.centroTrabajoId = id del centro', vehAsig.centroTrabajoId === centroAsig, vehAsig.centroTrabajoId);
+  check('vehicles.asignacionId = id del elemento', vehAsig.asignacionId === elemId, vehAsig.asignacionId);
+  check('el elemento arranca abierto',
+    (fake.dump(`centros/${centroAsig}/elementos`).find((e) => e.id === elemId) || {}).fechaDevolucion === '');
+
+  const rOtroCentro = await req('POST', '/api/centros', { body: { nombre: 'Zarate' } });
+  const otroCentro = rOtroCentro.json && rOtroCentro.json.id;
+  const rDuplicado = await req('POST', `/api/centros/${otroCentro}/elementos`, {
+    body: { interno: 'AB123CD', elementoTipo: 'vehiculo' }
+  });
+  check('asignar dos veces -> 409', rDuplicado.status === 409, 'status=' + rDuplicado.status);
+  check('el 409 dice a donde esta asignado', /Carlos Casares/.test(rDuplicado.json?.error || ''), rDuplicado.json?.error);
+  check('no se creo el elemento duplicado', fake.dump(`centros/${otroCentro}/elementos`).length === 0);
+
+  const rDetalleAsig = await req('GET', `/api/centros/${centroAsig}`);
+  check('GET /:id muestra el vehiculo asignado',
+    rDetalleAsig.status === 200 && (rDetalleAsig.json.elementos || []).some((e) => e.id === elemId));
+
+  check('devolver vehiculo -> 200', (await req('DELETE', `/api/centros/${centroAsig}/elementos/${elemId}`)).status === 200);
+  vehAsig = fake.dump('vehicles').find((v) => v.id === vehId) || {};
+  check('al devolver vuelve al origen', vehAsig.centroTrabajo === 'Lujan', vehAsig.centroTrabajo);
+  check('al devolver limpia centroTrabajoId', vehAsig.centroTrabajoId === '', vehAsig.centroTrabajoId);
+  check('al devolver limpia asignacionId', vehAsig.asignacionId === '', vehAsig.asignacionId);
+
+  const rDetalleDev = await req('GET', `/api/centros/${centroAsig}`);
+  const elemDev = (rDetalleDev.json.elementos || []).find((e) => e.id === elemId) || {};
+  check('GET /:id fresco ve la devolucion al instante', !!elemDev.fechaDevolucion, JSON.stringify(elemDev));
+  check('devolver de nuevo es idempotente -> 200',
+    (await req('DELETE', `/api/centros/${centroAsig}/elementos/${elemId}`)).status === 200);
+
   section('VEHICLES: combustible / repuestos / services');
   const rComb = await req('POST', `/api/vehicles/${vehId}/combustible`, { body: { litros: 100, importe: 250000, km: 1000 } });
   check('agregar combustible -> 201', rComb.status === 201, JSON.stringify(rComb.json).slice(0, 150));

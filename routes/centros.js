@@ -69,6 +69,65 @@ async function getAvailableElements(tipo) {
   return await getCatalogElements(tipo);
 }
 
+/* Los mapas de nombres (vehiculo y catalogo) cambian poco y son caros: se
+   cachean aparte del centro. El detalle de cada centro se lee SIEMPRE fresco,
+   porque la asignacion puede cambiar desde MIXERs y el operador tiene que verla
+   al instante (la lista general sigue con TTL de 60 s). */
+const TTL_MAPAS = 5 * 60 * 1000;
+
+async function getVehicleInfoMap() {
+  const cacheado = getCache('veh-info-map', TTL_MAPAS);
+  if (cacheado) return cacheado;
+  const snap = await db.collection('vehicles').get();
+  const map = {};
+  snap.docs.forEach(d => {
+    const v = d.data();
+    const info = {
+      nombre: `${v.patente || v.interno || ''} — ${v.marca || ''} ${v.modelo || ''} ${v.anio || ''}`.trim(),
+      marca: v.marca || '',
+      modelo: v.modelo || '',
+      tipoVehiculo: v.tipo || '',
+      chofer: v.chofer || v.conductorHabitual || ''
+    };
+    if (v.patente) map[v.patente.toUpperCase()] = info;
+    if (v.interno) map[v.interno.toUpperCase()] = info;
+  });
+  setCache('veh-info-map', map);
+  return map;
+}
+
+async function getCatalogoInfoMap() {
+  const cacheado = getCache('cat-info-map', TTL_MAPAS);
+  if (cacheado) return cacheado;
+  const snap = await db.collection('elementos_catalogo').get();
+  const map = {};
+  snap.docs.forEach(d => {
+    const c = d.data();
+    if (c.interno) map[c.interno.toUpperCase()] = { nombre: c.nombre || '', marca: c.marca || '', modelo: c.modelo || '', sector: c.sector || '' };
+  });
+  setCache('cat-info-map', map);
+  return map;
+}
+
+/* Regla compartida con MIXERs (mixers/src/centros-trabajo.js): una planta no
+   es un centro de trabajo. Un vehiculo con otro `centroTrabajo` ya esta
+   asignado y no se puede volver a asignar sin devolverlo primero. */
+const _esPlanta = (nombre) => /^(luj|camp)/i.test(String(nombre || '').trim());
+const _estaAsignado = (centroTrabajo) => {
+  const c = String(centroTrabajo || '').trim();
+  return !!c && !_esPlanta(c);
+};
+
+async function buscarVehiculo(interno) {
+  const pat = String(interno || '').trim().toUpperCase();
+  if (!pat) return null;
+  const porPatente = await db.collection('vehicles').where('patente', '==', pat).limit(1).get();
+  if (!porPatente.empty) return porPatente.docs[0];
+  const porInterno = await db.collection('vehicles').where('interno', '==', pat).limit(1).get();
+  if (!porInterno.empty) return porInterno.docs[0];
+  return null;
+}
+
 router.get('/elementos/disponibles/:tipo', verifyToken, async (req, res) => {
   try {
     const tipo = req.params.tipo;
@@ -300,9 +359,9 @@ router.get('/elementos', verifyToken, async (req, res) => {
 
 router.get('/:id', verifyToken, async (req, res) => {
   try {
-    const cacheKey = `centro-${req.params.id}`;
-    const cacheado = getCache(cacheKey, TTL_CENTROS);
-    if (cacheado) return res.json(cacheado);
+    // Detalle FRESCO (sin la cache centro-{id}): la asignacion se puede crear o
+    // devolver desde MIXERs y el operador tiene que verla al instante. Lo que se
+    // cachea aparte son los mapas pesados de nombres, que casi no cambian.
     const doc = await db.collection('centros').doc(req.params.id).get();
     if (!doc.exists) return res.status(404).json({ error: 'Centro no encontrado' });
     const centro = cleanTimestamps({ id: doc.id, ...doc.data() });
@@ -311,27 +370,8 @@ router.get('/:id', verifyToken, async (req, res) => {
       .orderBy('fechaAsignacion', 'desc').get();
     let elementos = elementosSnap.docs.map(d => cleanTimestamps({ id: d.id, ...d.data() }));
 
-    const vehiculosSnap = await db.collection('vehicles').get();
-    const vehMap = {};
-    vehiculosSnap.docs.forEach(d => {
-      const v = d.data();
-      const info = {
-        nombre: `${v.patente || v.interno || ''} — ${v.marca || ''} ${v.modelo || ''} ${v.anio || ''}`.trim(),
-        marca: v.marca || '',
-        modelo: v.modelo || '',
-        tipoVehiculo: v.tipo || '',
-        chofer: v.chofer || v.conductorHabitual || ''
-      };
-      if (v.patente) vehMap[v.patente.toUpperCase()] = info;
-      if (v.interno) vehMap[v.interno.toUpperCase()] = info;
-    });
-
-    const catalogoSnap = await db.collection('elementos_catalogo').get();
-    const catMap = {};
-    catalogoSnap.docs.forEach(d => {
-      const c = d.data();
-      if (c.interno) catMap[c.interno.toUpperCase()] = { nombre: c.nombre || '', marca: c.marca || '', modelo: c.modelo || '', sector: c.sector || '' };
-    });
+    const vehMap = await getVehicleInfoMap();
+    const catMap = await getCatalogoInfoMap();
 
     elementos = elementos.map(e => {
       const info = e.elementoTipo === 'vehiculo'
@@ -353,7 +393,6 @@ router.get('/:id', verifyToken, async (req, res) => {
     centro.asignados = elementos.filter(e => !e.fechaDevolucion || e.fechaDevolucion === '').length;
     centro.devueltos = elementos.filter(e => e.fechaDevolucion && e.fechaDevolucion !== '').length;
 
-    setCache(cacheKey, centro);
     res.json(centro);
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -434,16 +473,51 @@ router.post('/:id/elementos', verifyToken, requireAdmin, async (req, res) => {
     if (!interno || !elementoTipo) {
       return res.status(400).json({ error: 'interno y elementoTipo son obligatorios' });
     }
+
+    // Si es un vehiculo, la asignacion se espeja en `vehicles` para que MIXERs
+    // lo saque de la flota local. Se bloquea si ya esta en OTRO centro: primero
+    // hay que devolverlo (idempotente desde cualquiera de las dos apps).
+    let veh = null;
+    let centroNombre = '';
+    if (elementoTipo === 'vehiculo') {
+      veh = await buscarVehiculo(interno);
+      if (veh) {
+        const v = veh.data() || {};
+        if (_estaAsignado(v.centroTrabajo)) {
+          return res.status(409).json({
+            error: `Ya está asignado a ${v.centroTrabajo}. Desasignalo antes de asignarlo a otro centro.`
+          });
+        }
+        const centroDoc = await db.collection('centros').doc(req.params.id).get();
+        if (!centroDoc.exists) return res.status(404).json({ error: 'Centro no encontrado' });
+        centroNombre = String((centroDoc.data() || {}).nombre || '').trim();
+        if (!centroNombre) return res.status(400).json({ error: 'El centro no tiene nombre' });
+      }
+    }
+
+    const ahora = new Date();
     const docRef = await db.collection(`centros/${req.params.id}/elementos`).add({
       interno,
       elementoTipo,
       sector: sector?.trim() || '',
       origenCentro: origenCentro || null,
-      fechaAsignacion: new Date(),
+      fechaAsignacion: ahora,
       fechaDevolucion: '',
       observaciones: observaciones?.trim() || '',
-      createdAt: new Date()
+      createdAt: ahora
     });
+
+    // Espejo en `vehicles`: es lo que hace que MIXERs lo saque de la flota
+    // local. Se guarda tambien el id del elemento para poder devolverlo despues.
+    if (veh) {
+      await veh.ref.update({
+        centroTrabajo: centroNombre,
+        centroTrabajoId: req.params.id,
+        asignacionId: docRef.id,
+        updatedAt: ahora
+      });
+    }
+
     cacheTTL.delete(`centro-${req.params.id}`);
     cacheTTL.delete('centros-list');
     res.status(201).json({ id: docRef.id, interno, elementoTipo });
@@ -457,10 +531,39 @@ router.delete('/:id/elementos/:elemId', verifyToken, requireAdmin, async (req, r
     const elemRef = db.collection(`centros/${req.params.id}/elementos`).doc(req.params.elemId);
     const doc = await elemRef.get();
     if (!doc.exists) return res.status(404).json({ error: 'Elemento no encontrado en este centro' });
-    await elemRef.update({
-      fechaDevolucion: new Date(),
-      updatedAt: new Date()
+    const elem = doc.data() || {};
+    const ahora = new Date();
+    const batch = db.batch();
+    batch.update(elemRef, {
+      fechaDevolucion: ahora,
+      updatedAt: ahora
     });
+
+    // Devolver un vehiculo tambien lo saca del centro en `vehicles` (vuelve a
+    // su centro de origen, o a "sin centro"). Asi MIXERs lo ve en la flota local
+    // sin esperar a que alguien lo desasigne a mano.
+    if (elem.elementoTipo === 'vehiculo') {
+      let veh = null;
+      const porAsig = await db.collection('vehicles')
+        .where('asignacionId', '==', req.params.elemId).limit(1).get();
+      if (!porAsig.empty) veh = porAsig.docs[0];
+      if (!veh) veh = await buscarVehiculo(elem.interno);
+      if (veh) {
+        const v = veh.data() || {};
+        // No pisar un vehiculo que ya fue reasignado a otro centro.
+        const mismoCentro = v.centroTrabajoId ? v.centroTrabajoId === req.params.id : true;
+        if (mismoCentro || v.asignacionId === req.params.elemId) {
+          batch.update(veh.ref, {
+            centroTrabajo: String(elem.origenCentro || '').trim(),
+            centroTrabajoId: '',
+            asignacionId: '',
+            updatedAt: ahora
+          });
+        }
+      }
+    }
+
+    await batch.commit();
     cacheTTL.delete(`centro-${req.params.id}`);
     cacheTTL.delete('centros-list');
     res.json({ ok: true });
