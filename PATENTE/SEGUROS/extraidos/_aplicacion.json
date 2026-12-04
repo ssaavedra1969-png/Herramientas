@@ -1,184 +1,295 @@
-[
-  {
-    "pat": "AD330CI",
-    "old_exists": true,
-    "backup": "PATENTE/AD330CI/BACKUP/seguro_al 24.04.26.pdf",
-    "copied": true,
-    "new_size": 4623677
-  },
-  {
-    "pat": "AE192RO",
-    "old_exists": true,
-    "backup": "PATENTE/AE192RO/BACKUP/seguro_al 24.04.26.pdf",
-    "copied": true,
-    "new_size": 4623632
-  },
-  {
-    "pat": "AE192RP",
-    "old_exists": true,
-    "backup": "PATENTE/AE192RP/BACKUP/seguro_al 03.03.26.pdf",
-    "copied": true,
-    "new_size": 4623634
-  },
-  {
-    "pat": "AE344VR",
-    "old_exists": true,
-    "backup": "PATENTE/AE344VR/BACKUP/seguro_al 21.11.26.pdf",
-    "copied": true,
-    "new_size": 4624342
-  },
-  {
-    "pat": "AE449YV",
-    "old_exists": true,
-    "backup": "PATENTE/AE449YV/BACKUP/seguro_al 21.11.26.pdf",
-    "copied": true,
-    "new_size": 3083030
-  },
-  {
-    "pat": "AE449YW",
-    "old_exists": true,
-    "backup": "PATENTE/AE449YW/BACKUP/seguro_al 21.11.26.pdf",
-    "copied": true,
-    "new_size": 4623725
-  },
-  {
-    "pat": "AE947GR",
-    "old_exists": true,
-    "backup": "PATENTE/AE947GR/BACKUP/seguro_al 21.11.26.pdf",
-    "copied": true,
-    "new_size": 3083025
-  },
-  {
-    "pat": "AE947GS",
-    "old_exists": true,
-    "backup": "PATENTE/AE947GS/BACKUP/seguro_al 21.11.26.pdf",
-    "copied": true,
-    "new_size": 3083026
-  },
-  {
-    "pat": "AF606JL",
-    "old_exists": true,
-    "backup": "PATENTE/AF606JL/BACKUP/seguro_al 21.11.26.pdf",
-    "copied": true,
-    "new_size": 3083010
-  },
-  {
-    "pat": "AF804RU",
-    "old_exists": true,
-    "backup": "PATENTE/AF804RU/BACKUP/seguro_al 21.11.26.pdf",
-    "copied": true,
-    "new_size": 4624322
-  },
-  {
-    "pat": "AG148TK",
-    "old_exists": true,
-    "backup": "PATENTE/AG148TK/BACKUP/seguro_al 21.11.26.pdf",
-    "copied": true,
-    "new_size": 3083011
-  },
-  {
-    "pat": "AG269DZ",
-    "old_exists": true,
-    "backup": "PATENTE/AG269DZ/BACKUP/seguro_al 21.11.26.pdf",
-    "copied": true,
-    "new_size": 3083035
-  },
-  {
-    "pat": "AG276BQ",
-    "old_exists": true,
-    "backup": "PATENTE/AG276BQ/BACKUP/seguro_al 21.11.26.pdf",
-    "copied": true,
-    "new_size": 3083021
-  },
-  {
-    "pat": "AG388HP",
-    "old_exists": true,
-    "backup": "PATENTE/AG388HP/BACKUP/seguro_al 21.11.26.pdf",
-    "copied": true,
-    "new_size": 4624356
-  },
-  {
-    "pat": "AG719TT",
-    "old_exists": true,
-    "backup": "PATENTE/AG719TT/BACKUP/seguro_al 21.11.26.pdf",
-    "copied": true,
-    "new_size": 3083030
-  },
-  {
-    "pat": "AG719US",
-    "old_exists": true,
-    "backup": "PATENTE/AG719US/BACKUP/seguro_al 21.11.26.pdf",
-    "copied": true,
-    "new_size": 4624356
-  },
-  {
-    "pat": "AG896XV",
-    "old_exists": true,
-    "backup": "PATENTE/AG896XV/BACKUP/seguro_al 22.10.25.pdf",
-    "copied": true,
-    "new_size": 3083028
-  },
-  {
-    "pat": "AH125AF",
-    "old_exists": true,
-    "backup": "PATENTE/AH125AF/BACKUP/seguro_al 02.10.26.pdf",
-    "copied": true,
-    "new_size": 3083019
-  },
-  {
-    "pat": "AH125AG",
-    "old_exists": true,
-    "backup": "PATENTE/AH125AG/BACKUP/seguro_al 26.08.26.pdf",
-    "copied": true,
-    "new_size": 3082995
-  },
-  {
-    "pat": "AH136TE",
-    "old_exists": true,
-    "backup": "PATENTE/AH136TE/BACKUP/seguro_al 21.11.26.pdf",
-    "copied": true,
-    "new_size": 3082994
-  },
-  {
-    "pat": "AH522SJ",
-    "old_exists": true,
-    "backup": "PATENTE/AH522SJ/BACKUP/seguro_al 21.11.26.pdf",
-    "copied": true,
-    "new_size": 3083039
-  },
-  {
-    "pat": "AH784OY",
-    "old_exists": true,
-    "backup": "PATENTE/AH784OY/BACKUP/seguro_al 21.11.26.pdf",
-    "copied": true,
-    "new_size": 3082990
-  },
-  {
-    "pat": "AI417ZZ",
-    "old_exists": true,
-    "backup": "PATENTE/AI417ZZ/BACKUP/seguro_al 15.10.26.pdf",
-    "copied": true,
-    "new_size": 3082999
-  },
-  {
-    "pat": "AI484IB",
-    "old_exists": false,
-    "backup": null,
-    "copied": true,
-    "new_size": 3083020
-  },
-  {
-    "pat": "FDN167",
-    "old_exists": false,
-    "backup": null,
-    "copied": true,
-    "new_size": 4623754
-  },
-  {
-    "pat": "NYR481",
-    "old_exists": true,
-    "backup": "PATENTE/NYR481/BACKUP/seguro_al 21.11.26.pdf",
-    "copied": true,
-    "new_size": 4623662
-  }
-]
+{
+  "generated_at": "2026-12-04T16:18:33",
+  "source_pdf": "PATENTE\\SEGUROS\\SEGUROS 18-12.pdf",
+  "actions": [
+    {
+      "pat": "AC264CZ",
+      "src": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\SEGUROS\\extraidos\\AC264CZ.pdf",
+      "dest": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\AC264CZ\\seguro.pdf",
+      "backup": "PATENTE\\AC264CZ\\BACKUP\\seguro_al 21.11.26.pdf",
+      "old_mtime": "2026-11-21T09:46:01",
+      "new_bytes": 93414,
+      "new_sha256": "f35ddcf0af16a163f7ea69b80f4df2a52b603048e88b62e96d62fc5aa461cd29"
+    },
+    {
+      "pat": "AC361ME",
+      "src": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\SEGUROS\\extraidos\\AC361ME.pdf",
+      "dest": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\AC361ME\\seguro.pdf",
+      "backup": "PATENTE\\AC361ME\\BACKUP\\seguro_al 21.11.26.pdf",
+      "old_mtime": "2026-11-21T09:46:01",
+      "new_bytes": 78790,
+      "new_sha256": "278318f673617a86f02ec608f0428af35dbd7f79b00cf50a2deee525545db071"
+    },
+    {
+      "pat": "NYR481",
+      "src": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\SEGUROS\\extraidos\\NYR481.pdf",
+      "dest": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\NYR481\\seguro.pdf",
+      "backup": "PATENTE\\NYR481\\BACKUP\\seguro_al 26.11.26.pdf",
+      "old_mtime": "2026-11-26T15:36:07",
+      "new_bytes": 78774,
+      "new_sha256": "11324459ae1d81c308d4bacb8e96f4f3f28efddb2dce2af4ec681b61d3f3de1c"
+    },
+    {
+      "pat": "AE449YW",
+      "src": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\SEGUROS\\extraidos\\AE449YW.pdf",
+      "dest": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\AE449YW\\seguro.pdf",
+      "backup": "PATENTE\\AE449YW\\BACKUP\\seguro_al 26.11.26.pdf",
+      "old_mtime": "2026-11-26T15:36:07",
+      "new_bytes": 78797,
+      "new_sha256": "34846186ccbfa19bffa170b47bd5381be7bd2885fc60894158a70bae15e0bc7d"
+    },
+    {
+      "pat": "AE449YV",
+      "src": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\SEGUROS\\extraidos\\AE449YV.pdf",
+      "dest": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\AE449YV\\seguro.pdf",
+      "backup": "PATENTE\\AE449YV\\BACKUP\\seguro_al 26.11.26.pdf",
+      "old_mtime": "2026-11-26T15:36:08",
+      "new_bytes": 78804,
+      "new_sha256": "a03afd85a4a3536e391286ee781bf45fdc07c2ac2c261f44867bbd5c0064a95c"
+    },
+    {
+      "pat": "AF606JL",
+      "src": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\SEGUROS\\extraidos\\AF606JL.pdf",
+      "dest": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\AF606JL\\seguro.pdf",
+      "backup": "PATENTE\\AF606JL\\BACKUP\\seguro_al 26.11.26.pdf",
+      "old_mtime": "2026-11-26T15:36:09",
+      "new_bytes": 78781,
+      "new_sha256": "e519ba4e2c54e22fdc4649c435965e910cd6b1993bf42b6accfca1733e64f770"
+    },
+    {
+      "pat": "AE344VR",
+      "src": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\SEGUROS\\extraidos\\AE344VR.pdf",
+      "dest": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\AE344VR\\seguro.pdf",
+      "backup": "PATENTE\\AE344VR\\BACKUP\\seguro_al 26.11.26.pdf",
+      "old_mtime": "2026-11-26T15:36:10",
+      "new_bytes": 78897,
+      "new_sha256": "37fb3f14804bdebd7208f465f88e34f61edf99ae0e9749c944e7377bdbf0852e"
+    },
+    {
+      "pat": "AG388HP",
+      "src": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\SEGUROS\\extraidos\\AG388HP.pdf",
+      "dest": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\AG388HP\\seguro.pdf",
+      "backup": "PATENTE\\AG388HP\\BACKUP\\seguro_al 26.11.26.pdf",
+      "old_mtime": "2026-11-26T15:36:10",
+      "new_bytes": 78929,
+      "new_sha256": "7677a347c3d07a1a2453106e641a48bcce88cb14304c859c9eb24038ad18524b"
+    },
+    {
+      "pat": "AG269DZ",
+      "src": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\SEGUROS\\extraidos\\AG269DZ.pdf",
+      "dest": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\AG269DZ\\seguro.pdf",
+      "backup": "PATENTE\\AG269DZ\\BACKUP\\seguro_al 26.11.26.pdf",
+      "old_mtime": "2026-11-26T15:36:10",
+      "new_bytes": 78900,
+      "new_sha256": "15ea732093014773779e8760269433f20e045404e793edf4054f66839f0b2a26"
+    },
+    {
+      "pat": "AG148TK",
+      "src": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\SEGUROS\\extraidos\\AG148TK.pdf",
+      "dest": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\AG148TK\\seguro.pdf",
+      "backup": "PATENTE\\AG148TK\\BACKUP\\seguro_al 26.11.26.pdf",
+      "old_mtime": "2026-11-26T15:36:10",
+      "new_bytes": 78783,
+      "new_sha256": "429afe3937b323f519cf52347744ae04d04ad33b0e62e267295227834d451efe"
+    },
+    {
+      "pat": "AE947GR",
+      "src": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\SEGUROS\\extraidos\\AE947GR.pdf",
+      "dest": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\AE947GR\\seguro.pdf",
+      "backup": "PATENTE\\AE947GR\\BACKUP\\seguro_al 26.11.26.pdf",
+      "old_mtime": "2026-11-26T15:36:10",
+      "new_bytes": 78885,
+      "new_sha256": "016430874f2d55d1991069488a660c7d4bea217fb731a99bef71a1d7cc2616c8"
+    },
+    {
+      "pat": "AE947GS",
+      "src": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\SEGUROS\\extraidos\\AE947GS.pdf",
+      "dest": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\AE947GS\\seguro.pdf",
+      "backup": "PATENTE\\AE947GS\\BACKUP\\seguro_al 26.11.26.pdf",
+      "old_mtime": "2026-11-26T15:36:11",
+      "new_bytes": 78886,
+      "new_sha256": "fc883290d9ea48bda857854fb5c8665cf49e2f39cb86c37f765bd4f402ddc58b"
+    },
+    {
+      "pat": "AG719TT",
+      "src": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\SEGUROS\\extraidos\\AG719TT.pdf",
+      "dest": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\AG719TT\\seguro.pdf",
+      "backup": "PATENTE\\AG719TT\\BACKUP\\seguro_al 26.11.26.pdf",
+      "old_mtime": "2026-11-26T15:36:12",
+      "new_bytes": 78888,
+      "new_sha256": "6280d380f57a9cb3610321f1b6d15a9f7361e68a0feb05e33e607459d56c925d"
+    },
+    {
+      "pat": "AG719US",
+      "src": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\SEGUROS\\extraidos\\AG719US.pdf",
+      "dest": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\AG719US\\seguro.pdf",
+      "backup": "PATENTE\\AG719US\\BACKUP\\seguro_al 26.11.26.pdf",
+      "old_mtime": "2026-11-26T15:36:12",
+      "new_bytes": 78928,
+      "new_sha256": "96f5ad640a033ed81c72813ed3668bb343ce3c93768276e5d34dacc0fe134060"
+    },
+    {
+      "pat": "AH522SJ",
+      "src": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\SEGUROS\\extraidos\\AH522SJ.pdf",
+      "dest": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\AH522SJ\\seguro.pdf",
+      "backup": "PATENTE\\AH522SJ\\BACKUP\\seguro_al 26.11.26.pdf",
+      "old_mtime": "2026-11-26T15:36:14",
+      "new_bytes": 78897,
+      "new_sha256": "89f3966239920d9b0cb765e495e8a8018b3ac1ad0840bec0a5063d374d7c3cdf"
+    },
+    {
+      "pat": "AG276BQ",
+      "src": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\SEGUROS\\extraidos\\AG276BQ.pdf",
+      "dest": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\AG276BQ\\seguro.pdf",
+      "backup": "PATENTE\\AG276BQ\\BACKUP\\seguro_al 26.11.26.pdf",
+      "old_mtime": "2026-11-26T15:36:15",
+      "new_bytes": 78904,
+      "new_sha256": "0a1379853da1643a0060e3fa8646d955672c94df5d593a40099ef21401573af1"
+    },
+    {
+      "pat": "AH136TE",
+      "src": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\SEGUROS\\extraidos\\AH136TE.pdf",
+      "dest": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\AH136TE\\seguro.pdf",
+      "backup": "PATENTE\\AH136TE\\BACKUP\\seguro_al 26.11.26.pdf",
+      "old_mtime": "2026-11-26T15:36:15",
+      "new_bytes": 78787,
+      "new_sha256": "0159bca615372bb8854693662166e117ef2e34ad1dd5d80f8ae30985552c3031"
+    },
+    {
+      "pat": "AF804RU",
+      "src": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\SEGUROS\\extraidos\\AF804RU.pdf",
+      "dest": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\AF804RU\\seguro.pdf",
+      "backup": "PATENTE\\AF804RU\\BACKUP\\seguro_al 26.11.26.pdf",
+      "old_mtime": "2026-11-26T15:36:16",
+      "new_bytes": 78897,
+      "new_sha256": "6a44b24f974021fae89fd4a0de7236e4b7d296a1afbca46dd9397ea6639d6a5d"
+    },
+    {
+      "pat": "AH784OY",
+      "src": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\SEGUROS\\extraidos\\AH784OY.pdf",
+      "dest": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\AH784OY\\seguro.pdf",
+      "backup": "PATENTE\\AH784OY\\BACKUP\\seguro_al 26.11.26.pdf",
+      "old_mtime": "2026-11-26T15:36:18",
+      "new_bytes": 78877,
+      "new_sha256": "68426b6ae2106bab954dd2ed8ea61ccc025ef909ac1d8d9cf0551303f34f161a"
+    },
+    {
+      "pat": "GKX407",
+      "src": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\SEGUROS\\extraidos\\GKX407.pdf",
+      "dest": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\GKX407\\seguro.pdf",
+      "backup": "PATENTE\\GKX407\\BACKUP\\seguro_al 21.11.26.pdf",
+      "old_mtime": "2026-11-21T09:46:01",
+      "new_bytes": 78828,
+      "new_sha256": "7038b3ea3d116148e027d0c9e6e6fe576d8f87d39a991ff5335611bcec15aea6"
+    },
+    {
+      "pat": "PCS413",
+      "src": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\SEGUROS\\extraidos\\PCS413.pdf",
+      "dest": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\PCS413\\seguro.pdf",
+      "backup": "PATENTE\\PCS413\\BACKUP\\seguro_al 21.11.26.pdf",
+      "old_mtime": "2026-11-21T09:46:02",
+      "new_bytes": 78820,
+      "new_sha256": "a4148535262165c86351f2abfa6af6d5c3b299e6899f4b23f42b67224705b184"
+    },
+    {
+      "pat": "AE943EN",
+      "src": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\SEGUROS\\extraidos\\AE943EN.pdf",
+      "dest": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\AE943EN\\seguro.pdf",
+      "backup": "PATENTE\\AE943EN\\BACKUP\\seguro_al 21.11.26.pdf",
+      "old_mtime": "2026-11-21T09:46:01",
+      "new_bytes": 78761,
+      "new_sha256": "99ca617465e46ba02a4af4f473a0f34efd80a8b4eb652248c73f05da41d1c8e8"
+    },
+    {
+      "pat": "HOA036",
+      "src": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\SEGUROS\\extraidos\\HOA036.pdf",
+      "dest": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\HOA036\\seguro.pdf",
+      "backup": "PATENTE\\HOA036\\BACKUP\\seguro_al 21.11.26.pdf",
+      "old_mtime": "2026-11-21T09:46:02",
+      "new_bytes": 78816,
+      "new_sha256": "3073635c620022a9f6ae2381412688d1384a9582da35153e499a69777fc1dcc1"
+    },
+    {
+      "pat": "AG976PE",
+      "src": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\SEGUROS\\extraidos\\AG976PE.pdf",
+      "dest": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\AG976PE\\seguro.pdf",
+      "backup": "PATENTE\\AG976PE\\BACKUP\\seguro_al 21.11.26.pdf",
+      "old_mtime": "2026-11-21T09:46:01",
+      "new_bytes": 78887,
+      "new_sha256": "0485c5c6be1be0a4774f77c6046f861f6f8277a9749059ae9959dd75d9230360"
+    },
+    {
+      "pat": "AG976PD",
+      "src": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\SEGUROS\\extraidos\\AG976PD.pdf",
+      "dest": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\AG976PD\\seguro.pdf",
+      "backup": "PATENTE\\AG976PD\\BACKUP\\seguro_al 21.11.26.pdf",
+      "old_mtime": "2026-11-21T09:46:01",
+      "new_bytes": 78883,
+      "new_sha256": "055db247f842dab0459c839f10bc126531142eeb3b9af43085c243bdd87705ae"
+    },
+    {
+      "pat": "AH052ZE",
+      "src": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\SEGUROS\\extraidos\\AH052ZE.pdf",
+      "dest": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\AH052ZE\\seguro.pdf",
+      "backup": "PATENTE\\AH052ZE\\BACKUP\\seguro_al 21.11.26.pdf",
+      "old_mtime": "2026-11-21T09:46:01",
+      "new_bytes": 78887,
+      "new_sha256": "f183a6e817950cd146f227e3af9bc79fd19809c72d28e08376c86054d82a35c2"
+    },
+    {
+      "pat": "AH052ZD",
+      "src": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\SEGUROS\\extraidos\\AH052ZD.pdf",
+      "dest": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\AH052ZD\\seguro.pdf",
+      "backup": "PATENTE\\AH052ZD\\BACKUP\\seguro_al 21.11.26.pdf",
+      "old_mtime": "2026-11-21T09:46:01",
+      "new_bytes": 78884,
+      "new_sha256": "6958887083a4c0e240e99ee80841c1ac13c08195765a7334cd5fd4c3f98ca2b8"
+    },
+    {
+      "pat": "AG976PG",
+      "src": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\SEGUROS\\extraidos\\AG976PG.pdf",
+      "dest": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\AG976PG\\seguro.pdf",
+      "backup": "PATENTE\\AG976PG\\BACKUP\\seguro_al 21.11.26.pdf",
+      "old_mtime": "2026-11-21T09:46:01",
+      "new_bytes": 78888,
+      "new_sha256": "d5e736ff507c81b6f37ad753e9e380878efcd92fff25d46021bd787a43e5e3d1"
+    },
+    {
+      "pat": "AF170SV",
+      "src": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\SEGUROS\\extraidos\\AF170SV.pdf",
+      "dest": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\AF170SV\\seguro.pdf",
+      "backup": "PATENTE\\AF170SV\\BACKUP\\seguro_al 21.11.26.pdf",
+      "old_mtime": "2026-11-21T09:46:01",
+      "new_bytes": 78887,
+      "new_sha256": "7d420db5df93905de90eb576a4da9c8e14c542c06cbbeb1118854979ec17b351"
+    },
+    {
+      "pat": "AH919KE",
+      "src": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\SEGUROS\\extraidos\\AH919KE.pdf",
+      "dest": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\AH919KE\\seguro.pdf",
+      "backup": "PATENTE\\AH919KE\\BACKUP\\seguro_al 21.11.26.pdf",
+      "old_mtime": "2026-11-21T09:46:01",
+      "new_bytes": 78879,
+      "new_sha256": "bc698124a077733bf7d16ec2afca9fe1ed5c32aeeb385a0bbd730831231c2a3f"
+    },
+    {
+      "pat": "HEM287",
+      "src": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\SEGUROS\\extraidos\\HEM287.pdf",
+      "dest": "C:\\AI\\Antigravity\\FALPAT srl\\Herramientas\\PATENTE\\HEM287\\seguro.pdf",
+      "backup": "PATENTE\\HEM287\\BACKUP\\seguro_al 21.11.26.pdf",
+      "old_mtime": "2026-11-21T09:46:02",
+      "new_bytes": 78743,
+      "new_sha256": "eecdeda8f122758ea420522d1a303fa964bbfabc65eaf710187ec14599ce8161"
+    }
+  ],
+  "skipped": [
+    {
+      "pat": "AG469LY",
+      "reason": "no existe carpeta PATENTE/AG469LY"
+    },
+    {
+      "pat": "MOTOR",
+      "reason": "no existe carpeta PATENTE/MOTOR"
+    }
+  ]
+}

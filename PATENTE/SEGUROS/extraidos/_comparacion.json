@@ -1,444 +1,613 @@
 {
+  "source": "PATENTE\\SEGUROS\\SEGUROS 18-12.pdf",
+  "generated_at": "2026-12-04T16:14:50",
+  "total_pages": 33,
+  "extracted": 33,
+  "errors": [],
   "rows": [
     {
-      "pat": "AD330CI",
-      "in_fleet": true,
-      "exists": true,
-      "same": false,
-      "new_bytes": 4623677,
-      "old_bytes": 1395486,
-      "pages": 3,
-      "vig": [
-        "07/10/2026",
-        "07/04/2027"
+      "pat": "AC264CZ",
+      "in_fleet_folder": true,
+      "current_exists": true,
+      "current_bytes": 207971,
+      "current_sha256": "4d4485eab0def6eb1e523a5e5c8551e56191d7419fd50f68dcfc7d9fb023ca5f",
+      "same_as_extracted": false,
+      "current_pages": 1,
+      "current_vig": [],
+      "current_has_pat": false,
+      "extracted_bytes": 93414,
+      "extracted_vig": [
+        "03/12/2026",
+        "07/04/2027",
+        "07/10/2026"
       ]
     },
     {
-      "pat": "AE192RO",
-      "in_fleet": true,
-      "exists": true,
-      "same": false,
-      "new_bytes": 4623632,
-      "old_bytes": 1395459,
-      "pages": 3,
-      "vig": [
-        "07/10/2026",
-        "07/04/2027"
-      ]
-    },
-    {
-      "pat": "AE192RP",
-      "in_fleet": true,
-      "exists": true,
-      "same": false,
-      "new_bytes": 4623634,
-      "old_bytes": 899479,
-      "pages": 3,
-      "vig": [
-        "07/10/2026",
-        "07/04/2027"
-      ]
-    },
-    {
-      "pat": "FDN167",
-      "in_fleet": true,
-      "exists": false,
-      "same": null,
-      "new_bytes": 4623754,
-      "old_bytes": null,
-      "pages": 3,
-      "vig": [
-        "07/10/2026",
-        "07/04/2027"
+      "pat": "AC361ME",
+      "in_fleet_folder": true,
+      "current_exists": true,
+      "current_bytes": 207765,
+      "current_sha256": "11d78df88ea8aa081adca29c424996fad2207287723b1d9504716f0e0707044c",
+      "same_as_extracted": false,
+      "current_pages": 1,
+      "current_vig": [],
+      "current_has_pat": false,
+      "extracted_bytes": 78790,
+      "extracted_vig": [
+        "03/12/2026",
+        "07/04/2027",
+        "07/10/2026"
       ]
     },
     {
       "pat": "NYR481",
-      "in_fleet": true,
-      "exists": true,
-      "same": false,
-      "new_bytes": 4623662,
-      "old_bytes": 204246,
-      "pages": 3,
-      "vig": [
-        "07/10/2026",
-        "07/04/2027"
+      "in_fleet_folder": true,
+      "current_exists": true,
+      "current_bytes": 4623662,
+      "current_sha256": "9a9170451d3c99235e2b32b576b8b0ff0b98dabe6d0901a5ad2af8c9a9908dd9",
+      "same_as_extracted": false,
+      "current_pages": 3,
+      "current_vig": [
+        "07/04/2027",
+        "07/10/2026"
+      ],
+      "current_has_pat": true,
+      "extracted_bytes": 78774,
+      "extracted_vig": [
+        "03/12/2026",
+        "07/04/2027",
+        "07/10/2026"
       ]
     },
     {
       "pat": "AE449YW",
-      "in_fleet": true,
-      "exists": true,
-      "same": false,
-      "new_bytes": 4623725,
-      "old_bytes": 204180,
-      "pages": 3,
-      "vig": [
-        "07/10/2026",
-        "07/04/2027"
+      "in_fleet_folder": true,
+      "current_exists": true,
+      "current_bytes": 4623725,
+      "current_sha256": "d3885c6eec688db7a548a4aa6372b675f37e11036a8c062cbbebafafb2ee35f2",
+      "same_as_extracted": false,
+      "current_pages": 3,
+      "current_vig": [
+        "07/04/2027",
+        "07/10/2026"
+      ],
+      "current_has_pat": true,
+      "extracted_bytes": 78797,
+      "extracted_vig": [
+        "03/12/2026",
+        "07/04/2027",
+        "07/10/2026"
       ]
     },
     {
       "pat": "AE449YV",
-      "in_fleet": true,
-      "exists": true,
-      "same": false,
-      "new_bytes": 3083030,
-      "old_bytes": 203175,
-      "pages": 2,
-      "vig": [
-        "07/10/2026",
-        "07/04/2027"
+      "in_fleet_folder": true,
+      "current_exists": true,
+      "current_bytes": 3083030,
+      "current_sha256": "c5d710427894a99f409cd61de415d3b9cd177316cfede89ed865af7f0428c83a",
+      "same_as_extracted": false,
+      "current_pages": 2,
+      "current_vig": [
+        "07/04/2027",
+        "07/10/2026"
+      ],
+      "current_has_pat": true,
+      "extracted_bytes": 78804,
+      "extracted_vig": [
+        "03/12/2026",
+        "07/04/2027",
+        "07/10/2026"
       ]
     },
     {
       "pat": "AF606JL",
-      "in_fleet": true,
-      "exists": true,
-      "same": false,
-      "new_bytes": 3083010,
-      "old_bytes": 207603,
-      "pages": 2,
-      "vig": [
-        "07/10/2026",
-        "07/04/2027"
+      "in_fleet_folder": true,
+      "current_exists": true,
+      "current_bytes": 3083010,
+      "current_sha256": "aa35e56cb5f14c19cb2e6f29a49499e326c80f1831ec26e4b09bd99fe03a0959",
+      "same_as_extracted": false,
+      "current_pages": 2,
+      "current_vig": [
+        "07/04/2027",
+        "07/10/2026"
+      ],
+      "current_has_pat": true,
+      "extracted_bytes": 78781,
+      "extracted_vig": [
+        "03/12/2026",
+        "07/04/2027",
+        "07/10/2026"
       ]
     },
     {
       "pat": "AE344VR",
-      "in_fleet": true,
-      "exists": true,
-      "same": false,
-      "new_bytes": 4624342,
-      "old_bytes": 207451,
-      "pages": 3,
-      "vig": [
-        "07/10/2026",
-        "07/04/2027"
+      "in_fleet_folder": true,
+      "current_exists": true,
+      "current_bytes": 4624342,
+      "current_sha256": "150620c12edf736d3ce0d171bc5a6854d9781265396a2ab00c2e093a4680e938",
+      "same_as_extracted": false,
+      "current_pages": 3,
+      "current_vig": [
+        "07/04/2027",
+        "07/10/2026"
+      ],
+      "current_has_pat": true,
+      "extracted_bytes": 78897,
+      "extracted_vig": [
+        "03/12/2026",
+        "07/04/2027",
+        "07/10/2026"
       ]
     },
     {
       "pat": "AG388HP",
-      "in_fleet": true,
-      "exists": true,
-      "same": false,
-      "new_bytes": 4624356,
-      "old_bytes": 209079,
-      "pages": 3,
-      "vig": [
-        "07/10/2026",
-        "07/04/2027"
+      "in_fleet_folder": true,
+      "current_exists": true,
+      "current_bytes": 4624356,
+      "current_sha256": "6896a32e98f1b9243ba4313ae30e088a34d4f370754a94989e4a30a6add11437",
+      "same_as_extracted": false,
+      "current_pages": 3,
+      "current_vig": [
+        "07/04/2027",
+        "07/10/2026"
+      ],
+      "current_has_pat": true,
+      "extracted_bytes": 78929,
+      "extracted_vig": [
+        "03/12/2026",
+        "07/04/2027",
+        "07/10/2026"
       ]
     },
     {
       "pat": "AG269DZ",
-      "in_fleet": true,
-      "exists": true,
-      "same": false,
-      "new_bytes": 3083035,
-      "old_bytes": 208669,
-      "pages": 2,
-      "vig": [
-        "07/10/2026",
-        "07/04/2027"
+      "in_fleet_folder": true,
+      "current_exists": true,
+      "current_bytes": 3083035,
+      "current_sha256": "988d3aeec033c58397e65f4467a753b2629faab37b9475205d72d8b5e789f72f",
+      "same_as_extracted": false,
+      "current_pages": 2,
+      "current_vig": [
+        "07/04/2027",
+        "07/10/2026"
+      ],
+      "current_has_pat": true,
+      "extracted_bytes": 78900,
+      "extracted_vig": [
+        "03/12/2026",
+        "07/04/2027",
+        "07/10/2026"
       ]
     },
     {
       "pat": "AG148TK",
-      "in_fleet": true,
-      "exists": true,
-      "same": false,
-      "new_bytes": 3083011,
-      "old_bytes": 207521,
-      "pages": 2,
-      "vig": [
-        "07/10/2026",
-        "07/04/2027"
+      "in_fleet_folder": true,
+      "current_exists": true,
+      "current_bytes": 3083011,
+      "current_sha256": "7a8f16ff26d54c5fee8a90290c25a443dd9ccef3b4511bf9832534f46b75e0d6",
+      "same_as_extracted": false,
+      "current_pages": 2,
+      "current_vig": [
+        "07/04/2027",
+        "07/10/2026"
+      ],
+      "current_has_pat": true,
+      "extracted_bytes": 78783,
+      "extracted_vig": [
+        "03/12/2026",
+        "07/04/2027",
+        "07/10/2026"
       ]
     },
     {
       "pat": "AE947GR",
-      "in_fleet": true,
-      "exists": true,
-      "same": false,
-      "new_bytes": 3083025,
-      "old_bytes": 206188,
-      "pages": 2,
-      "vig": [
-        "07/10/2026",
-        "07/04/2027"
+      "in_fleet_folder": true,
+      "current_exists": true,
+      "current_bytes": 3083025,
+      "current_sha256": "0dbd4cbc95ec582e3fe2b44c46b5e7e97dc07ab58981d116f07f888fa3411fd2",
+      "same_as_extracted": false,
+      "current_pages": 2,
+      "current_vig": [
+        "07/04/2027",
+        "07/10/2026"
+      ],
+      "current_has_pat": true,
+      "extracted_bytes": 78885,
+      "extracted_vig": [
+        "03/12/2026",
+        "07/04/2027",
+        "07/10/2026"
       ]
     },
     {
       "pat": "AE947GS",
-      "in_fleet": true,
-      "exists": true,
-      "same": false,
-      "new_bytes": 3083026,
-      "old_bytes": 206147,
-      "pages": 2,
-      "vig": [
-        "07/10/2026",
-        "07/04/2027"
-      ]
-    },
-    {
-      "pat": "AG896XV",
-      "in_fleet": true,
-      "exists": true,
-      "same": false,
-      "new_bytes": 3083028,
-      "old_bytes": 1086694,
-      "pages": 2,
-      "vig": [
-        "07/10/2026",
-        "07/04/2027"
+      "in_fleet_folder": true,
+      "current_exists": true,
+      "current_bytes": 3083026,
+      "current_sha256": "37e49211031a8757d70a5818a0cf75de4556cae9f7a739a1e81903f5075d9941",
+      "same_as_extracted": false,
+      "current_pages": 2,
+      "current_vig": [
+        "07/04/2027",
+        "07/10/2026"
+      ],
+      "current_has_pat": true,
+      "extracted_bytes": 78886,
+      "extracted_vig": [
+        "03/12/2026",
+        "07/04/2027",
+        "07/10/2026"
       ]
     },
     {
       "pat": "AG719TT",
-      "in_fleet": true,
-      "exists": true,
-      "same": false,
-      "new_bytes": 3083030,
-      "old_bytes": 206981,
-      "pages": 2,
-      "vig": [
-        "07/10/2026",
-        "07/04/2027"
+      "in_fleet_folder": true,
+      "current_exists": true,
+      "current_bytes": 3083030,
+      "current_sha256": "901a0f4983ff548b82f97b04266f0f7f4224a1f1f8a03cb35195ab84a6d0bc23",
+      "same_as_extracted": false,
+      "current_pages": 2,
+      "current_vig": [
+        "07/04/2027",
+        "07/10/2026"
+      ],
+      "current_has_pat": true,
+      "extracted_bytes": 78888,
+      "extracted_vig": [
+        "03/12/2026",
+        "07/04/2027",
+        "07/10/2026"
       ]
     },
     {
       "pat": "AG719US",
-      "in_fleet": true,
-      "exists": true,
-      "same": false,
-      "new_bytes": 4624356,
-      "old_bytes": 206974,
-      "pages": 3,
-      "vig": [
-        "07/10/2026",
-        "07/04/2027"
-      ]
-    },
-    {
-      "pat": "AH125AF",
-      "in_fleet": true,
-      "exists": true,
-      "same": false,
-      "new_bytes": 3083019,
-      "old_bytes": 1129444,
-      "pages": 2,
-      "vig": [
-        "07/10/2026",
-        "07/04/2027"
+      "in_fleet_folder": true,
+      "current_exists": true,
+      "current_bytes": 4624356,
+      "current_sha256": "530fb65bdce50b66de9488a71f797af7d229a68ee0c383fb1d3ed17fcda5cc31",
+      "same_as_extracted": false,
+      "current_pages": 3,
+      "current_vig": [
+        "07/04/2027",
+        "07/10/2026"
+      ],
+      "current_has_pat": true,
+      "extracted_bytes": 78928,
+      "extracted_vig": [
+        "03/12/2026",
+        "07/04/2027",
+        "07/10/2026"
       ]
     },
     {
       "pat": "AH522SJ",
-      "in_fleet": true,
-      "exists": true,
-      "same": false,
-      "new_bytes": 3083039,
-      "old_bytes": 207633,
-      "pages": 2,
-      "vig": [
-        "07/10/2026",
-        "07/04/2027"
-      ]
-    },
-    {
-      "pat": "AH125AG",
-      "in_fleet": true,
-      "exists": true,
-      "same": false,
-      "new_bytes": 3082995,
-      "old_bytes": 1583207,
-      "pages": 2,
-      "vig": [
-        "07/10/2026",
-        "07/04/2027"
+      "in_fleet_folder": true,
+      "current_exists": true,
+      "current_bytes": 3083039,
+      "current_sha256": "fccb2beea1c18f624d5413d0e7587c11f5f9f2010398d0b651de1ce3476578d2",
+      "same_as_extracted": false,
+      "current_pages": 2,
+      "current_vig": [
+        "07/04/2027",
+        "07/10/2026"
+      ],
+      "current_has_pat": true,
+      "extracted_bytes": 78897,
+      "extracted_vig": [
+        "03/12/2026",
+        "07/04/2027",
+        "07/10/2026"
       ]
     },
     {
       "pat": "AG276BQ",
-      "in_fleet": true,
-      "exists": true,
-      "same": false,
-      "new_bytes": 3083021,
-      "old_bytes": 209089,
-      "pages": 2,
-      "vig": [
-        "07/10/2026",
-        "07/04/2027"
+      "in_fleet_folder": true,
+      "current_exists": true,
+      "current_bytes": 3083021,
+      "current_sha256": "5a64338a661d11a1ccb1b909e44a77749109f3b79640a87bd56666a5f60f2855",
+      "same_as_extracted": false,
+      "current_pages": 2,
+      "current_vig": [
+        "07/04/2027",
+        "07/10/2026"
+      ],
+      "current_has_pat": true,
+      "extracted_bytes": 78904,
+      "extracted_vig": [
+        "03/12/2026",
+        "07/04/2027",
+        "07/10/2026"
       ]
     },
     {
       "pat": "AH136TE",
-      "in_fleet": true,
-      "exists": true,
-      "same": false,
-      "new_bytes": 3082994,
-      "old_bytes": 207386,
-      "pages": 2,
-      "vig": [
-        "07/10/2026",
-        "07/04/2027"
+      "in_fleet_folder": true,
+      "current_exists": true,
+      "current_bytes": 3082994,
+      "current_sha256": "c70e9a179303cd111118dce12f7060c20d6ff09fe41e73f46a1bdaeecc6f9f99",
+      "same_as_extracted": false,
+      "current_pages": 2,
+      "current_vig": [
+        "07/04/2027",
+        "07/10/2026"
+      ],
+      "current_has_pat": true,
+      "extracted_bytes": 78787,
+      "extracted_vig": [
+        "03/12/2026",
+        "07/04/2027",
+        "07/10/2026"
       ]
     },
     {
       "pat": "AF804RU",
-      "in_fleet": true,
-      "exists": true,
-      "same": false,
-      "new_bytes": 4624322,
-      "old_bytes": 207447,
-      "pages": 3,
-      "vig": [
-        "07/10/2026",
-        "07/04/2027"
+      "in_fleet_folder": true,
+      "current_exists": true,
+      "current_bytes": 4624322,
+      "current_sha256": "1df2aeb9257c78e8be5de958f50bef3a39a4fa786ebc28fcd98c87ba912cd1df",
+      "same_as_extracted": false,
+      "current_pages": 3,
+      "current_vig": [
+        "07/04/2027",
+        "07/10/2026"
+      ],
+      "current_has_pat": true,
+      "extracted_bytes": 78897,
+      "extracted_vig": [
+        "03/12/2026",
+        "07/04/2027",
+        "07/10/2026"
       ]
     },
     {
       "pat": "AH784OY",
-      "in_fleet": true,
-      "exists": true,
-      "same": false,
-      "new_bytes": 3082990,
-      "old_bytes": 205494,
-      "pages": 2,
-      "vig": [
-        "07/10/2026",
-        "07/04/2027"
+      "in_fleet_folder": true,
+      "current_exists": true,
+      "current_bytes": 3082990,
+      "current_sha256": "c2c6c16034d05dfb8e9985340b16798159287945c5d49915a0549665753bd428",
+      "same_as_extracted": false,
+      "current_pages": 2,
+      "current_vig": [
+        "07/04/2027",
+        "07/10/2026"
+      ],
+      "current_has_pat": true,
+      "extracted_bytes": 78877,
+      "extracted_vig": [
+        "03/12/2026",
+        "07/04/2027",
+        "07/10/2026"
       ]
     },
     {
-      "pat": "AI417ZZ",
-      "in_fleet": true,
-      "exists": true,
-      "same": false,
-      "new_bytes": 3082999,
-      "old_bytes": 400606,
-      "pages": 2,
-      "vig": [
-        "07/10/2026",
-        "07/04/2027"
+      "pat": "AG469LY",
+      "in_fleet_folder": false,
+      "current_exists": false,
+      "current_bytes": null,
+      "same_as_extracted": false,
+      "extracted_bytes": 78893,
+      "extracted_vig": [
+        "03/12/2026",
+        "07/04/2027",
+        "07/10/2026"
       ]
     },
     {
-      "pat": "AI484IB",
-      "in_fleet": true,
-      "exists": false,
-      "same": null,
-      "new_bytes": 3083020,
-      "old_bytes": null,
-      "pages": 2,
-      "vig": [
-        "07/10/2026",
-        "07/04/2027"
+      "pat": "GKX407",
+      "in_fleet_folder": true,
+      "current_exists": true,
+      "current_bytes": 205547,
+      "current_sha256": "36f14d77d23cf849d75a149e54ef1f2c5806dc95bd6cd38a14cdd8fea655534d",
+      "same_as_extracted": false,
+      "current_pages": 1,
+      "current_vig": [],
+      "current_has_pat": false,
+      "extracted_bytes": 78828,
+      "extracted_vig": [
+        "03/12/2026",
+        "07/04/2027",
+        "07/10/2026"
+      ]
+    },
+    {
+      "pat": "PCS413",
+      "in_fleet_folder": true,
+      "current_exists": true,
+      "current_bytes": 205024,
+      "current_sha256": "4f6acc1bc0210f79b2434e6cce5bac4b01f2579c1017fda11f6f1cc0fe74a1d6",
+      "same_as_extracted": false,
+      "current_pages": 1,
+      "current_vig": [],
+      "current_has_pat": false,
+      "extracted_bytes": 78820,
+      "extracted_vig": [
+        "03/12/2026",
+        "07/04/2027",
+        "07/10/2026"
+      ]
+    },
+    {
+      "pat": "AE943EN",
+      "in_fleet_folder": true,
+      "current_exists": true,
+      "current_bytes": 206928,
+      "current_sha256": "3045646e797493aa71746cdb5bdb560c91e2c81e2ebff9304ee3e85bbd1b28ce",
+      "same_as_extracted": false,
+      "current_pages": 1,
+      "current_vig": [],
+      "current_has_pat": false,
+      "extracted_bytes": 78761,
+      "extracted_vig": [
+        "03/12/2026",
+        "07/04/2027",
+        "07/10/2026"
+      ]
+    },
+    {
+      "pat": "HOA036",
+      "in_fleet_folder": true,
+      "current_exists": true,
+      "current_bytes": 205289,
+      "current_sha256": "5e9a72b418586c168d92b8aa4bf216d189ea5f32a822d210d69f477ca8db6e9d",
+      "same_as_extracted": false,
+      "current_pages": 1,
+      "current_vig": [],
+      "current_has_pat": false,
+      "extracted_bytes": 78816,
+      "extracted_vig": [
+        "03/12/2026",
+        "07/04/2027",
+        "07/10/2026"
+      ]
+    },
+    {
+      "pat": "AG976PE",
+      "in_fleet_folder": true,
+      "current_exists": true,
+      "current_bytes": 208019,
+      "current_sha256": "59ac4fb65a6371369acd4edb4be0952cae3466f771d3ee77355e4fb34ea480a1",
+      "same_as_extracted": false,
+      "current_pages": 1,
+      "current_vig": [],
+      "current_has_pat": false,
+      "extracted_bytes": 78887,
+      "extracted_vig": [
+        "03/12/2026",
+        "07/04/2027",
+        "07/10/2026"
+      ]
+    },
+    {
+      "pat": "AG976PD",
+      "in_fleet_folder": true,
+      "current_exists": true,
+      "current_bytes": 208325,
+      "current_sha256": "c23c23a2f7fdf1cb18a24e7ecf75d3924a7965be5c568869ebdfb7f2a6e2cd84",
+      "same_as_extracted": false,
+      "current_pages": 1,
+      "current_vig": [],
+      "current_has_pat": false,
+      "extracted_bytes": 78883,
+      "extracted_vig": [
+        "03/12/2026",
+        "07/04/2027",
+        "07/10/2026"
+      ]
+    },
+    {
+      "pat": "AH052ZE",
+      "in_fleet_folder": true,
+      "current_exists": true,
+      "current_bytes": 205431,
+      "current_sha256": "646efd314e8030d541fbe54fe268950f4eb010e4df78560973b155db562c93fd",
+      "same_as_extracted": false,
+      "current_pages": 1,
+      "current_vig": [],
+      "current_has_pat": false,
+      "extracted_bytes": 78887,
+      "extracted_vig": [
+        "03/12/2026",
+        "07/04/2027",
+        "07/10/2026"
+      ]
+    },
+    {
+      "pat": "AH052ZD",
+      "in_fleet_folder": true,
+      "current_exists": true,
+      "current_bytes": 207456,
+      "current_sha256": "6e1306fc706b5aec2123029ba7056a9e049c6284decf06652cd2f3dd79ee91ac",
+      "same_as_extracted": false,
+      "current_pages": 1,
+      "current_vig": [],
+      "current_has_pat": false,
+      "extracted_bytes": 78884,
+      "extracted_vig": [
+        "03/12/2026",
+        "07/04/2027",
+        "07/10/2026"
+      ]
+    },
+    {
+      "pat": "AG976PG",
+      "in_fleet_folder": true,
+      "current_exists": true,
+      "current_bytes": 205849,
+      "current_sha256": "a9066b5312488fd94f207217693d8927e85afcb0a7731296f6b75b26fc8f68ea",
+      "same_as_extracted": false,
+      "current_pages": 1,
+      "current_vig": [],
+      "current_has_pat": false,
+      "extracted_bytes": 78888,
+      "extracted_vig": [
+        "03/12/2026",
+        "07/04/2027",
+        "07/10/2026"
+      ]
+    },
+    {
+      "pat": "AF170SV",
+      "in_fleet_folder": true,
+      "current_exists": true,
+      "current_bytes": 206840,
+      "current_sha256": "cd1bfc92fe210e75ab5bb6fb4ba60dbb946b336fd5861f1a42c07c514c5b9ad9",
+      "same_as_extracted": false,
+      "current_pages": 1,
+      "current_vig": [],
+      "current_has_pat": false,
+      "extracted_bytes": 78887,
+      "extracted_vig": [
+        "03/12/2026",
+        "07/04/2027",
+        "07/10/2026"
+      ]
+    },
+    {
+      "pat": "AH919KE",
+      "in_fleet_folder": true,
+      "current_exists": true,
+      "current_bytes": 205595,
+      "current_sha256": "b3dd3672b5338c7af73f3946d5b37db2585246743283597ff97418020804a884",
+      "same_as_extracted": false,
+      "current_pages": 1,
+      "current_vig": [],
+      "current_has_pat": false,
+      "extracted_bytes": 78879,
+      "extracted_vig": [
+        "03/12/2026",
+        "07/04/2027",
+        "07/10/2026"
+      ]
+    },
+    {
+      "pat": "HEM287",
+      "in_fleet_folder": true,
+      "current_exists": true,
+      "current_bytes": 207484,
+      "current_sha256": "fbc04b2148719129806d271b2051fec7cbbf9be0e7ca571f990647adcf292d52",
+      "same_as_extracted": false,
+      "current_pages": 1,
+      "current_vig": [],
+      "current_has_pat": false,
+      "extracted_bytes": 78743,
+      "extracted_vig": [
+        "03/12/2026",
+        "07/04/2027",
+        "07/10/2026"
+      ]
+    },
+    {
+      "pat": "MOTOR",
+      "in_fleet_folder": false,
+      "current_exists": false,
+      "current_bytes": null,
+      "same_as_extracted": false,
+      "extracted_bytes": 78726,
+      "extracted_vig": [
+        "03/12/2026",
+        "07/04/2027",
+        "07/10/2026"
       ]
     }
-  ],
-  "fleet_not_in_pdf": [
-    "AB922TD",
-    "AC264CZ",
-    "AC361ME",
-    "AD718OH",
-    "AD957RY",
-    "AE335KK",
-    "AE355LN",
-    "AE597NY",
-    "AE943EN",
-    "AF170SV",
-    "AF206GB",
-    "AG092TP",
-    "AG255NS",
-    "AG255NT",
-    "AG469YL",
-    "AG851RW",
-    "AG924XW",
-    "AG976PD",
-    "AG976PE",
-    "AG976PG",
-    "AH052ZD",
-    "AH052ZE",
-    "AH124ZK",
-    "AH190PG",
-    "AH297ON",
-    "AH657LB",
-    "AH919KE",
-    "Casares",
-    "Empleados",
-    "GKX407",
-    "HEM287",
-    "HOA036",
-    "LEC583",
-    "LFI597",
-    "PCS413"
-  ],
-  "deleted_not_in_patente": [
-    "AB545TG",
-    "AB556RO",
-    "AB629JS",
-    "AB629JT",
-    "AB700JA",
-    "AC378PC",
-    "AD221FP",
-    "AD740ML",
-    "AD740MM",
-    "AD740MN",
-    "AD740MO",
-    "AD740MT",
-    "AD983JY",
-    "AE150TL",
-    "AE150TM",
-    "AE178OG",
-    "AE280PX",
-    "AE403QQ",
-    "AE520RU",
-    "AE562CQ",
-    "AE633PP",
-    "AE947GQ",
-    "AF037KG",
-    "AF037KI",
-    "AF238XL",
-    "AF238XY",
-    "AF267JA",
-    "AF267JB",
-    "AF411TR",
-    "AF423AW",
-    "AF436NI",
-    "AF436NJ",
-    "AF444SQ",
-    "AF444SV",
-    "AF990AL",
-    "AF990AN",
-    "AG269DY",
-    "AG388HO",
-    "AG896XU",
-    "AG896XW",
-    "AG924WI",
-    "AG924WJ",
-    "AG924WK",
-    "AH068OO",
-    "AH290BK",
-    "AH290BL",
-    "AH290BN",
-    "AH357BX",
-    "AH522TN",
-    "AH522TO",
-    "AH532CA",
-    "AH532DQ",
-    "AH604KU",
-    "AH702VG",
-    "AH702XM",
-    "AH784OU",
-    "AH784OV",
-    "AH919IQ",
-    "AH919KF",
-    "AI417ZY",
-    "AI484IC",
-    "GKX629",
-    "KHI296"
   ]
 }

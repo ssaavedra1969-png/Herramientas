@@ -1,6 +1,16 @@
 # CHANGELOG — Sistema de Control de Mantenimiento
 
-Cambios registrados por sesión. Última actualización: 2026-12-01.
+Cambios registrados por sesión. Última actualización: 2026-12-03.
+
+## 2026-12-03 — Manual de Usuario de Equipos e Instrumentos v3.0
+
+- Reescritura completa del manual del módulo **Equipos e Instrumentos**: de 13 páginas (v2.0) a **30 páginas (v3.0)**, con portada, índice, encabezado/pie, numeración, tablas de campos, permisos, validaciones, notas y anexos A-F.
+- Se incorporaron **2 figuras nuevas**: flujo operativo y criterio Apto/No apto.
+- Se corrigieron afirmaciones del manual anterior para que coincidan con la implementación real: botón flotante de tema, ausencia de semáforo formal, obligatoriedad de documentos/periodicidad, campos que no bloquean el guardado, historial no editable, `Calibración` única, Humedad/Probetas fuera del módulo y `Balanza UTEST` configurada como Peso.
+- Se documentaron permisos reales, importación JSON del FO 07-01, validaciones, flujo No apto/NO USAR y criterios de auditoría.
+- Se generaron las salidas `MANUAL-USUARIO-Equipos-e-Instrumentos.pdf` (30 páginas, 0 vacías, 32 imágenes, 0 residuos Markdown) y `.docx` (435 párrafos, 76 tablas, 3 imágenes, campos `PAGE`/`NUMPAGES`).
+- El manual original `Equipos e Instrumentos/Manual del Usuario.pdf` **no se modificó**; el generador y las figuras quedaron en el directorio temporal `manual_ei_v3`.
+- Se actualizaron `documentacion/README.md`, `AGENTS.md` y este CHANGELOG. Sin cambios de código de aplicación, sin escrituras en Firestore y sin commit/push. Detalle completo: `documentacion/Update_2026.12.03_manual-equipos-v3.md`.
 
 ## 2026-12-01 — Empleados: fechas inválidas y `Timestamp` (publicado el 2026-12-01)
 
