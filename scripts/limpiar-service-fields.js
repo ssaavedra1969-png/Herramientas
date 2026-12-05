@@ -11,15 +11,15 @@
  */
 require('dotenv').config({ path: require('path').join(__dirname, '..', '.env') });
 const { db, admin } = require('../config/firebase');
+const { toDate } = require('../lib/utils');
 
 const DRY = process.argv.includes('--dry-run');
 const PAT = process.argv.find(a => a.startsWith('--patente='))?.split('=')[1] || null;
 
 function tsToMs(v) {
   if (!v) return 0;
-  if (typeof v.seconds === 'number') return v.seconds * 1000;
-  const d = v.toDate ? v.toDate() : new Date(v);
-  return d && !isNaN(d.getTime()) ? d.getTime() : 0;
+  const d = toDate(v);
+  return d ? d.getTime() : 0;
 }
 
 async function recompute(vehicleId) {

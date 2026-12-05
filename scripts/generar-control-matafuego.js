@@ -26,7 +26,7 @@ const path = require('path');
 const ExcelJS = require('exceljs');
 const { db } = require('../config/firebase');
 const gh = require('../lib/github-docs');
-const { sinDeshabilitados } = require('../lib/utils');
+const { sinDeshabilitados, toDate } = require('../lib/utils');
 
 const RAIZ = path.join(__dirname, '..');
 const PATENTE_DIR = path.join(RAIZ, 'PATENTE');
@@ -93,9 +93,8 @@ function archivosLocales(patente) {
 }
 
 function fmtFecha(date) {
-  if (!date) return '';
-  const d = date && typeof date.toDate === 'function' ? date.toDate() : new Date(date);
-  if (isNaN(d)) return '';
+  const d = toDate(date);
+  if (!d) return '';
   const p = n => String(n).padStart(2, '0');
   return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()}`;
 }

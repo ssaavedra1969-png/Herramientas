@@ -382,7 +382,7 @@ router.get('/alerts', verifyToken, requireAdmin, async (req, res) => {
       if (esDeshabilitado(v)) continue;
       const patente = v.patente || '—';
       if (v.vtv?.fechaVencimiento) {
-        const venc = v.vtv.fechaVencimiento.toDate ? v.vtv.fechaVencimiento.toDate() : new Date(v.vtv.fechaVencimiento);
+        const venc = toDate(v.vtv.fechaVencimiento);
         const diff = Math.ceil((venc - now) / 86400000);
         if (diff <= 30) alerts.push({ id: vDoc.id + '-vtv', level: diff <= 0 ? 'critical' : diff <= 7 ? 'warning' : 'info', label: diff <= 0 ? 'VTV Vencida' : 'VTV Próxima', days: diff, vehiculoPatente: patente, tipo: 'VTV' });
       }

@@ -23,7 +23,7 @@ const path = require('path');
 const ExcelJS = require('exceljs');
 const { db } = require('../config/firebase');
 const gh = require('../lib/github-docs');
-const { sinDeshabilitados } = require('../lib/utils');
+const { sinDeshabilitados, toDate } = require('../lib/utils');
 
 const RAIZ = path.join(__dirname, '..');
 const PATENTE_DIR = path.join(RAIZ, 'PATENTE');
@@ -45,15 +45,13 @@ const soloPatente = (args.find(a => a.startsWith('--patente=')) || '').split('='
    zona del navegador, así que el Excel puede diferir en 1 día de lo que muestra
    el dashboard: se toma la fecha local del servidor, que es la de la PC. */
 function diasHasta(date) {
-  if (!date) return null;
-  const d = date && typeof date.toDate === 'function' ? date.toDate() : new Date(date);
-  if (isNaN(d)) return null;
+  const d = toDate(date);
+  if (!d) return null;
   return Math.ceil((d - new Date()) / 86400000);
 }
 function fmtFecha(date) {
-  if (!date) return '';
-  const d = date && typeof date.toDate === 'function' ? date.toDate() : new Date(date);
-  if (isNaN(d)) return '';
+  const d = toDate(date);
+  if (!d) return '';
   const p = n => String(n).padStart(2, '0');
   return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()}`;
 }

@@ -160,6 +160,24 @@ const { check, section, done } = rep;
   check('detecta el vencimiento', forzado.json.stats.total === 1, JSON.stringify(forzado.json.stats));
   check('mail omitido con ?mail=0', forzado.json.mail.enviado === false && /mail=0/.test(forzado.json.mail.motivo));
 
+  section('informe semanal de vencimientos: resolucion de fechas');
+
+  const { Timestamp } = require('./fake-firestore');
+  const informeVenc = require('../lib/informe-vencimientos');
+  fake.seed('vehicles', 'v-inf-1', {
+    patente: 'CC333CC', interno: 'V003', tipo: 'Camion', estadoGeneral: 'En servicio',
+    vencimientoRegistro: '03/02/2027'
+  });
+  fake.seed('vehicles', 'v-inf-2', {
+    patente: 'DD444DD', interno: 'V004', tipo: 'Camion', estadoGeneral: 'En servicio',
+    vencimientoRegistro: new Timestamp(new Date('2027-03-04T12:00:00Z'))
+  });
+  const filasVenc = await informeVenc.armarFilas({ dias: 200 });
+  const regVenc = filasVenc.filas.find(f => f.docKey === 'registro');
+  check('registro con string DD/MM/AAAA se resuelve a 2027-02-03', regVenc && regVenc.ymd === '2027-02-03', JSON.stringify(filasVenc.filas));
+  check('registro con Timestamp se resuelve a 2027-03-04', filasVenc.filas.some(f => f.docKey === 'registro' && f.ymd === '2027-03-04'), JSON.stringify(filasVenc.filas));
+  check('dias restantes calculados desde la fecha real', regVenc && regVenc.dias > 0, JSON.stringify(regVenc));
+
   server.close();
   done();
 })().catch((e) => {

@@ -38,10 +38,8 @@ const soloPatente = arg('patente').toUpperCase() || null;
 const CAMPOS_TOP = { seguro: 'vencimientoSeguro' };
 
 function fechaYMD(val) {
-  if (!val) return null;
-  let d = val.toDate ? val.toDate() : val;
-  if (!(d instanceof Date)) d = new Date(d);
-  if (isNaN(d.getTime())) return null;
+  const d = toDate(val);
+  if (!d) return null;
   return d.toISOString().slice(0, 10);
 }
 
