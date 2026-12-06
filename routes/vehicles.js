@@ -46,12 +46,16 @@ async function recomputeServiceSummary(vehicleId) {
     if (!cur || newDate >= curDate) {
       summary[tipo] = { fecha: s.fecha || null, km: s.km || null, proximoKm: s.proximoKm || null, proximoFecha: s.proximoFecha || null };
     }
-    if (s.proximoKm != null && (minKm === null || s.proximoKm < minKm)) {
-      minKm = s.proximoKm;
-      minFecha = s.proximoFecha || null;
+  });
+  for (const tipo of Object.keys(summary)) {
+    const cur = summary[tipo];
+    if (!cur || cur.proximoKm == null) continue;
+    if (minKm === null || cur.proximoKm < minKm) {
+      minKm = cur.proximoKm;
+      minFecha = cur.proximoFecha || null;
       nextTipo = tipo;
     }
-  });
+  }
   const update = {
     serviceSummary: summary,
     proximoServiceKm: minKm,
