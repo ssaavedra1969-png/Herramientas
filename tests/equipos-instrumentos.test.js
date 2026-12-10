@@ -205,12 +205,17 @@ const baseEquipo = {
     body: {
       filas: [
         { 'Código': 'MED-30', 'Equipo': 'Cono de Abrams Luján', 'Planta': 'Luján', 'Responsable': 'Laboratorio', 'Tipo de control': 'Verificación dimensional', 'Tolerancia admitida': '', 'Frecuencia (meses)': '12' },
+        { 'Código': 'MED-31', 'Equipo': 'Termómetro Laboratorio', 'Planta': 'Luján', 'Responsable': 'Laboratorista', 'Tipo de control': 'Verificación contra patrón', 'Tolerancia admitida': '± 0,5 °C', 'Frecuencia (meses)': '6' },
         { 'Código': '', 'Equipo': 'Sin código', 'Planta': 'Luján', 'Responsable': 'Laboratorio', 'Tipo de control': 'Calibración externa', 'Frecuencia (meses)': '12' }
       ]
     }
   });
   check('Import FO reporta errores por fila', r.status === 200 && r.json.resultado.errores.length === 1 && r.json.resultado.errores[0].fila && r.json.resultado.errores[0].motivo, JSON.stringify(r.json));
-  check('Import FO crea el equipo válido', r.json.resultado.creados >= 1);
+  check('Import FO crea el equipo válido', r.json.resultado.creados >= 2);
+  check('FO "Laboratorista" se normaliza a responsable Laboratorio', r.json.resultado.errores.every((e) => e.codigo !== 'MED-31'));
+  let eqLab = await req('GET', '/api/equipos-instrumentos/equipos');
+  const med31 = eqLab.json.equipos.find((e) => e.codigo === 'MED-31');
+  check('MED-31 queda con responsable Laboratorio y tolerancia absoluta °C', !!med31 && med31.responsable === 'Laboratorio' && med31.toleranciaTipo === 'absoluta' && med31.toleranciaUnidad === '°C');
 
   r = await req('POST', '/api/equipos-instrumentos/registros/' + registroId + '/liberar', { body: { evidencia: 'x' }, as: 'userNoLab' });
   check('Solo Admin/Laboratorio puede liberar (usuario común no)', r.status === 403);
