@@ -229,8 +229,15 @@
 
   const $ = (id) => document.getElementById(id);
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const hoyISO = () => new Date().toISOString().slice(0, 10);
-  const fmtFecha = (v) => { if (!v) return '—'; const d = new Date(v); return isNaN(d) ? String(v) : d.toLocaleDateString('es-AR'); };
+  const hoyISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const fmtFecha = (v) => {
+    if (!v) return '—';
+    const s = String(v);
+    const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (m) return Number(m[3]) + '/' + Number(m[2]) + '/' + m[1];
+    const d = new Date(v);
+    return isNaN(d) ? s : d.toLocaleDateString('es-AR');
+  };
 
   function addDays(fecha, dias) {
     if (!fecha || !dias) return null;
@@ -364,28 +371,30 @@
     const q = ($('r-q').value || '').toLowerCase();
     const estado = $('r-estado').value;
     const filtrados = S.registros.filter((r) => {
-      const txtv = [r.codigo, r.equipo, r.tipoMant, r.prueba, r.falla, r.resultado].join(' ').toLowerCase();
-      return (!q || txtv.includes(q)) && (!estado || r.estado === estado);
+      const txtv = [r.codigo, r.equipoNombre, r.equipo, r.tipoMant, r.prueba, r.falla, r.resultado, r.resultadoControl].join(' ').toLowerCase();
+      const estadoReg = r.parte === 'prueba' ? r.estado : (r.resultadoControl || '');
+      return (!q || txtv.includes(q)) && (!estado || estadoReg === estado);
     });
     $('r-body').innerHTML = filtrados.length ? filtrados.map((r) => {
-      const pill = r.estado === 'Apto' ? 'ok' : 'bad';
-      const prox = addDays(r.fecha, r.periodicidad);
+      const estadoReg = r.parte === 'prueba' ? r.estado : (r.resultadoControl || '');
+      const pill = estadoReg === 'Apto' ? 'ok' : (estadoReg === 'No apto' ? 'bad' : 'info');
+      const prox = r.proximo || addDays(r.fecha, r.periodicidad);
       const dd = diasHasta(prox);
       const proxTxt = prox ? fmtFecha(prox) + (dd == null ? '' : ' <span class="ei-muted">(' + dd + ' d)</span>') : '—';
       const tipo = r.parte === 'prueba' ? ('Prueba de ' + r.prueba) : r.tipoMant;
       const unidad = r.toleranciaUnidad || (r.toleranciaTipo === 'absoluta' ? '' : '%');
-      const res = r.parte === 'prueba' ? (r.resultado + ' / ref ' + r.referencia + ' · desv ' + r.desviacion + (unidad ? ' ' + unidad : '')) : '—';
+      const res = r.parte === 'prueba' ? (r.resultado + ' / ref ' + r.referencia + ' · desv ' + r.desviacion + (unidad ? ' ' + unidad : '')) : (r.resultadoControl || '—');
       const puedeLiberar = EI_PERMS.puedeLiberar && r.parte === 'prueba' && r.estado === 'No apto' && r.activo === true;
       const liberarBtn = puedeLiberar ? ' <button class="ei-btn primary" data-liberar="' + esc(r.id) + '" type="button">Liberar</button>' : '';
       const liberado = r.activo === false && r.liberacion ? '<div class="ei-muted">Liberado: ' + esc(r.liberadoPor || '') + '</div>' : '';
       return '<tr>' +
         '<td class="mono">' + esc(r.codigo) + '</td>' +
         '<td>' + esc(fmtFecha(r.fecha)) + '</td>' +
-        '<td>' + esc(r.equipo || '—') + '<div class="ei-muted">' + fmtDocs(r.docs) + '</div></td>' +
-        '<td>' + esc(tipo) + '<div class="ei-muted">' + esc(r.origen || (r.parte === 'mant' ? 'interno' : 'pesa patrón')) + '</div></td>' +
+        '<td>' + esc(r.equipoNombre || r.equipo || '—') + '<div class="ei-muted">' + fmtDocs(r.docs) + '</div></td>' +
+        '<td>' + esc(tipo) + '<div class="ei-muted">' + esc(r.origen || (r.parte === 'mant' ? (r.calibracionExterna ? 'externo' : 'interno') : 'pesa patrón')) + '</div></td>' +
         '<td>' + esc(res) + '</td>' +
         '<td>' + proxTxt + '</td>' +
-        '<td><span class="ei-pill ' + pill + '">' + esc(r.estado || '—') + '</span>' + (r.fueraDeServicio && r.activo !== false ? ' <span class="ei-pill bad">NO USAR</span>' : '') + liberado + '</td>' +
+        '<td><span class="ei-pill ' + pill + '">' + esc(estadoReg || '—') + '</span>' + (r.fueraDeServicio && r.activo !== false ? ' <span class="ei-pill bad">NO USAR</span>' : '') + liberado + '</td>' +
         '<td class="ei-muted">' + esc(r.creadoPor) + '</td>' +
         '<td><button class="ei-btn" data-aud-reg="' + esc(r.id) + '" type="button">Auditoría</button>' + liberarBtn + '</td>' +
       '</tr>';

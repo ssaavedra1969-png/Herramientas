@@ -226,6 +226,15 @@ const baseEquipo = {
   check('La vista pasa un headers resuelto al fetch de la API', /headers:\s*await eiHeaders\(\)/.test(vista));
   check('La vista carga la librería XLSX', vista.includes('xlsx.full.min.js'));
   check('La vista llama al endpoint FO 07-01', vista.includes("'/equipos/import/fo'"));
+  check('El historial usa el nombre del equipo guardado en el registro', vista.includes('r.equipoNombre'));
+
+  const fmtSrc = (vista.match(/const fmtFecha = \(v\) => \{[\s\S]*?\n  \};/) || [])[0];
+  let fmtFecha = null;
+  try {
+    fmtFecha = new Function('return (' + fmtSrc.replace('const fmtFecha = ', '').replace(/;\s*$/, '') + ')')();
+  } catch (_) {}
+  check('fmtFecha no corre la fecha ISO un día por zona horaria', fmtFecha && fmtFecha('2026-01-29') === '29/1/2026', fmtFecha && fmtFecha('2026-01-29'));
+  check('fmtFecha mantiene las fechas con hora en formato local', fmtFecha && /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(fmtFecha('2026-01-29T15:00:00.000Z')));
 
   done();
 })().catch((e) => {
