@@ -1,4 +1,4 @@
-# Update 2026-12-03 — Manual de Usuario de Equipos e Instrumentos v3.0
+﻿# Update 2026-12-03 — Manual de Usuario de Equipos e Instrumentos v3.0
 
 **Fecha:** 2026-12-03  
 **Rama:** `main`  
@@ -195,7 +195,7 @@ Revisé punto por punto los ajustes de Equipos e Instrumentos. La versión con b
 
 2. Mantenimiento correctivo: implementado con falla, causa, qué se hizo y fecha de vuelta a servicio. En correctivo, esos campos son obligatorios.
 
-3. Usuario por responsable: en Admin se puede asignar el responsable a cada usuario (Laboratorio, Jefe de planta, Mantenimiento, RGC, Asesor técnico, Administración). Cada alta/edición queda firmada con usuario + responsable, y la auditoría guarda qué cambió, quién y cuándo. Hoy hay 8 usuarios creados, pero todos figuran “Sin asignar”: falta completar ese dato antes de la carga real.
+3. Usuario por responsable: en Admin se puede asignar el responsable a cada usuario (Laboratorio, Jefe de planta, Mantenimiento, Responsable del SGC, Asesor técnico, Administración). Cada alta/edición queda firmada con usuario + responsable, y la auditoría guarda qué cambió, quién y cuándo. Hoy hay 8 usuarios creados, pero todos figuran “Sin asignar”: falta completar ese dato antes de la carga real.
 
 4. No apto: el sistema calcula la desviación; si supera la tolerancia exige acción tomada y evaluación de impacto en los ensayos, y si afecta producto pide N° de no conformidad (PG 06). Además marca el equipo “fuera de servicio” y muestra “NO USAR” hasta que vuelva a Apto.
 
@@ -216,7 +216,7 @@ https://falpat-control-de-vehiculos.vercel.app/equipos-instrumentos/
 
 También te adjunto el Manual de Usuario actualizado v3.0, para que lo revises y lo incorpores como documentación de referencia del módulo.
 
-Por último, como parte de la puesta en marcha, me parece conveniente descargar e imprimir la norma completa y guardarla en un bibliorato identificado, para consulta del personal y para mostrarla en auditoría. Si te parece, lo agregamos al checklist de inicio.
+Por último, como parte de la puesta en marcha, me parece conveniente descargar e confirmar acceso a la norma vigente aplicable para consulta y auditoría (no requiere impresión para certificación; licencia individual).
 
 ---
 

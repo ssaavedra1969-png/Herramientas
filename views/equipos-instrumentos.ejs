@@ -80,9 +80,9 @@
           <div class="ei-card">
             <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
               <div><h2 class="text-lg font-bold">Inventario de equipos</h2><div class="ei-sub">Códigos MED-xx del FO 07-01, con responsable y estado</div></div>
-              <div class="flex gap-2 flex-wrap">
-                <button class="ei-btn primary" id="btn-nuevo-equipo" type="button">Nuevo equipo</button>
-                <button class="ei-btn" id="btn-importar" type="button">Importar FO 07-01</button>
+              <div class="flex gap-2 flex-wrap" id="inv-acciones">
+                <button class="ei-btn primary" id="btn-nuevo-equipo" type="button" style="display:none">Nuevo equipo</button>
+                <button class="ei-btn" id="btn-importar" type="button" style="display:none">Importar FO 07-01</button>
               </div>
             </div>
             <div class="ei-row mb-4">
@@ -109,7 +109,7 @@
               <div><label>Tipo de control *</label><select id="m-tipo"></select></div>
               <div><label>Fecha *</label><input id="m-fecha" type="date"></div>
               <div><label>Periodicidad (días)</label><select id="m-periodicidad"></select></div>
-              <div><label>Documentos (nombres, separados por coma)</label><input id="m-docs" placeholder="calibracion.pdf, informe.pdf"></div>
+              <div><label>Documentos (nombre y link, uno por línea: nombre | https://...)</label><textarea id="m-docs" placeholder="Calibración 2026 | https://drive.google.com/..."></textarea></div>
               <div><label class="ei-check"><input id="m-externo" type="checkbox"> Calibración externa</label><input id="m-lab" placeholder="Laboratorio que calibró" disabled></div>
             </div>
             <div class="ei-grid mb-4" id="m-correctivo" style="display:none">
@@ -131,7 +131,7 @@
               <div><label>Prueba *</label><select id="p-prueba"></select></div>
               <div><label>Fecha *</label><input id="p-fecha" type="date"></div>
               <div><label>Periodicidad (días)</label><select id="p-periodicidad"></select></div>
-              <div><label>Documentos (nombres, separados por coma)</label><input id="p-docs" placeholder="ensayo.pdf"></div>
+              <div><label>Documentos (nombre y link, uno por línea: nombre | https://...)</label><textarea id="p-docs" placeholder="Ensayo peso | https://drive.google.com/..."></textarea></div>
               <div><label>Resultado *</label><input id="p-resultado" type="number" step="any"></div>
               <div><label>Referencia / patrón *</label><input id="p-referencia" type="number" step="any"></div>
               <div><label class="ei-check"><input id="p-afecta" type="checkbox"> Afectó el producto</label><input id="p-nc" placeholder="N° de no conformidad (PG 06)" disabled></div>
@@ -180,11 +180,15 @@
           <div><label class="block text-sm font-medium text-[#8b9bb4] mb-1">Nombre *</label><input id="eq-nombre" placeholder="Balanza Moretti" class="w-full px-3 py-2 bg-[#0a0e17]/50 border border-[#2563EB]/20 rounded-lg text-sm text-[#ffffff] placeholder-[#4a5568] input-neon"></div>
           <div><label class="block text-sm font-medium text-[#8b9bb4] mb-1">Planta *</label><select id="eq-planta" class="w-full px-3 py-2 bg-[#0a0e17]/50 border border-[#2563EB]/20 rounded-lg text-sm text-[#ffffff] input-neon"></select></div>
           <div><label class="block text-sm font-medium text-[#8b9bb4] mb-1">Sector *</label><select id="eq-sector" class="w-full px-3 py-2 bg-[#0a0e17]/50 border border-[#2563EB]/20 rounded-lg text-sm text-[#ffffff] input-neon"></select></div>
+          <div><label class="block text-sm font-medium text-[#8b9bb4] mb-1">Responsable del equipo</label><select id="eq-responsable" class="w-full px-3 py-2 bg-[#0a0e17]/50 border border-[#2563EB]/20 rounded-lg text-sm text-[#ffffff] input-neon"></select></div>
           <div><label class="block text-sm font-medium text-[#8b9bb4] mb-1">Marca / modelo</label><input id="eq-marca" class="w-full px-3 py-2 bg-[#0a0e17]/50 border border-[#2563EB]/20 rounded-lg text-sm text-[#ffffff] placeholder-[#4a5568] input-neon"></div>
           <div><label class="block text-sm font-medium text-[#8b9bb4] mb-1">N° de serie</label><input id="eq-serie" class="w-full px-3 py-2 bg-[#0a0e17]/50 border border-[#2563EB]/20 rounded-lg text-sm text-[#ffffff] placeholder-[#4a5568] input-neon"></div>
           <div><label class="block text-sm font-medium text-[#8b9bb4] mb-1">Rango</label><input id="eq-rango" placeholder="0 a 30 kg" class="w-full px-3 py-2 bg-[#0a0e17]/50 border border-[#2563EB]/20 rounded-lg text-sm text-[#ffffff] placeholder-[#4a5568] input-neon"></div>
           <div><label class="block text-sm font-medium text-[#8b9bb4] mb-1">Resolución</label><input id="eq-resolucion" placeholder="1 g" class="w-full px-3 py-2 bg-[#0a0e17]/50 border border-[#2563EB]/20 rounded-lg text-sm text-[#ffffff] placeholder-[#4a5568] input-neon"></div>
-          <div><label class="block text-sm font-medium text-[#8b9bb4] mb-1">Tolerancia *</label><input id="eq-tolerancia" type="number" step="any" class="w-full px-3 py-2 bg-[#0a0e17]/50 border border-[#2563EB]/20 rounded-lg text-sm text-[#ffffff] placeholder-[#4a5568] input-neon"></div>
+          <div><label class="block text-sm font-medium text-[#8b9bb4] mb-1">Tolerancia</label><input id="eq-tolerancia" type="number" step="any" placeholder="Ej: 0,5" class="w-full px-3 py-2 bg-[#0a0e17]/50 border border-[#2563EB]/20 rounded-lg text-sm text-[#ffffff] placeholder-[#4a5568] input-neon"></div>
+          <div><label class="block text-sm font-medium text-[#8b9bb4] mb-1">Tipo tolerancia</label><select id="eq-tolerancia-tipo" class="w-full px-3 py-2 bg-[#0a0e17]/50 border border-[#2563EB]/20 rounded-lg text-sm text-[#ffffff] input-neon"></select></div>
+          <div><label class="block text-sm font-medium text-[#8b9bb4] mb-1">Unidad tolerancia</label><select id="eq-tolerancia-unidad" class="w-full px-3 py-2 bg-[#0a0e17]/50 border border-[#2563EB]/20 rounded-lg text-sm text-[#ffffff] input-neon"></select></div>
+          <div><label class="block text-sm font-medium text-[#8b9bb4] mb-1">Frecuencia (meses)</label><input id="eq-frecuencia" type="number" min="1" step="1" placeholder="Ej: 12" class="w-full px-3 py-2 bg-[#0a0e17]/50 border border-[#2563EB]/20 rounded-lg text-sm text-[#ffffff] placeholder-[#4a5568] input-neon"></div>
           <div><label class="block text-sm font-medium text-[#8b9bb4] mb-1">Estado *</label><select id="eq-estado" class="w-full px-3 py-2 bg-[#0a0e17]/50 border border-[#2563EB]/20 rounded-lg text-sm text-[#ffffff] input-neon"></select></div>
         </div>
       </div>
@@ -219,6 +223,7 @@
 
 <script>
   const EI_LOCAL_TEST = <%- JSON.stringify(eiLocalTest || false) %>;
+  const EI_PERMS = <%- JSON.stringify(eiPerms || { rol: 'Usuario', responsable: '', puedeCatalogo: false, puedeImportar: false, puedeLiberar: false }) %>;
   const S = { catalogos: null, equipos: [], registros: [], tab: 'inv', editando: null };
 
   const $ = (id) => document.getElementById(id);
@@ -283,10 +288,15 @@
     fillSelect('p-periodicidad', c.periodicidades.map(String));
     fillSelect('p-prueba', c.pruebas);
     fillSelect('eq-estado', c.estadosEquipo);
+    fillSelect('eq-responsable', c.responsables, 'Sin responsable');
+    fillSelect('eq-tolerancia-tipo', c.tiposTolerancia || ['porcentaje','absoluta']);
+    fillSelect('eq-tolerancia-unidad', c.unidadesTolerancia || ['%','°C','mm','kg']);
     $('eq-pruebas').innerHTML = c.pruebas.map((p) => '<label class="flex items-center gap-2 text-sm text-[#8b9bb4]"><input type="checkbox" class="w-auto" name="eq-prueba" value="' + esc(p) + '"> ' + esc(p) + '</label>').join('');
     $('eq-planta').value = c.plantas[0];
     $('eq-sector').value = c.sectores[0];
     $('eq-estado').value = 'en uso';
+    $('eq-tolerancia-tipo').value = 'porcentaje';
+    $('eq-tolerancia-unidad').value = '%';
     $('m-periodicidad').value = '90';
     $('p-periodicidad').value = '30';
     $('m-fecha').value = hoyISO();
@@ -301,7 +311,13 @@
   }
 
   function responsableDe(e) {
-    return e.actualizadoPor || e.creadoPor || '—';
+    return e.responsable || e.actualizadoPor || e.creadoPor || '—';
+  }
+
+  function fmtTol(e) {
+    if (e.tolerancia == null || e.tolerancia === '') return '—';
+    const u = e.toleranciaUnidad || (e.toleranciaTipo === 'absoluta' ? '' : '%');
+    return esc(e.tolerancia) + (u ? ' ' + esc(u) : '') + (e.toleranciaTipo === 'absoluta' ? ' <span class="ei-muted">(abs)</span>' : '');
   }
 
   function renderInventario() {
@@ -310,11 +326,12 @@
     const sector = $('inv-sector').value;
     const estado = $('inv-estado').value;
     const filtrados = S.equipos.filter((e) => {
-      const txt = [e.codigo, e.nombre, e.marcaModelo, e.numeroSerie].join(' ').toLowerCase();
-      return (!q || txt.includes(q)) && (!planta || e.planta === planta) && (!sector || e.sector === sector) && (!estado || e.estado === estado);
+      const txtv = [e.codigo, e.nombre, e.marcaModelo, e.numeroSerie, e.responsable].join(' ').toLowerCase();
+      return (!q || txtv.includes(q)) && (!planta || e.planta === planta) && (!sector || e.sector === sector) && (!estado || e.estado === estado);
     });
     $('inv-body').innerHTML = filtrados.length ? filtrados.map((e) => {
       const pill = e.estado === 'en uso' ? 'ok' : 'bad';
+      const editBtn = EI_PERMS.puedeCatalogo ? ' <button class="ei-btn" data-edit-eq="' + esc(e.id) + '" type="button">Editar</button>' : '';
       return '<tr>' +
         '<td class="mono">' + esc(e.codigo) + '</td>' +
         '<td><b>' + esc(e.nombre) + '</b><div class="ei-muted">' + esc((e.pruebas || []).join(' · ')) + '</div></td>' +
@@ -322,20 +339,31 @@
         '<td>' + esc(e.marcaModelo || '—') + '</td>' +
         '<td class="mono">' + esc(e.numeroSerie || '—') + '</td>' +
         '<td>' + esc(e.rango || '—') + '<div class="ei-muted">' + esc(e.resolucion || '—') + '</div></td>' +
-        '<td>' + esc(e.tolerancia) + '</td>' +
+        '<td>' + fmtTol(e) + '</td>' +
         '<td><span class="ei-pill ' + pill + '">' + esc(e.estado) + '</span></td>' +
         '<td class="ei-muted">' + esc(responsableDe(e)) + '</td>' +
-        '<td><button class="ei-btn" data-aud-eq="' + esc(e.id) + '" type="button">Auditoría</button> <button class="ei-btn" data-edit-eq="' + esc(e.id) + '" type="button">Editar</button></td>' +
+        '<td><button class="ei-btn" data-aud-eq="' + esc(e.id) + '" type="button">Auditoría</button>' + editBtn + '</td>' +
       '</tr>';
     }).join('') : '<tr><td colspan="10" class="ei-muted">Sin equipos para los filtros elegidos.</td></tr>';
+  }
+
+  function fmtDocs(docs) {
+    const arr = Array.isArray(docs) ? docs : [];
+    if (!arr.length) return '<span class="ei-muted">—</span>';
+    return arr.map((d) => {
+      const nombre = (d && typeof d === 'object') ? (d.nombre || d.url || '') : String(d);
+      const url = (d && typeof d === 'object') ? (d.url || '') : '';
+      if (url) return '<a href="' + esc(url) + '" target="_blank" rel="noopener" style="color:var(--ei-ac);text-decoration:underline">' + esc(nombre || 'Ver') + '</a>';
+      return esc(nombre);
+    }).join('<br>');
   }
 
   function renderRegistros() {
     const q = ($('r-q').value || '').toLowerCase();
     const estado = $('r-estado').value;
     const filtrados = S.registros.filter((r) => {
-      const txt = [r.codigo, r.equipo, r.tipoMant, r.prueba, r.falla, r.resultado].join(' ').toLowerCase();
-      return (!q || txt.includes(q)) && (!estado || r.estado === estado);
+      const txtv = [r.codigo, r.equipo, r.tipoMant, r.prueba, r.falla, r.resultado].join(' ').toLowerCase();
+      return (!q || txtv.includes(q)) && (!estado || r.estado === estado);
     });
     $('r-body').innerHTML = filtrados.length ? filtrados.map((r) => {
       const pill = r.estado === 'Apto' ? 'ok' : 'bad';
@@ -343,17 +371,21 @@
       const dd = diasHasta(prox);
       const proxTxt = prox ? fmtFecha(prox) + (dd == null ? '' : ' <span class="ei-muted">(' + dd + ' d)</span>') : '—';
       const tipo = r.parte === 'prueba' ? ('Prueba de ' + r.prueba) : r.tipoMant;
-      const res = r.parte === 'prueba' ? (r.resultado + ' / ref ' + r.referencia + ' · desv ' + r.desviacion) : '—';
+      const unidad = r.toleranciaUnidad || (r.toleranciaTipo === 'absoluta' ? '' : '%');
+      const res = r.parte === 'prueba' ? (r.resultado + ' / ref ' + r.referencia + ' · desv ' + r.desviacion + (unidad ? ' ' + unidad : '')) : '—';
+      const puedeLiberar = EI_PERMS.puedeLiberar && r.parte === 'prueba' && r.estado === 'No apto' && r.activo === true;
+      const liberarBtn = puedeLiberar ? ' <button class="ei-btn primary" data-liberar="' + esc(r.id) + '" type="button">Liberar</button>' : '';
+      const liberado = r.activo === false && r.liberacion ? '<div class="ei-muted">Liberado: ' + esc(r.liberadoPor || '') + '</div>' : '';
       return '<tr>' +
         '<td class="mono">' + esc(r.codigo) + '</td>' +
         '<td>' + esc(fmtFecha(r.fecha)) + '</td>' +
-        '<td>' + esc(r.equipo || '—') + '</td>' +
+        '<td>' + esc(r.equipo || '—') + '<div class="ei-muted">' + fmtDocs(r.docs) + '</div></td>' +
         '<td>' + esc(tipo) + '<div class="ei-muted">' + esc(r.origen || (r.parte === 'mant' ? 'interno' : 'pesa patrón')) + '</div></td>' +
         '<td>' + esc(res) + '</td>' +
         '<td>' + proxTxt + '</td>' +
-        '<td><span class="ei-pill ' + pill + '">' + esc(r.estado || '—') + '</span>' + (r.fueraDeServicio ? ' <span class="ei-pill bad">NO USAR</span>' : '') + '</td>' +
+        '<td><span class="ei-pill ' + pill + '">' + esc(r.estado || '—') + '</span>' + (r.fueraDeServicio && r.activo !== false ? ' <span class="ei-pill bad">NO USAR</span>' : '') + liberado + '</td>' +
         '<td class="ei-muted">' + esc(r.creadoPor) + '</td>' +
-        '<td><button class="ei-btn" data-aud-reg="' + esc(r.id) + '" type="button">Auditoría</button></td>' +
+        '<td><button class="ei-btn" data-aud-reg="' + esc(r.id) + '" type="button">Auditoría</button>' + liberarBtn + '</td>' +
       '</tr>';
     }).join('') : '<tr><td colspan="9" class="ei-muted">Sin registros para los filtros elegidos.</td></tr>';
   }
@@ -390,11 +422,15 @@
     $('eq-nombre').value = e ? e.nombre : '';
     $('eq-planta').value = e ? e.planta : S.catalogos.plantas[0];
     $('eq-sector').value = e ? e.sector : S.catalogos.sectores[0];
+    $('eq-responsable').value = e ? (e.responsable || '') : '';
     $('eq-marca').value = e ? e.marcaModelo || '' : '';
     $('eq-serie').value = e ? e.numeroSerie || '' : '';
     $('eq-rango').value = e ? e.rango || '' : '';
     $('eq-resolucion').value = e ? e.resolucion || '' : '';
-    $('eq-tolerancia').value = e ? e.tolerancia : '';
+    $('eq-tolerancia').value = e && e.tolerancia != null ? e.tolerancia : '';
+    $('eq-tolerancia-tipo').value = e ? (e.toleranciaTipo || 'porcentaje') : 'porcentaje';
+    $('eq-tolerancia-unidad').value = e ? (e.toleranciaUnidad || '%') : '%';
+    $('eq-frecuencia').value = e && e.frecuenciaMeses != null ? e.frecuenciaMeses : '';
     $('eq-estado').value = e ? e.estado : 'en uso';
     document.querySelectorAll('[name="eq-prueba"]').forEach((i) => { i.checked = !!(e && (e.pruebas || []).includes(i.value)); });
     $('modal-equipo').classList.remove('hidden');
@@ -402,16 +438,22 @@
 
   async function guardarEquipo() {
     const pruebas = Array.from(document.querySelectorAll('[name="eq-prueba"]:checked')).map((i) => i.value);
+    const tol = $('eq-tolerancia').value.trim();
+    const frec = $('eq-frecuencia').value.trim();
     const body = {
       codigo: $('eq-codigo').value.trim(),
       nombre: $('eq-nombre').value.trim(),
       planta: $('eq-planta').value,
       sector: $('eq-sector').value,
+      responsable: $('eq-responsable').value,
       marcaModelo: $('eq-marca').value.trim(),
       numeroSerie: $('eq-serie').value.trim(),
       rango: $('eq-rango').value.trim(),
       resolucion: $('eq-resolucion').value.trim(),
-      tolerancia: Number($('eq-tolerancia').value),
+      tolerancia: tol === '' ? null : Number(tol),
+      toleranciaTipo: $('eq-tolerancia-tipo').value,
+      toleranciaUnidad: $('eq-tolerancia-unidad').value,
+      frecuenciaMeses: frec === '' ? null : Number(frec),
       estado: $('eq-estado').value,
       pruebas
     };
@@ -427,7 +469,12 @@
   }
 
   function dividirDocs(valor) {
-    return String(valor || '').split(',').map((x) => x.trim()).filter(Boolean);
+    return String(valor || '').split('\n').map((x) => x.trim()).filter(Boolean).map((linea) => {
+      const partes = linea.split('|');
+      if (partes.length >= 2) return { nombre: partes[0].trim(), url: partes.slice(1).join('|').trim() };
+      if (/^https?:\/\//i.test(linea)) return { nombre: '', url: linea };
+      return { nombre: linea, url: '' };
+    }).filter((d) => d.nombre || d.url);
   }
 
   async function guardarMant() {
@@ -497,19 +544,65 @@
   }
 
   async function importar() {
-    const texto = prompt('Pegá el listado FO 07-01 en formato JSON (array de elementos con código, nombre, planta, sector, serie, marca/modelo, rango y resolución):');
-    if (!texto) return;
-    let lista;
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.xlsx,.xls,.json';
+    input.onchange = async () => {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      try {
+        let resultado;
+        if (/\.json$/i.test(file.name)) {
+          const texto = await file.text();
+          const lista = JSON.parse(texto);
+          const r = await eiApi('/equipos/import', { method: 'POST', body: { equipos: Array.isArray(lista) ? lista : (lista.equipos || lista) } });
+          resultado = r.resultado;
+        } else {
+          const data = await file.arrayBuffer();
+          const wb = XLSX.read(data, { type: 'array', cellDates: true });
+          const sheetName = wb.SheetNames.find((n) => /medici/i.test(n)) || wb.SheetNames[0];
+          const ws = wb.Sheets[sheetName];
+          const matriz = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: false });
+          let headerIdx = matriz.findIndex((row) => row.some((c) => String(c || '').trim() === 'Código') && row.some((c) => String(c || '').toLowerCase().includes('equipo')));
+          if (headerIdx < 0) headerIdx = 0;
+          const headers = matriz[headerIdx].map((h) => String(h || '').trim());
+          const filas = matriz.slice(headerIdx + 1).map((row, i) => {
+            const obj = { __row: headerIdx + 2 + i };
+            headers.forEach((h, idx) => { if (h) obj[h] = row[idx] == null ? '' : row[idx]; });
+            return obj;
+          }).filter((f) => Object.keys(f).some((k) => k !== '__row' && String(f[k] || '').trim() !== ''));
+          const r = await eiApi('/equipos/import/fo', { method: 'POST', body: { filas } });
+          resultado = r.resultado;
+        }
+        await cargarDatos();
+        mostrarResultadoImport(resultado);
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    };
+    input.click();
+  }
+
+  function mostrarResultadoImport(resultado) {
+    const errores = (resultado && resultado.errores) || [];
+    const resumen = 'Importación: ' + (resultado.creados||0) + ' creados, ' + (resultado.actualizados||0) + ' actualizados, ' + errores.length + ' errores.';
+    if (!errores.length) { toast(resumen); return; }
+    const filas = errores.map((e) => '<tr><td class="mono">' + esc(e.fila || '-') + '</td><td class="mono">' + esc(e.codigo || '-') + '</td><td>' + esc(e.motivo || e.error || '') + '</td></tr>').join('');
+    $('aud-body').innerHTML = '<div class="mb-3"><b>' + esc(resumen) + '</b></div>' +
+      '<div class="overflow-x-auto"><table><thead><tr><th>Fila</th><th>Código</th><th>Motivo</th></tr></thead><tbody>' + filas + '</tbody></table></div>';
+    $('modal-aud').querySelector('h3').textContent = 'Resultado de importación';
+    $('modal-aud').classList.remove('hidden');
+  }
+
+  async function liberarRegistro(id) {
+    if (!EI_PERMS.puedeLiberar) { toast('No tenés permiso para liberar equipos.', 'err'); return; }
+    const evidencia = prompt('Evidencia de liberación (link o descripción del nuevo ensayo/calibración aprobado):');
+    if (!evidencia) return;
+    const comentario = prompt('Comentario (opcional):') || '';
     try {
-      lista = JSON.parse(texto);
-    } catch (err) {
-      toast('El JSON no es válido.', 'err');
-      return;
-    }
-    try {
-      const r = await eiApi('/equipos/import', { method: 'POST', body: { equipos: lista } });
+      await eiApi('/registros/' + id + '/liberar', { method: 'POST', body: { evidencia, evidenciaTipo: /^https?:\/\//i.test(evidencia) ? 'link' : 'documento', comentario } });
       await cargarDatos();
-      toast('Importación: ' + r.resultado.creados + ' creados, ' + r.resultado.actualizados + ' actualizados, ' + r.resultado.errores.length + ' errores.');
+      toast('Equipo liberado correctamente.');
     } catch (err) {
       toast(err.message, 'err');
     }
@@ -535,6 +628,8 @@
       document.querySelectorAll('.ei-panel').forEach((p) => p.classList.toggle('act', p.id === 'panel-' + S.tab));
     }));
     document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => $(b.dataset.close).classList.add('hidden')));
+    $('btn-nuevo-equipo').style.display = EI_PERMS.puedeCatalogo ? '' : 'none';
+    $('btn-importar').style.display = EI_PERMS.puedeImportar ? '' : 'none';
     $('btn-nuevo-equipo').addEventListener('click', () => abrirEquipo(null));
     $('btn-save-equipo').addEventListener('click', guardarEquipo);
     $('btn-guardar-mant').addEventListener('click', guardarMant);
@@ -550,9 +645,11 @@
       const ed = ev.target.closest('[data-edit-eq]');
       const ae = ev.target.closest('[data-aud-eq]');
       const ar = ev.target.closest('[data-aud-reg]');
+      const lb = ev.target.closest('[data-liberar]');
       if (ed) abrirEquipo(ed.dataset.editEq);
       if (ae) verAuditoria('equipo', ae.dataset.audEq);
       if (ar) verAuditoria('registro', ar.dataset.audReg);
+      if (lb) liberarRegistro(lb.dataset.liberar);
     });
     try {
       await cargarDatos();

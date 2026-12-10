@@ -30,6 +30,10 @@ const baseEquipo = {
   check('Correctivo está en los tipos de mantenimiento', cat.tiposMant.includes('Mantenimiento Correctivo'));
   check('Calibración no está duplicada en el filtro', cat.tiposMant.filter((t) => t === 'Calibración').length === 1);
   check('Peso y Presión son las únicas pruebas', cat.pruebas.length === 2 && cat.pruebas.includes('Peso') && cat.pruebas.includes('Presión'));
+  check('Sector Planta existe', cat.sectores.includes('Planta'));
+  check('Responsable del SGC renombrado (sin RGC)', cat.responsables.includes('Responsable del SGC') && !cat.responsables.includes('RGC'));
+  check('Tipos de verificación del FO incluidos', ['Verificación de malla','Verificación contra patrón','Verificación dimensional','Verificación interna'].every((t) => cat.tiposMant.includes(t)));
+  check('Catálogo expone tipos/unidades de tolerancia', Array.isArray(cat.tiposTolerancia) && Array.isArray(cat.unidadesTolerancia) && cat.unidadesTolerancia.includes('°C'));
 
   section('Inventario de equipos');
   r = await req('POST', '/api/equipos-instrumentos/equipos', { body: baseEquipo });
@@ -161,6 +165,53 @@ const baseEquipo = {
   r = await req('GET', '/api/equipos-instrumentos/equipos');
   const nombres = r.json.equipos.map((e) => e.nombre);
   check('Dosificadoras, termómetros, conos y tamices quedan en el inventario', ['Dosificadora Luján', 'Dosificadora Campana', 'Termómetro digital', 'Cono Marshall', 'Tamiz 10.30'].every((n) => nombres.includes(n)));
+
+  section('Ajustes 2026-12: tolerancia, docs link, liberar e import FO');
+  r = await req('POST', '/api/equipos-instrumentos/equipos', {
+    body: { codigo: 'MED-20', nombre: 'Termómetro piscina', planta: 'Luján', sector: 'Laboratorio', responsable: 'Laboratorio', tolerancia: 0.5, toleranciaTipo: 'absoluta', toleranciaUnidad: '°C', frecuenciaMeses: 6, estado: 'en uso', pruebas: ['Peso'] }
+  });
+  check('Alta con tolerancia absoluta y código 2 dígitos', r.status === 201 && r.json.equipo.codigo === 'MED-20' && r.json.equipo.toleranciaTipo === 'absoluta', JSON.stringify(r.json));
+  const termId = r.json.equipo.id;
+
+  r = await req('POST', '/api/equipos-instrumentos/registros', {
+    body: { parte: 'prueba', equipoId: termId, prueba: 'Peso', fecha: '2026-12-01', periodicidad: 180, docs: [{ nombre: 'Certificado', url: 'https://drive.example/cert.pdf' }], resultado: 20.3, referencia: 20.0, accionTomada: 'Recalibración', impactoEnsayos: 'Sin impacto', afectaProducto: false, noConformidad: '' }
+  });
+  check('Ensayo con tolerancia absoluta calcula No apto (desvío 0.3 <= 0.5? apto)', r.status === 201 && r.json.registro.estado === 'Apto' && r.json.registro.desviacion === 0.3, JSON.stringify(r.json));
+
+  r = await req('POST', '/api/equipos-instrumentos/registros', {
+    body: { parte: 'prueba', equipoId: termId, prueba: 'Peso', fecha: '2026-12-02', periodicidad: 180, docs: [{ nombre: 'Ensayo', url: 'https://drive.example/noapto.pdf' }], resultado: 21.0, referencia: 20.0, accionTomada: 'Ajuste', impactoEnsayos: 'Se revisaron mediciones del día', afectaProducto: false, noConformidad: '' }
+  });
+  check('Desvío absoluto 1.0 > 0.5 queda No apto', r.status === 201 && r.json.registro.estado === 'No apto', JSON.stringify(r.json));
+  const regNoApto = r.json.registro.id;
+
+  r = await req('POST', '/api/equipos-instrumentos/registros/' + regNoApto + '/liberar', { body: { evidencia: 'https://drive.example/calibracion-ok.pdf', comentario: 'Calibrado y verificado' }, as: 'user' });
+  check('Usuario Laboratorio puede liberar No apto', r.status === 200 && r.json.registro.activo === false, JSON.stringify(r.json));
+  check('Liberación queda auditada', r.json.registro.auditoria.some((a) => a.campo === 'liberacion' && String(a.despues).includes('https://drive.example/calibracion-ok.pdf')));
+
+  r = await req('GET', '/api/equipos-instrumentos/equipos');
+  check('Equipo vuelve a en uso después de liberar', r.json.equipos.find((e) => e.id === termId).estado === 'en uso');
+
+  r = await req('POST', '/api/equipos-instrumentos/registros/' + regNoApto + '/liberar', { body: { evidencia: 'otra' } });
+  check('No se puede liberar un registro ya liberado', r.status === 400);
+
+  r = await req('POST', '/api/equipos-instrumentos/equipos', {
+    body: { codigo: 'MED-21', nombre: 'Balanza Planta', planta: 'Luján', sector: 'Planta', responsable: 'Jefe de planta', tolerancia: 1, toleranciaTipo: 'porcentaje', toleranciaUnidad: '%', frecuenciaMeses: 12, estado: 'en uso', pruebas: ['Peso'] }
+  });
+  check('Alta en sector Planta con responsable del equipo', r.status === 201 && r.json.equipo.sector === 'Planta' && r.json.equipo.responsable === 'Jefe de planta');
+
+  r = await req('POST', '/api/equipos-instrumentos/equipos/import/fo', {
+    body: {
+      filas: [
+        { 'Código': 'MED-30', 'Equipo': 'Cono de Abrams Luján', 'Planta': 'Luján', 'Responsable': 'Laboratorio', 'Tipo de control': 'Verificación dimensional', 'Tolerancia admitida': '', 'Frecuencia (meses)': '12' },
+        { 'Código': '', 'Equipo': 'Sin código', 'Planta': 'Luján', 'Responsable': 'Laboratorio', 'Tipo de control': 'Calibración externa', 'Frecuencia (meses)': '12' }
+      ]
+    }
+  });
+  check('Import FO reporta errores por fila', r.status === 200 && r.json.resultado.errores.length === 1 && r.json.resultado.errores[0].fila && r.json.resultado.errores[0].motivo, JSON.stringify(r.json));
+  check('Import FO crea el equipo válido', r.json.resultado.creados >= 1);
+
+  r = await req('POST', '/api/equipos-instrumentos/registros/' + registroId + '/liberar', { body: { evidencia: 'x' }, as: 'userNoLab' });
+  check('Solo Admin/Laboratorio puede liberar (usuario común no)', r.status === 403);
 
   done();
 })().catch((e) => {

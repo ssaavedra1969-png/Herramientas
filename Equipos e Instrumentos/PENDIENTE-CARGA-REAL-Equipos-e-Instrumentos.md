@@ -1,4 +1,4 @@
-# Pendiente para la carga real — Equipos e Instrumentos
+﻿# Pendiente para la carga real — Equipos e Instrumentos
 
 Documento separado del manual del usuario.  
 Estado: 30/11/2026.
@@ -55,7 +55,7 @@ Hay que revisar `/admin` y completar el responsable de cada persona:
 - Laboratorio;
 - Jefe de planta;
 - Mantenimiento;
-- RGC;
+- Responsable del SGC;
 - Asesor técnico;
 - Administración.
 

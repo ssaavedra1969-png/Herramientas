@@ -282,13 +282,22 @@ app.get('/service', (req, res) => {
 });
 
 app.get('/equipos-instrumentos', requireAuth, (req, res) => {
+  const ud = res.locals.currentUserData || {};
+  const eiPerms = {
+    rol: ud.role || 'Usuario',
+    responsable: ud.responsable || '',
+    puedeCatalogo: ud.role === 'Admin' || ['Laboratorio', 'Jefe de planta', 'Asesor técnico'].includes(ud.responsable),
+    puedeImportar: ud.role === 'Admin',
+    puedeLiberar: ud.role === 'Admin' || ud.responsable === 'Laboratorio'
+  };
   res.render('equipos-instrumentos', {
     title: 'Equipos e Instrumentos',
     page: 'equipos-instrumentos',
     clientConfig: res.locals.clientConfig,
     currentUser: res.locals.currentUser,
     currentUserData: res.locals.currentUserData,
-    eiLocalTest: process.env.EI_LOCAL_TEST === 'true'
+    eiLocalTest: process.env.EI_LOCAL_TEST === 'true',
+    eiPerms
   });
 });
 

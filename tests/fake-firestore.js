@@ -300,7 +300,8 @@ function makeFake() {
   const admin = { firestore: { FieldValue, Timestamp } };
   const users = {
     testAdmin: { uid: 'u-admin', email: 'admin@local.dev', role: 'Admin' },
-    testUser: { uid: 'u-user', email: 'user@local.dev', role: 'Usuario' }
+    testUser: { uid: 'u-user', email: 'user@local.dev', role: 'Usuario' },
+    testUserNoLab: { uid: 'u-nolab', email: 'nolab@local.dev', role: 'Usuario' }
   };
   const auth = {
     async verifyIdToken(token) {

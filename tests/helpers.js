@@ -29,6 +29,7 @@ require.cache[fbPath] = {
 // eso rompería los tests de roles.
 fake.seed('users', 'u-admin', { role: 'Admin', displayName: 'Admin', email: 'admin@local.dev', responsable: 'Administración' });
 fake.seed('users', 'u-user', { role: 'Usuario', displayName: 'Laboratorio', email: 'user@local.dev', responsable: 'Laboratorio' });
+fake.seed('users', 'u-nolab', { role: 'Usuario', displayName: 'Mantenimiento', email: 'nolab@local.dev', responsable: 'Mantenimiento' });
 
 const express = require(path.join(ROOT, 'node_modules/express'));
 const app = express();
@@ -45,6 +46,7 @@ const URL = (p) => `http://127.0.0.1:${server.address().port}${p}`;
 const HEADERS = {
   admin: { Authorization: 'Bearer testAdmin', 'Content-Type': 'application/json' },
   user: { Authorization: 'Bearer testUser', 'Content-Type': 'application/json' },
+  userNoLab: { Authorization: 'Bearer testUserNoLab', 'Content-Type': 'application/json' },
   invalid: { Authorization: 'Bearer no-existe', 'Content-Type': 'application/json' },
   none: { 'Content-Type': 'application/json' }
 };

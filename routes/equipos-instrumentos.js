@@ -19,6 +19,10 @@ function puedeCatalogo(firma) {
   return firma.role === 'Admin' || ['Laboratorio', 'Jefe de planta', 'Asesor técnico'].includes(firma.responsable);
 }
 
+function puedeLiberar(firma) {
+  return firma.role === 'Admin' || firma.responsable === 'Laboratorio';
+}
+
 function responderError(res, error) {
   if (error.code === 'VALIDACION') return res.status(400).json({ error: error.message });
   if (error.code === 'CONFLICTO') return res.status(409).json({ error: error.message });
@@ -79,6 +83,15 @@ router.post('/equipos/import', verifyToken, requireAdmin, async (req, res) => {
   }
 });
 
+router.post('/equipos/import/fo', verifyToken, requireAdmin, async (req, res) => {
+  try {
+    const filas = Array.isArray(req.body) ? req.body : (req.body && (req.body.filas || req.body.rows));
+    res.json({ ok: true, resultado: await ei.importarFoFilas(db, filas, firmar(req)) });
+  } catch (error) {
+    responderError(res, error);
+  }
+});
+
 router.get('/registros', verifyToken, async (req, res) => {
   try {
     res.json({ ok: true, registros: await ei.listarRegistros(db) });
@@ -102,6 +115,16 @@ router.get('/registros/:id', verifyToken, async (req, res) => {
 router.post('/registros', verifyToken, async (req, res) => {
   try {
     res.status(201).json({ ok: true, registro: await ei.crearRegistro(db, req.body || {}, firmar(req)) });
+  } catch (error) {
+    responderError(res, error);
+  }
+});
+
+router.post('/registros/:id/liberar', verifyToken, async (req, res) => {
+  const f = firmar(req);
+  if (!puedeLiberar(f)) return res.status(403).json({ error: 'Solo el responsable de Laboratorio o Admin puede liberar un equipo' });
+  try {
+    res.json({ ok: true, registro: await ei.liberarRegistro(db, req.params.id, req.body || {}, f) });
   } catch (error) {
     responderError(res, error);
   }
