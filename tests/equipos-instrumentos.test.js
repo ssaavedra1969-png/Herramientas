@@ -1,5 +1,7 @@
 'use strict';
 
+const fs = require('fs');
+const path = require('path');
 const { req, makeReporter } = require('./helpers');
 const { check, section, done } = makeReporter('Equipos e Instrumentos');
 
@@ -212,6 +214,13 @@ const baseEquipo = {
 
   r = await req('POST', '/api/equipos-instrumentos/registros/' + registroId + '/liberar', { body: { evidencia: 'x' }, as: 'userNoLab' });
   check('Solo Admin/Laboratorio puede liberar (usuario común no)', r.status === 403);
+
+  section('UI de importación');
+  const vista = fs.readFileSync(path.join(__dirname, '..', 'views', 'equipos-instrumentos.ejs'), 'utf8');
+  check('La vista espera getAuthHeaders (es async)', vista.includes('await window.getAuthHeaders()'));
+  check('La vista pasa un headers resuelto al fetch de la API', /headers:\s*await eiHeaders\(\)/.test(vista));
+  check('La vista carga la librería XLSX', vista.includes('xlsx.full.min.js'));
+  check('La vista llama al endpoint FO 07-01', vista.includes("'/equipos/import/fo'"));
 
   done();
 })().catch((e) => {

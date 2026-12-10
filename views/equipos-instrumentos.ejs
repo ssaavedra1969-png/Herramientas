@@ -247,17 +247,18 @@
     return Math.round((d - new Date(hoyISO() + 'T00:00:00')) / 86400000);
   }
 
-  function eiHeaders() {
+  async function eiHeaders() {
     const base = { 'Content-Type': 'application/json' };
     if (EI_LOCAL_TEST) return Object.assign(base, { Authorization: 'Bearer testAdmin' });
-    return Object.assign(base, (window.getAuthHeaders ? window.getAuthHeaders() : {}));
+    if (window.getAuthHeaders) return Object.assign(base, await window.getAuthHeaders());
+    return base;
   }
 
   async function eiApi(path, options) {
     const op = options || {};
     const res = await fetch('/api/equipos-instrumentos' + path, {
       method: op.method || 'GET',
-      headers: eiHeaders(),
+      headers: await eiHeaders(),
       body: op.body ? JSON.stringify(op.body) : undefined
     });
     const json = await res.json().catch(() => ({}));
