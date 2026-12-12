@@ -648,6 +648,8 @@ function populateFilterDropdowns() {
   populateSelect('filter-subtipo', 'Todos', uniqueValues('subtipo'));
   populateSelect('filter-centro', 'Todos', uniqueValues('centroTrabajo'));
   populateSelect('filter-empresa', 'Todas', uniqueValues('empresa'));
+  populateDatalist('v-marca-list', uniqueValues('marca'), ['Mercedes Benz','Scania','Volvo','Iveco','Volkswagen','Ford','Chevrolet','Toyota','Fiat','Renault','Nissan','JCB','Caterpillar','Komatsu','Hyundai','New Holland','John Deere','Case','Terex','Agrale','Randon']);
+  populateDatalist('v-tipo-list', uniqueValues('tipo'), ['Camión volcador','mixer','hormigonera','cisterna','jaula','playo','regador','chasis','Auto','Camioneta','Grua','Utilitario','Carga','Cargadora frontal','Retroexcavadora','Motoniveladora','Excavadora','Minicargadora','Rodillo','Acoplado','Semirremolque','Montacarga','Tolva','Achelo','Camion','Pala mecánica']);
 }
 
 function populateSelect(id, defaultLabel, values) {
@@ -657,6 +659,13 @@ function populateSelect(id, defaultLabel, values) {
   sel.innerHTML = `<option value="" class="bg-[#0a0e17]">${defaultLabel}</option>` +
     values.map(v => `<option value="${v}" class="bg-[#0a0e17]">${v}</option>`).join('');
   if (prev && values.includes(prev)) sel.value = prev;
+}
+
+function populateDatalist(id, values, defaults = []) {
+  const dl = document.getElementById(id);
+  if (!dl) return;
+  const all = [...new Set([...(defaults || []), ...(values || [])].filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
+  dl.innerHTML = all.map(v => `<option value="${String(v).replace(/"/g, '&quot;')}"></option>`).join('');
 }
 
 function openVehicleModal(vehicleId = null) {
@@ -680,7 +689,7 @@ function openVehicleModal(vehicleId = null) {
     document.getElementById('v-patente').value = v.patente;
     document.getElementById('v-interno').value = v.interno;
     document.getElementById('v-interno').readOnly = true;
-    setSelectValue('v-marca', v.marca);
+    document.getElementById('v-marca').value = v.marca || '';
     document.getElementById('v-modelo').value = v.modelo;
     document.getElementById('v-anio').value = v.año;
     document.getElementById('v-chasis').value = v.chasis;
@@ -693,8 +702,8 @@ function openVehicleModal(vehicleId = null) {
     document.getElementById('v-serieTrompo').value = v.serieTrompo || '';
     document.getElementById('v-modeloTrompo').value = v.modeloTrompo || '';
     document.getElementById('v-cargaM3Trompo').value = v.cargaM3Trompo || '';
-    document.getElementById('v-tipo').value = v.tipo;
-    document.getElementById('v-subtipo').value = v.subtipo;
+    document.getElementById('v-tipo').value = v.tipo || '';
+    document.getElementById('v-subtipo').value = v.subtipo || '';
     document.getElementById('v-kilometraje').value = v.kilometraje;
     setDateField('v-vtvFechaRealizacion', v.vtv?.fechaRealizacion || null);
     setDateField('v-vencimientoVTV', v.vtv?.fechaVencimiento || v.vencimientoVTV || null);
