@@ -397,7 +397,9 @@ async function enviarMovimientos() {
   const altas = (novedadesEmpleados.altas || []).length;
   const movimientos = (novedadesEmpleados.movimientos || []).length;
   const cambios = (novedadesEmpleados.cambiosVencimiento || []).length;
-  if (!altas && !movimientos && !cambios) return;
+  const vencidos = (novedadesEmpleados.vencimientos?.vencidos || []).length;
+  const proximos = (novedadesEmpleados.vencimientos?.proximos || []).length;
+  if (!altas && !movimientos && !cambios && !vencidos && !proximos) return;
 
   const confirm = await Swal.fire({
     title: '¿Enviar los movimientos de choferes?',
