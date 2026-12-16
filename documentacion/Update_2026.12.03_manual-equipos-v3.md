@@ -1,5 +1,7 @@
 ﻿# Update 2026-12-03 — Manual de Usuario de Equipos e Instrumentos v3.0
 
+> **Actualización 2026-12-10:** la importación del FO 07-01 pasó a leer Excel directamente y se cargó el FO real en producción (18 equipos, 1 registro). Ver `documentacion/Update_2026.12.10_equipos-import-fo.md` y el manual v3.2.
+
 **Fecha:** 2026-12-03  
 **Rama:** `main`  
 **Estado:** cambios locales, sin commit ni push.  

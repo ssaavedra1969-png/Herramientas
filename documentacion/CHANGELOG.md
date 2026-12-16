@@ -1,6 +1,24 @@
 # CHANGELOG — Sistema de Control de Mantenimiento
 
-Cambios registrados por sesión. Última actualización: 2026-12-03.
+Cambios registrados por sesión. Última actualización: 2026-12-11.
+
+## 2026-12-11 — Manuales de Equipos e Instrumentos: estilo corporativo y Manual Técnico v1.0
+
+- Se regeneró el **Manual de Usuario v3.2** con el estilo del `Manual del Usuario.pdf` original (portada azul, logo, encabezado/pie, tablas, notas y figuras): **35 páginas, 0 vacías**, índice con números de página reales (80 entradas, 53+27).
+- Se creó el **Manual Técnico v1.0** para IT/Admin: **17 páginas, 0 vacías**, índice de **49 entradas en una sola página**, arquitectura, API, modelo de datos, reglas, importación FO 07-01, despliegue y checklist.
+- Se agregaron 2 figuras (flujo operativo y criterio Apto/No apto) y se completó el Anexo E del manual de usuario con una tabla de referencias al manual técnico (antes era una página casi vacía).
+- Se corrigieron caracteres `?` residuales (`calibración`, `volvió`, `continúa`, `edición`, `liberación`, `acción`) y se retiró del registro de cambios la fila de una versión 3.3 que no se publicó.
+- PDF y DOCX regenerados; verificación: 0 páginas vacías, 0 "omitida", versiones 3.2/1.0 correctas, DOCX con 80/49 headings y 3/1 imágenes. Detalle: `documentacion/Update_2026.12.11_manuales-brand.md`.
+
+## 2026-12-10 — Equipos e Instrumentos: importación FO 07-01 y carga real
+
+- La importación del FO 07-01 pasó a leer **Excel** (`.xlsx`/`.xls`) directamente, además de JSON. Se agregó la librería XLSX a la vista, se corrigió el envío del token (`eiHeaders`/`getAuthHeaders` es `async`) y se normalizó **`Laboratorista` → `Laboratorio`**.
+- Carga real en producción: **18 equipos** (`MED-01` a `MED-18`) y **1 registro** (`M-001` de `MED-01`, fecha `29/01/2026`, próximo `29/01/2027`, Apto, calibración externa).
+- Correcciones de visualización del historial: fecha `dd/mm/aaaa` sin corrimiento por zona horaria, nombre del equipo, resultado de control y origen interno/externo.
+- Deploy manual en Vercel verificado (el deploy automático por push no se disparó).
+- Manual de usuario actualizado a **v3.2**: importación desde Excel, normalización de responsable, verificación de 18 equipos/1 registro, FAQ y anexos. Se corrigió la codificación UTF-8 del Markdown y se regeneraron PDF (36 páginas en esa sesión; regenerado a **35 páginas** el 2026-12-11) y DOCX.
+- Las listas numeradas del manual se generan como `1 - texto`, con el número en **negrita** y al mismo tamaño que el texto del cuerpo.
+- Pruebas: `npm run test:equipos` = **61 checks**; `npm test` = **417 checks, 0 fallas**. Detalle completo: `documentacion/Update_2026.12.10_equipos-import-fo.md`.
 
 ## 2026-12-03 — Manual de Usuario de Equipos e Instrumentos v3.0
 

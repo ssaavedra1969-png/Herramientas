@@ -1,16 +1,22 @@
-﻿# Pendiente para la carga real — Equipos e Instrumentos
+﻿# Carga real — Equipos e Instrumentos
 
-Documento separado del manual del usuario.  
-Estado: 30/11/2026.
+Documento de seguimiento, separado del manual del usuario.
+Estado: 10/12/2026 — carga real completada en producción.
 
-Este archivo deja constancia de lo que falta para pasar del modo de prueba a la carga real. No forma parte del manual del usuario.
+## Resultado de la carga
+
+- FO 07-01 importado en producción: **18 equipos** (`MED-01` a `MED-18`).
+- **1 registro inicial**: `M-001`, de `MED-01`, fecha `29/01/2026`, próximo control `29/01/2027`, resultado **Apto**, calibración externa.
+- La importación lee la planilla **Excel** directamente (`.xlsx` o `.xls`) y es idempotente por código.
+- `Laboratorista` se normaliza a `Laboratorio`, para que entren todas las filas del FO.
+- Correcciones de visualización del historial: fecha `dd/mm/aaaa`, nombre del equipo, resultado de control y origen interno/externo.
 
 ## Qué ya está listo
 
 - Ruta real autenticada: `/equipos-instrumentos`, dentro del shell de la aplicación.
 - Colecciones Firestore: `equiposInstrumentos` y `eqRegistros`.
-- API: catálogos, equipos, registros e importación.
-- Campos del FO 07-01: código, nombre, planta, sector, marca/modelo, número de serie, rango, resolución, tolerancia, estado y pruebas.
+- API: catálogos, equipos, registros, importación FO e importación JSON.
+- Campos del FO 07-01: código, nombre, planta, sector, marca/modelo, número de serie, rango, resolución, tolerancia, tipo y unidad de tolerancia, frecuencia, estado y pruebas.
 - Reglas de carga:
   - Peso o Presión según el equipo;
   - `Balanza` habilitada para Peso con pesa patrón;
@@ -21,115 +27,42 @@ Este archivo deja constancia de lo que falta para pasar del modo de prueba a la 
 - Auditoría de altas y modificaciones.
 - Firma por usuario y responsable.
 - Permisos: Admin o responsables habilitados para catálogo; importación solo Admin.
-- Suite `npm run test:equipos`: 37 checks, 0 fallas.
-- `npm test`: 333 checks, 0 fallas.
+- Suite `npm run test:equipos`: **61 checks, 0 fallas**.
+- `npm test`: **417 checks, 0 fallas**.
 
-## Qué falta
+## Pendientes menores
 
-### 1. Listado real del FO 07-01 de Bryan Altamirano
+1. Revisar el nombre de `MED-17` (contiene “(si hay)”) y corregirlo por **Editar** si Calidad lo aprueba.
+2. Cargar los registros de los equipos que no traían fecha en el FO (`MED-02` a `MED-18`); el FO vigente solo trae fecha para `MED-01`.
+3. Confirmar usuarios reales con responsable asignado y quién carga cada cosa:
+   - quién da de alta los equipos;
+   - quién carga calibraciones y mantenimientos;
+   - quién carga ensayos;
+   - quién firma el análisis de No apto;
+   - quién aprueba la no conformidad cuando hay impacto en el producto.
+4. Adjuntos PDF: el módulo guarda nombres en el campo `docs`, no los bytes. Definir el repositorio físico y la vinculación para auditoría.
 
-Es el insumo principal. Sin ese listado no se pueden crear los códigos `MED-xx` reales.
+## Cómo se importa (resumen)
 
-Debe venir con, al menos:
+1. Entrar a **Equipos e Instrumentos → Inventario → Importar FO 07-01** con un usuario Admin.
+2. Seleccionar la planilla `.xlsx` o `.xls` (hoja **Equipos de medición**).
+3. Revisar el resultado: creados, actualizados y errores por fila (número de fila, código y motivo).
+4. Corregir la planilla y volver a importar si hay errores; los equipos ya creados se actualizan, no se duplican.
+5. Verificar **18 equipos** (`MED-01` a `MED-18`) y **1 registro** (`M-001`).
 
-- código `MED-xx`;
-- nombre del equipo;
-- planta;
-- sector;
-- marca/modelo;
-- número de serie;
-- rango;
-- resolución;
-- tolerancia;
-- estado;
-- pruebas permitidas.
+## Historial
 
-Si el listado viene en Excel, hay que convertirlo al formato JSON que espera `POST /api/equipos-instrumentos/equipos/import`.
+- 30/11/2026: implementación y pruebas locales con base falsa, sin escrituras reales.
+- 10/12/2026: importación del FO 07-01 en producción, correcciones de importación y visualización, manual del usuario v3.2.
 
-### 2. Usuarios reales con responsable asignado
+## Verificación
 
-La firma de cada alta o modificación depende del campo `responsable` del usuario en Firestore.
-
-Hay que revisar `/admin` y completar el responsable de cada persona:
-
-- Laboratorio;
-- Jefe de planta;
-- Mantenimiento;
-- Responsable del SGC;
-- Asesor técnico;
-- Administración.
-
-Sin ese dato, el sistema no puede distinguir correctamente quién cargó o revisó cada registro.
-
-### 3. Confirmar quién carga cada cosa
-
-Antes de habilitar la carga real, definir formalmente:
-
-- quién da de alta los equipos;
-- quién carga calibraciones;
-- quién carga mantenimientos correctivos;
-- quién carga pruebas;
-- quién firma el análisis de No apto;
-- quién aprueba la no conformidad cuando hay impacto en el producto.
-
-La UI ya respeta esos roles, pero la operación real necesita las personas asignadas.
-
-### 4. Base real y guardia de escritura
-
-El modo local actual usa una base falsa en memoria con `EI_LOCAL_TEST=true`. Los datos de ejemplo no son datos reales.
-
-Para cargar en Firestore real:
-
-- levantar la aplicación sin `EI_LOCAL_TEST`;
-- verificar el valor de `DEV_READ_ONLY` en `.env`;
-- si `DEV_READ_ONLY=true`, las escrituras están bloqueadas a propósito;
-- no cambiar esa guardia sin confirmación, porque la base local apunta a la misma base que producción.
-
-No se escribió en Firestore real durante esta implementación.
-
-### 5. Adjuntos PDF (observación adicional)
-
-El módulo guarda nombres de archivos en el campo `docs` de cada registro. No guarda los bytes de los PDF en Firestore.
-
-Para una auditoría completa, definir dónde se archivarán físicamente los certificados y cómo se vincularán. Esto no estaba en los puntos amarillos del IT 07-01, pero conviene resolverlo antes de usar el historial como evidencia formal.
-
-## Pasos sugeridos para la carga real
-
-1. Recibir el FO 07-01 de Bryan.
-2. Convertirlo al JSON de importación.
-3. Ingresar a `/admin` y asignar el responsable real a cada usuario.
-4. Verificar que el usuario que importa tenga rol Admin.
-5. Entrar a **Equipos e Instrumentos → Inventario → Importar FO 07-01**.
-6. Revisar que no haya códigos duplicados.
-7. Verificar planta, sector, rango, resolución y tolerancia de cada equipo.
-8. Cargar los mantenimientos y pruebas iniciales que Correspondan.
-9. Revisar el historial y la auditoría de los primeros registros.
-10. Dar por cerrada la carga solo después de la verificación en pantalla.
-
-## Qué no se hizo
-
-- No se modificó `Equipos e Instrumentos/Manual del Usuario.pdf`.
-- No se modificó `IT 07-01 Manual de usuario - Equipos e instrumentos (Rev 0).docx`.
-- No se tocó el stash antiguo.
-- No se escribió en Firestore real.
-- No se commiteó ni se hizo push.
-
-## Verificación de la implementación
-
-Comandos ya ejecutados con resultado OK:
+Comandos ejecutados con resultado OK:
 
 ```bash
 git pull origin main
 npm run test:equipos
 npm test
 ```
-
-Servidor local usado para prueba:
-
-```bash
-npm run dev:ei
-```
-
-URL de prueba: `http://localhost:3000/equipos-instrumentos?debug=mock`.
 
 No usar `?debug=mock` en producción: activa una sesión de demostración.
