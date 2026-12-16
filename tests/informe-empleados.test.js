@@ -186,10 +186,10 @@ const fecha = (iso) => new Date(iso);
   check('hayParaEnviar con altas', hayParaEnviar({ altas: [{}], movimientos: [], cambiosVencimiento: [] }) === true);
   check('hayParaEnviar con movimientos', hayParaEnviar({ altas: [], movimientos: [{}], cambiosVencimiento: [] }) === true);
   check('hayParaEnviar con cambios', hayParaEnviar({ altas: [], movimientos: [], cambiosVencimiento: [{}] }) === true);
-  check('hayParaEnviar solo con vencimientos = false', hayParaEnviar({
+  check('hayParaEnviar solo con vencimientos = true', hayParaEnviar({
     altas: [], movimientos: [], cambiosVencimiento: [], vencimientos: { vencidos: [{}], proximos: [{}] }
-  }) === false);
-  check('hayParaEnviar sin nada = false', hayParaEnviar({ altas: [], movimientos: [], cambiosVencimiento: [] }) === false);
+  }) === true);
+  check('hayParaEnviar sin nada = false', hayParaEnviar({ altas: [], movimientos: [], cambiosVencimiento: [], vencimientos: { vencidos: [], proximos: [] } }) === false);
 
   let fechaInvalida = null;
   try {

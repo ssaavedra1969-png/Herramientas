@@ -379,7 +379,7 @@ async function revisarMovimientos() {
     if (vencidos) partes.push(`${vencidos} vencido(s)`);
     if (proximos) partes.push(`${proximos} próximo(s) a vencer`);
     estadoEmpleados(partes.length ? `${partes.join(' · ')}.` : 'No hay novedades de choferes en el período.');
-    if (enviarBtn) enviarBtn.disabled = (!altas && !movimientos && !cambios) || !!window.__DEV_READ_ONLY;
+    if (enviarBtn) enviarBtn.disabled = (!altas && !movimientos && !cambios && !vencidos && !proximos) || !!window.__DEV_READ_ONLY;
   } catch (e) {
     novedadesEmpleados = null;
     if (resumen) resumen.classList.add('hidden');
