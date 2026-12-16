@@ -253,6 +253,11 @@ function textoNovedadesFlota(data) {
   return `${data.texto || ''}\n\nDestinatarios: ${destinatarios}`;
 }
 
+function vistaCorreo(html, texto) {
+  if (!html) return `<pre class="informes-preview whitespace-pre-wrap font-sans text-xs">${escapeHtml(texto || '')}</pre>`;
+  return `<div class="informes-email-frame-wrap"><iframe class="informes-email-frame" title="Vista previa del correo" sandbox="" srcdoc="${escapeHtml(html)}"></iframe></div>`;
+}
+
 async function revisarNovedadesFlota() {
   const btn = document.getElementById('btn-flota-previa');
   const enviarBtn = document.getElementById('btn-flota-enviar');
@@ -267,7 +272,7 @@ async function revisarNovedadesFlota() {
     if (!res.ok) throw new Error(data.error || 'No se pudieron consultar las novedades');
     novedadesFlota = data;
     if (resumen) {
-      resumen.textContent = textoNovedadesFlota(data);
+      resumen.innerHTML = vistaCorreo(data.html, textoNovedadesFlota(data));
       resumen.classList.remove('hidden');
     }
     const total = data.vehiculos.length + data.documentos.length;
@@ -297,7 +302,7 @@ async function enviarNovedadesFlota() {
 
   const confirm = await Swal.fire({
     title: '¿Enviar las novedades de flota?',
-    html: `<div class="text-left text-sm whitespace-pre-wrap max-h-[60vh] overflow-auto">${escapeHtml(textoNovedadesFlota(novedadesFlota))}</div>`,
+    html: `<div class="text-left text-sm">${vistaCorreo(novedadesFlota.html, textoNovedadesFlota(novedadesFlota))}</div>`,
     icon: 'question',
     showCancelButton: true,
     confirmButtonText: 'Enviar novedades',
@@ -359,7 +364,7 @@ async function revisarMovimientos() {
     if (!res.ok) throw new Error(data.error || 'No se pudieron consultar los movimientos');
     novedadesEmpleados = data;
     if (resumen) {
-      resumen.textContent = textoMovimientos(data);
+      resumen.innerHTML = vistaCorreo(data.html, textoMovimientos(data));
       resumen.classList.remove('hidden');
     }
     const altas = (data.altas || []).length;
@@ -396,7 +401,7 @@ async function enviarMovimientos() {
 
   const confirm = await Swal.fire({
     title: '¿Enviar los movimientos de choferes?',
-    html: `<div class="text-left text-sm whitespace-pre-wrap max-h-[60vh] overflow-auto informes-preview">${escapeHtml(textoMovimientos(novedadesEmpleados))}</div>`,
+    html: `<div class="text-left text-sm">${vistaCorreo(novedadesEmpleados.html, textoMovimientos(novedadesEmpleados))}</div>`,
     icon: 'question',
     showCancelButton: true,
     confirmButtonText: 'Enviar movimientos',
@@ -455,20 +460,20 @@ async function descargarPDF() {
 
 async function vistaPrevia() {
   const dias = parseInt(document.getElementById('dias')?.value, 10) || 90;
+  const asunto = document.getElementById('asunto')?.value || '';
+  const cuerpo = document.getElementById('cuerpo')?.value || '';
   try {
     const headers = await getAuthHeaders();
-    const res = await fetch(`/api/informes/vista-previa?dias=${dias}`, { headers });
+    const params = new URLSearchParams({ dias: String(dias), asunto, cuerpo });
+    const res = await fetch(`/api/informes/vista-previa?${params}`, { headers });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || 'No se pudo generar la vista previa');
-    const asunto = renderLocal(document.getElementById('asunto')?.value || '', data.vars);
-    const cuerpo = renderLocal(document.getElementById('cuerpo')?.value || '', data.vars);
     Swal.fire({
       title: 'Vista previa',
       html: `<div class="text-left text-sm">
         <p class="font-semibold mb-1">Asunto</p>
-        <p class="mb-3">${escapeHtml(asunto)}</p>
-        <p class="font-semibold mb-1">Cuerpo</p>
-        <pre class="whitespace-pre-wrap font-mono text-xs">${escapeHtml(cuerpo)}</pre>
+        <p class="mb-3">${escapeHtml(data.asunto || asunto)}</p>
+        ${vistaCorreo(data.html, data.cuerpo || renderLocal(cuerpo, data.vars))}
         <p class="mt-3 text-xs opacity-70">${data.stats.total} vencimientos en ${data.dias} días</p>
       </div>`,
       confirmButtonText: 'Cerrar',

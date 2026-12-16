@@ -18,6 +18,7 @@ const path = require('path');
 const { armarFilas, generarPDF } = require('../lib/informe-vencimientos');
 const { getInformeConfig, renderPlantilla, varsInforme } = require('../lib/informe-config');
 const { enviarInforme } = require('../lib/mailer');
+const { renderVencimientosEmail } = require('../lib/email-layout');
 
 const router = express.Router();
 
@@ -58,6 +59,14 @@ router.get('/vencimientos', async (req, res) => {
     const vars = varsInforme({ stats, dias, fecha: hoy });
     const asunto = renderPlantilla(cfg.asunto, vars);
     const texto = renderPlantilla(cfg.cuerpo, vars);
+    const html = renderVencimientosEmail({
+      asunto,
+      cuerpo: texto,
+      stats,
+      dias,
+      fecha: hoy,
+      tipoEnvio: 'automático'
+    });
 
     let mail = { enviado: false, motivo: 'omitido (?mail=0)' };
     if (req.query.mail !== '0') {
@@ -66,6 +75,7 @@ router.get('/vencimientos', async (req, res) => {
         filename,
         asunto,
         texto,
+        html,
         destinatarios: cfg.destinatarios
       });
     }

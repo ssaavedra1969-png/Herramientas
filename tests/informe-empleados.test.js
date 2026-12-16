@@ -145,6 +145,19 @@ const fecha = (iso) => new Date(iso);
   check('vencidos y próximos', correo.texto.includes('VENCIMIENTOS DE CHOFERES ACTIVOS') &&
     correo.texto.includes('Vencidos: 1') && correo.texto.includes(`Próximos a vencer (${DIAS_VENCER} días): 1`));
   check('aclara que fue manual', correo.texto.includes('envió manualmente'));
+  check('HTML usa la plantilla corporativa', correo.html.includes('background:#f4f6f9') &&
+    correo.html.includes('GRUPO FALPAT SRL — CONTROL DE FLOTA') &&
+    correo.html.includes('Sistema de Control de Flota — Grupo Falpat SRL'));
+  check('HTML conserva todos los datos del texto', ['Ana Perez', '111', 'Admin Test', 'ORIA (V001)',
+    'DESTB (V002)', 'ORIA (V001) → DESTB (V002)', 'sin registro del valor anterior',
+    `Vencidos: 1`, `Próximos a vencer (${DIAS_VENCER} días): 1`, 'envió manualmente']
+    .every((s) => correo.html.includes(s)));
+  check('HTML separa los cuatro bloques', correo.html.includes('Altas (1)') &&
+    correo.html.includes('Movimientos (2)') &&
+    correo.html.includes('Cambios de vencimiento (DNI / Registro) (1)') &&
+    correo.html.includes('Vencimientos de choferes activos'));
+  check('HTML usa semáforo', correo.html.includes('#fee2e2') && correo.html.includes('#fef3c7') &&
+    correo.html.includes('#dcfce7') && correo.html.includes('#e0f2fe'));
 
   section('segundo envío: snapshot de vencimientos');
 
@@ -160,6 +173,7 @@ const fecha = (iso) => new Date(iso);
     JSON.stringify(segunda.cambiosVencimiento));
   const correoSegundo = armarCorreo(segunda);
   check('correo muestra anterior → nueva', correoSegundo.texto.includes('31/12/2026 → 18/05/2028'));
+  check('HTML muestra anterior → nueva', correoSegundo.html.includes('31/12/2026 → 18/05/2028'));
 
   await guardarEnvio(HASTA, 'Admin Test', segunda.vencimientosSnapshot);
   const config = fake.dump('config').find((d) => d.id === CONFIG_ID);

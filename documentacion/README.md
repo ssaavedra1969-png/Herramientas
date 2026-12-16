@@ -55,11 +55,12 @@
 | `lib/empleados.js` | Núcleo de **Empleados**: normalización nombre/DNI, perfiles reales y virtuales, conflictos por DNI, espejos en `vehicles`, caché GitHub de 10 min, documentos en `PATENTE/EMPLEADOS/{id}/`, `sinChofer`, historial, saga de traslado con verificación antes de borrar y `desasignarChofer()` para limpiar espejos sin patente destino (dry-run por defecto; respalda PDFs antes de quitarlos). |
 | `lib/informe-vencimientos.js` | Lógica compartida del **informe semanal de vencimientos**: `armarFilas()` (solo a vencer, VTV/Seguro/Registro/Service, sin deshabilitados) y `generarPDF()` (A4 horizontal, una hoja por documento + resumen). La usan el botón "Semanal", la tarea de los viernes, Admin → Correos y el cron. |
 | `lib/informe-config.js` | Config del informe por mail en `config/informesMail` (destinatarios, asunto, cuerpo, días, `activo`) + defaults, normalización, `resolverEnvio()` y plantillas `{{fecha}} {{dias}} {{total}} {{hoy}} {{flota}} {{hoy_linea}}`. |
-| `lib/mailer.js` | `enviarInforme()`: **Brevo** (API HTTPS) → SMTP (nodemailer) → `{enviado:false,motivo}`. Remitente `INFORMES_EMAIL_FROM` → `SMTP_USER` → `grupo@falpat.com.ar`. El adjunto es opcional (sirve para las novedades, que son solo texto). |
-| `lib/informe-flota.js` | **Novedades de flota** (envío manual desde Admin → Correos): `obtenerNovedades()` junta los vehículos con `createdAt`/`updatedAt` dentro del período (excluye deshabilitados) y los documentos de `PATENTE/` tocados según GitHub (`cambiosDesde(..., {estricto:true})`). Primer período = **últimos 7 días**; después, desde `config/informesNovedadesFlota.ultimoEnvio`. `armarCorreo()` y `guardarEnvio()`. |
-| `lib/informe-empleados.js` | **Choferes y movimientos** (envío manual, sin cron): altas de `employees`, historial de patentes (traslados/asignaciones/desasignaciones), cambios de vencimiento DNI/Registro con snapshot previo y vencimientos de activos (vencidos + próximos 90 días). Primer período = **últimos 7 días**; después, desde `config/informesEmpleados.ultimoEnvio`. |
+| `lib/email-layout.js` | Plantilla HTML corporativa compartida por los 3 correos: `renderEmailLayout()` (CSS inline, tablas, encabezado `#0f172a`, tarjeta de 680px, badges, semáforo y footer) y `renderVencimientosEmail()` (cuerpo en párrafos, total y aviso de PDF adjunto). El texto plano sigue siendo la versión de respaldo. |
+| `lib/mailer.js` | `enviarInforme()`: **Brevo** (API HTTPS) → SMTP (nodemailer) → `{enviado:false,motivo}`. Remitente `INFORMES_EMAIL_FROM` → `SMTP_USER` → `grupo@falpat.com.ar`. El adjunto es opcional (sirve para las novedades, que son solo texto) y el `html` opcional viaja junto al texto plano (`htmlContent`/`html`). |
+| `lib/informe-flota.js` | **Novedades de flota** (envío manual desde Admin → Correos): `obtenerNovedades()` junta los vehículos con `createdAt`/`updatedAt` dentro del período (excluye deshabilitados) y los documentos de `PATENTE/` tocados según GitHub (`cambiosDesde(..., {estricto:true})`). Primer período = **últimos 7 días**; después, desde `config/informesNovedadesFlota.ultimoEnvio`. `armarCorreo()` devuelve `{asunto, texto, html}` con bloques Altas / Actualizaciones / Pendientes; `guardarEnvio()`. |
+| `lib/informe-empleados.js` | **Choferes y movimientos** (envío manual, sin cron): altas de `employees`, historial de patentes (traslados/asignaciones/desasignaciones), cambios de vencimiento DNI/Registro con snapshot previo y vencimientos de activos (vencidos + próximos 90 días). Primer período = **últimos 7 días**; después, desde `config/informesEmpleados.ultimoEnvio`. `armarCorreo()` devuelve `{asunto, texto, html}` con Altas / Movimientos / Cambios / Vencidos y Próximos. |
 | `lib/service-parametros.js` | **Parámetros de service** en `config/serviceParametros`: defaults (**21 ítems / 10 fijos**), `normalizarItems()`, `getParametros()` y `guardarParametros()`. Si el doc no existe, se usan los defaults; el doc guardado gana siempre. Ver sección "Service / Parámetros de service" más abajo. |
-| `routes/informes.js` | API Admin → Correos: `GET/PUT /api/informes/config`, `GET /api/informes/vista-previa`, `POST /api/informes/enviar`, `GET /api/informes/flota/pendientes`, `POST /api/informes/flota/enviar`, `GET /api/informes/empleados/pendientes`, `POST /api/informes/empleados/enviar` (`verifyToken` + `requireAdmin`). |
+| `routes/informes.js` | API Admin → Correos: `GET/PUT /api/informes/config`, `GET /api/informes/vista-previa` (acepta `asunto`/`cuerpo` de pantalla y devuelve `stats`/`vars`/`html`), `POST /api/informes/enviar`, `GET /api/informes/flota/pendientes`, `POST /api/informes/flota/enviar`, `GET /api/informes/empleados/pendientes`, `POST /api/informes/empleados/enviar` (`verifyToken` + `requireAdmin`). Los 3 envíos mandan texto plano y HTML. |
 | `routes/cron.js` | `GET /api/cron/vencimientos` para Vercel Cron (lunes): `CRON_SECRET`, `?forzar=1`, `?mail=0`, `?dias=N`. No escribe en Firestore. |
 | `scripts/subir-documentos.js` | Sube `PATENTE/` a producción (pull+add+commit+push, solo esa carpeta). → `npm run subir:docs` |
 | `scripts/cargar-vencimientos.js` | Carga masiva de vencimientos desde Excel de `PATENTE/Vtos/`. → `npm run cargar:vencimientos` |
@@ -91,7 +92,7 @@
 | `public/js/service.js` | Página Service: tabla sortable, filtros, vencimientos, alta/edición de servicios y UI de **Parámetros de service** (`loadParametros()`, `renderParametros()`, `addParam()`, `removeParam()`, `saveParams()`); el card `#svc-parametros` va arriba de todo y es Admin-only. **Usa `serviceDaysUntil()`** (no colisiona con auth-client). |
 | `public/js/reports.js` | Página Reportes: **3 cards apiladas** - `Flota` (tabla de la flota con columnas visibles), `Documentacion` (checklist por vehículo) y `Vencimientos` (nuevo). Ver "Reportes / Vencimientos" más abajo. |
 | `public/js/admin.js` | Roles de usuario. |
-| `public/js/informes.js` | Página Admin → Correos: chips de destinatarios, asunto/cuerpo con variables clicables, días, toggle con badge Activo/Apagado, vista previa (`renderLocal()`), Descargar PDF, Guardar al pie de Asunto y cuerpo y **Enviar reporte de vencimientos** (con fecha de corte). Banner `#aviso-mail` si falta Brevo/SMTP y remitente visible en `#remitente-info`. **Novedades de flota** y **Choferes y movimientos**: revisar (previsualiza con scroll) y enviar con confirmación de SweetAlert, solo texto. |
+| `public/js/informes.js` | Página Admin → Correos: chips de destinatarios, asunto/cuerpo con variables clicables, días, toggle con badge Activo/Apagado, vista previa del HTML real en iframe `srcdoc` con `sandbox=""`, Descargar PDF, Guardar al pie de Asunto y cuerpo y **Enviar reporte de vencimientos** (con fecha de corte). Banner `#aviso-mail` si falta Brevo/SMTP y remitente visible en `#remitente-info`. **Novedades de flota** y **Choferes y movimientos**: revisar y enviar con confirmación de SweetAlert; la vista previa usa el HTML del correo (si no hay HTML, cae al texto plano). |
 | `public/js/centros.js` | Obras: tabla con filtros, pestaña Catálogo, asignar/devolver, editar y eliminar. |
 | `public/js/theme.js` | Selector de tema persistente (**4 temas**: `pro`, `claro`, `industrial`, `auto`). El color de la barra del navegador se lee del CSS, no hardcodeado. |
 | `public/js/clock.js` | Reloj global: monta en `.topbar-clock` si hay topbar, o en `.clock-float` si la página no tiene barra. |
@@ -112,8 +113,9 @@
 | `tests/deshabilitado-orden.test.js` | Campo `deshabilitado` y orden de Vencimientos por fecha. → `npm run test:deshabilitado` (30 checks) |
 | `tests/inventario-casares.test.js` | Import/inventario Casares. → `npm run test:inventario` (21 checks) |
 | `tests/informes-config.test.js` | Config del informe, defaults, `resolverEnvio()`, plantillas y cron. → `npm run test:informes` (45 checks) |
-| `tests/informe-flota.test.js` | Novedades de flota: período, filtro de deshabilitados, orden, correo y errores de GitHub. → `npm run test:flota` (40 checks) |
-| `tests/informe-empleados.test.js` | Choferes y movimientos: altas, traslado/desasignación, cambios de vencimiento y cursor. → `npm run test:empleados-movimientos` (35 checks) |
+| `tests/email-layout.test.js` | Layout HTML compartido, cuerpo a párrafos, vencimientos y mailer Brevo con texto + HTML + adjunto. → `npm run test:email-layout` (18 checks) |
+| `tests/informe-flota.test.js` | Novedades de flota: período, filtro de deshabilitados, orden, correo HTML/texto y errores de GitHub. → `npm run test:flota` (44 checks) |
+| `tests/informe-empleados.test.js` | Choferes y movimientos: altas, traslado/desasignación, cambios de vencimiento, cursor y correo HTML/texto. → `npm run test:empleados-movimientos` (40 checks) |
 | `tests/github-empleados.test.js` | Helpers de GitHub para `PATENTE/EMPLEADOS/`, validación de rutas y exclusión del árbol de patentes. → `npm run test:github` (13 checks) |
 | `tests/empleados.test.js` | API Empleados con fake Firestore: alta, edición, perfiles virtuales, conflictos, sincronización, traslado, desasignación sin destino y guardas `sinChofer`. → `npm run test:empleados` (73 checks) |
 | `tests/README.md` | Cómo escribir tests nuevos + **las trampas del fake ya pisadas**. |
@@ -268,9 +270,11 @@ sidebar y menú móvil). Edita la configuración del informe **sin tocar código
   `cuerpo` (placeholders `{{fecha}} {{dias}} {{total}} {{hoy}} {{flota}} {{hoy_linea}}`),
   `dias` (1..365, default **90**) y `activo` (toggle del envío automático).
 - **API**: `GET/PUT /api/informes/config`, `GET /api/informes/vista-previa`
-  (devuelve `stats` + `vars`; el cliente renderiza) y `POST /api/informes/enviar`.
+  (acepta `asunto`/`cuerpo` de la pantalla y devuelve `stats` + `vars` + `asunto`
+  + `cuerpo` + `html`) y `POST /api/informes/enviar`.
   **"Enviar ahora" manda lo que está en pantalla** (`resolverEnvio()` pisa lo
-  guardado) y **no** exige Guardar antes.
+  guardado) y **no** exige Guardar antes. Los 3 correos llevan HTML corporativo
+  y texto plano de respaldo; el PDF del informe de vencimientos se adjunta igual.
 - **Servicio de mail**: `lib/mailer.js` usa **Brevo** si hay `BREVO_API_KEY`;
   si no, SMTP (`SMTP_HOST/PORT/USER/PASS`). La UI muestra el remitente
   (`INFORMES_EMAIL_FROM` → `SMTP_USER` → `grupo@falpat.com.ar`) y un banner rojo

@@ -23,7 +23,7 @@
     "cargar:companias": "node scripts/cargar-compania-seguros.js",
     "limpiar:service": "node scripts/limpiar-service-fields.js",
     "desasignar:empleado": "node scripts/desasignar-empleado.js",
-    "test": "npm run test:escrituras && npm run test:negocio && npm run test:numeracion && npm run test:import && npm run test:deshabilitado && npm run test:inventario && npm run test:informes && npm run test:flota && npm run test:empleados && npm run test:github && npm run test:empleados-movimientos && npm run test:equipos",
+    "test": "npm run test:escrituras && npm run test:negocio && npm run test:numeracion && npm run test:import && npm run test:deshabilitado && npm run test:inventario && npm run test:informes && npm run test:email-layout && npm run test:flota && npm run test:empleados && npm run test:github && npm run test:empleados-movimientos && npm run test:equipos",
     "test:github": "node tests/github-empleados.test.js",
     "test:empleados": "node tests/empleados.test.js",
     "test:equipos": "node tests/equipos-instrumentos.test.js",
@@ -34,6 +34,7 @@
     "test:deshabilitado": "node tests/deshabilitado-orden.test.js",
     "test:inventario": "node tests/inventario-casares.test.js",
     "test:informes": "node tests/informes-config.test.js",
+    "test:email-layout": "node tests/email-layout.test.js",
     "test:flota": "node tests/informe-flota.test.js",
     "test:empleados-movimientos": "node tests/informe-empleados.test.js",
     "inspect:counters": "node scripts/inspeccionar-counters.js"

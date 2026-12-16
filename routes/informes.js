@@ -23,6 +23,7 @@ const {
 } = require('../lib/informe-config');
 const { armarFilas, generarPDF } = require('../lib/informe-vencimientos');
 const { enviarInforme } = require('../lib/mailer');
+const { renderVencimientosEmail } = require('../lib/email-layout');
 const {
   obtenerNovedades,
   armarCorreo,
@@ -68,12 +69,28 @@ router.get('/vista-previa', verifyToken, requireAdmin, async (req, res) => {
   try {
     const cfg = await getInformeConfig();
     const dias = Math.max(1, parseInt(req.query.dias, 10) || cfg.dias);
+    const asuntoBase = req.query.asunto == null ? cfg.asunto : String(req.query.asunto).slice(0, 200);
+    const cuerpoBase = req.query.cuerpo == null ? cfg.cuerpo : String(req.query.cuerpo).slice(0, 5000);
     const { stats } = await armarFilas({ dias });
+    const vars = varsInforme({ stats, dias });
+    const asunto = renderPlantilla(asuntoBase, vars);
+    const cuerpo = renderPlantilla(cuerpoBase, vars);
+    const html = renderVencimientosEmail({
+      asunto,
+      cuerpo,
+      stats,
+      dias,
+      fecha: vars.fecha,
+      tipoEnvio: 'manual'
+    });
     res.json({
       ok: true,
       stats,
       dias,
-      vars: varsInforme({ stats, dias })
+      vars,
+      asunto,
+      cuerpo,
+      html
     });
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -99,12 +116,21 @@ router.post('/enviar', verifyToken, requireAdmin, async (req, res) => {
     const vars = varsInforme({ stats, dias: envio.dias, fecha: hoy });
     const asunto = renderPlantilla(envio.asunto, vars);
     const texto = renderPlantilla(envio.cuerpo, vars);
+    const html = renderVencimientosEmail({
+      asunto,
+      cuerpo: texto,
+      stats,
+      dias: envio.dias,
+      fecha: hoy,
+      tipoEnvio: 'manual'
+    });
 
     const mail = await enviarInforme({
       pdf,
       filename,
       asunto,
       texto,
+      html,
       destinatarios: envio.destinatarios
     });
     if (!mail.enviado) {
@@ -121,7 +147,7 @@ router.get('/flota/pendientes', verifyToken, requireAdmin, async (req, res) => {
   try {
     const novedades = await obtenerNovedades();
     const cfg = await getInformeConfig();
-    const { asunto, texto } = armarCorreo(novedades);
+    const { asunto, texto, html } = armarCorreo(novedades);
     res.json({
       ok: true,
       primerEnvio: novedades.primerEnvio,
@@ -132,7 +158,8 @@ router.get('/flota/pendientes', verifyToken, requireAdmin, async (req, res) => {
       documentos: novedades.documentos,
       pendientes: novedades.pendientes,
       asunto,
-      texto
+      texto,
+      html
     });
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -151,10 +178,11 @@ router.post('/flota/enviar', verifyToken, requireAdmin, async (req, res) => {
       return res.status(400).json({ error: 'No hay destinatarios configurados en Admin → Correos.' });
     }
 
-    const { asunto, texto } = armarCorreo(novedades);
+    const { asunto, texto, html } = armarCorreo(novedades);
     const mail = await enviarInforme({
       asunto,
       texto,
+      html,
       destinatarios: cfg.destinatarios
     });
     if (!mail.enviado) {
@@ -187,7 +215,7 @@ router.get('/empleados/pendientes', verifyToken, requireAdmin, async (req, res) 
   try {
     const novedades = await obtenerNovedadesEmpleados();
     const cfg = await getInformeConfig();
-    const { asunto, texto } = armarCorreoEmpleados(novedades);
+    const { asunto, texto, html } = armarCorreoEmpleados(novedades);
     res.json({
       ok: true,
       primerEnvio: novedades.primerEnvio,
@@ -199,7 +227,8 @@ router.get('/empleados/pendientes', verifyToken, requireAdmin, async (req, res) 
       cambiosVencimiento: novedades.cambiosVencimiento,
       vencimientos: novedades.vencimientos,
       asunto,
-      texto
+      texto,
+      html
     });
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -218,10 +247,11 @@ router.post('/empleados/enviar', verifyToken, requireAdmin, async (req, res) => 
       return res.status(400).json({ error: 'No hay destinatarios configurados en Admin → Correos.' });
     }
 
-    const { asunto, texto } = armarCorreoEmpleados(novedades);
+    const { asunto, texto, html } = armarCorreoEmpleados(novedades);
     const mail = await enviarInforme({
       asunto,
       texto,
+      html,
       destinatarios: cfg.destinatarios
     });
     if (!mail.enviado) {

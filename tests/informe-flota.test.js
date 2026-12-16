@@ -111,6 +111,17 @@ const fecha = (iso) => new Date(iso);
   check('incluye documentación pendiente', correo.texto.includes('DOCUMENTACIÓN PENDIENTE (verificada en línea)'));
   check('detalla faltantes por patente', correo.texto.includes('- AC222EF (Interno V011): cedula, seguro, registro, vtv, dni'));
   check('aclara que fue manual', correo.texto.includes('envió manualmente'));
+  check('HTML usa la plantilla corporativa', correo.html.includes('background:#f4f6f9') &&
+    correo.html.includes('GRUPO FALPAT SRL — CONTROL DE FLOTA') &&
+    correo.html.includes('Sistema de Control de Flota — Grupo Falpat SRL'));
+  check('HTML conserva todos los datos del texto', ['AB111CD', 'V010', 'Alta', 'AC222EF', 'V011',
+    'Datos actualizados', 'AG999XX', 'seguro', 'vtv', 'Documentación pendiente', 'cedula',
+    'registro', 'dni', 'envió manualmente'].every((s) => correo.html.includes(s)));
+  check('HTML separa los tres bloques', correo.html.includes('Altas de vehículos (1)') &&
+    correo.html.includes('Actualizaciones y documentación (3)') &&
+    correo.html.includes('Documentación pendiente (verificada en línea)'));
+  check('HTML usa semáforo', correo.html.includes('#fee2e2') && correo.html.includes('#fef3c7') &&
+    correo.html.includes('#dcfce7') && correo.html.includes('#e0f2fe'));
 
   section('segundo envío: desde el último envío aceptado');
 
@@ -158,7 +169,10 @@ const fecha = (iso) => new Date(iso);
   check(
     'correo sin datos pero con pendientes',
     correoPend.texto.includes('Sin datos cargados en el período') &&
-      correoPend.texto.includes('- AC222EF (Interno V011): dni')
+      correoPend.texto.includes('- AC222EF (Interno V011): dni') &&
+      correoPend.html.includes('Sin datos cargados en el período.') &&
+      correoPend.html.includes('AC222EF') &&
+      correoPend.html.includes('dni')
   );
 
   section('errores');

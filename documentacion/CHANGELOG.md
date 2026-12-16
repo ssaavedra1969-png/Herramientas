@@ -2,14 +2,22 @@
 
 Cambios registrados por sesión. Última actualización: 2026-12-16.
 
-## 2026-12-16 — Admin → Correos: rediseño visual y Choferes y movimientos (sin commit)
+## 2026-12-16 — Correos: plantilla HTML corporativa para los 3 envíos (sin commit)
+
+- Nuevo `lib/email-layout.js` con `renderEmailLayout()` y `renderVencimientosEmail()`: encabezado `#0f172a`, etiqueta `GRUPO FALPAT SRL — CONTROL DE FLOTA`, tarjeta blanca de hasta 680px sobre `#f4f6f9`, badges de resumen, títulos de sección en mayúsculas con borde, semáforo (`#fee2e2/#fef3c7/#dcfce7/#e0f2fe`) y footer con tipo de envío y `Sistema de Control de Flota — Grupo Falpat SRL`. CSS inline, sin scripts ni estilos externos.
+- `lib/mailer.js` acepta `html` opcional: Brevo recibe `htmlContent` junto a `textContent` y SMTP recibe `html` junto a `text`. El texto plano, el asunto, los destinatarios y los adjuntos quedan intactos.
+- Vencimientos (manual y cron de lunes) usan el cuerpo configurado renderizado en párrafos, resaltan el total, avisan del PDF adjunto y marcan el footer como automático o manual. Flota separa Altas, Actualizaciones y Pendientes. Choferes separa Altas, Movimientos, Cambios y Vencidos/Próximos.
+- `GET /api/informes/vista-previa` acepta `asunto`/`cuerpo` de la pantalla y devuelve `html` junto a `stats`/`vars`; los endpoints de flota y choferes también devuelven `html`. Las vistas previas de `/informes` usan un iframe `srcdoc` con `sandbox=""`, sin ejecutar scripts.
+- Tests: nuevo `npm run test:email-layout` (18 checks) y aserciones nuevas en flota y choferes para validar HTML y texto plano con todos los datos. `npm test` = **479 checks, 0 fallas**; `node --check` limpio. Sin Firestore writes, commit ni push; `stash@{0}` intacto.
+
+## 2026-12-16 — Admin → Correos: rediseño visual y Choferes y movimientos (commit `55873a0`)
 
 - Se rediseñó `/informes` sin tocar la lógica existente: acciones separadas por color, `Guardar` al pie de **Asunto y cuerpo**, grilla 40/60, variables como badges clicables, badge Activo/Apagado y vistas previas con scroll.
 - El botón principal ahora dice **Enviar reporte de vencimientos** y muestra la fecha de corte; se conservan los IDs originales (`#btn-vista`, `#btn-pdf`, `#btn-guardar`, `#btn-enviar`, `#btn-flota-previa`, `#btn-flota-enviar`, `#estado`, `#aviso-mail`).
 - Nueva card **Choferes y movimientos** (debajo de Novedades de flota): altas, traslados/asignaciones/desasignaciones, cambios de vencimiento DNI/Registro y vencimientos de activos (vencidos + próximos 90 días). Sin PDF y **sin cron**.
 - Backend nuevo: `lib/informe-empleados.js`, `GET /api/informes/empleados/pendientes`, `POST /api/informes/empleados/enviar` (`verifyToken` + `requireAdmin`) y cursor `config/informesEmpleados.ultimoEnvio` guardado recién tras mail aceptado. El snapshot `ultimosVencimientos` permite mostrar `anterior → nueva`.
 - Se agregó el script `npm run test:empleados-movimientos` (**35 checks**) y se actualizaron `AGENTS.md` y `documentacion/README.md`.
-- Verificación: `npm test` = **452 checks, 0 fallas**; `node --check` limpio; EJS renderiza con los IDs nuevos y los existentes. Sin Firestore writes ni commit/push; `stash@{0}` intacto.
+- Verificación: `npm test` = **452 checks, 0 fallas**; `node --check` limpio; EJS renderiza con los IDs nuevos y los existentes. Sin Firestore writes; publicado en el commit `55873a0` (push a `origin/main`, deploy automático de Vercel); `stash@{0}` intacto.
 
 ## 2026-12-11 — Manuales de Equipos e Instrumentos: estilo corporativo y Manual Técnico v1.0
 
