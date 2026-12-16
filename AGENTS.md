@@ -74,6 +74,7 @@ lib/
   informe-vencimientos.js    # armarFilas() + generarPDF() del informe semanal (web, script y cron)
   informe-config.js          # Config del informe por mail (config/informesMail) + defaults + plantillas
   informe-flota.js           # Novedades de flota: vehículos nuevos/editados + docs de PATENTE/ desde el último envío + documentación pendiente online
+  informe-empleados.js       # Choferes y movimientos: altas, traslados/asignaciones/desasignaciones, cambios de vencimiento DNI/Registro y vencimientos activos; cursor config/informesEmpleados
   service-parametros.js      # Config editable de service en config/serviceParametros: defaults (21 ítems), normalización, get/guardar (verifyToken + requireAdmin en la ruta)
   mailer.js                  # enviarInforme(): Brevo (BREVO_API_KEY) → SMTP → {enviado:false,motivo}; adjunto opcional
   github-docs.js             # Lectura/escritura de PATENTE/ vía API de GitHub (listarPatenteGlobal, listarEmpleadosGlobal, cambiosDesde, leer/escribir/borrar/moverRuta; excluye EMPLEADOS del árbol de patentes)
@@ -84,7 +85,7 @@ routes/
   empleados.js               # API /api/empleados: perfiles, documentos, historial, traslado, sincronización y POST /desasignar (POST/PUT/PATCH requieren Admin)
   vehicles.js                # CRUD vehículos + combustible/repuestos subcolecciones + services panel + GET/PUT /api/vehicles/services/parametros
   admin.js                   # Dashboard stats, reports, backup
-  informes.js                # Admin → Correos: config + vista previa + envío manual + novedades de flota (requireAdmin)
+  informes.js                # Admin → Correos: config + vista previa + envío manual + novedades de flota + movimientos de choferes (requireAdmin)
   cron.js                    # GET /api/cron/vencimientos (lunes) con CRON_SECRET
 views/
   equipos-instrumentos.ejs   # Sección integrada Equipos e Instrumentos (shell real + demo scoped .ei-demo)
@@ -95,7 +96,7 @@ views/
   service.ejs                # Panel de services + card "Parámetros de service" arriba de todo (solo Admin)
   admin.ejs                  # Gestión de usuarios
   empleados.ejs              # Empleados: perfiles por chofer/DNI, documentos, historial, traslado, sincronización y export
-  informes.ejs               # Admin → Correos: destinatarios, asunto/cuerpo, días, toggle, vista previa, enviar, novedades de flota
+  informes.ejs               # Admin → Correos: destinatarios, asunto/cuerpo, días, toggle, vista previa, enviar reporte de vencimientos, novedades de flota y choferes/movimientos
   centros.ejs                # Centros de Trabajo / Obras (lista, catálogo, modales crear/editar/eliminar)
   partials/head.ejs          # Head con SDKs CDN
   partials/sidebar.ejs       # Sidebar navegación
@@ -110,7 +111,7 @@ public/js/
   service.js                 # Panel services + alta/edición de servicios + UI de "Parámetros de service" (load/render/save)
   reports.js                 # Reportes: 3 cards (Flota, Documentación, Vencimientos) + export Excel/PDF/print
   admin.js                   # Roles de usuario
-  informes.js                # Admin → Correos: UI, renderLocal(), banner de servicio, Enviar ahora, novedades de flota
+  informes.js                # Admin → Correos: UI, renderLocal(), banner de servicio, Enviar reporte de vencimientos, novedades de flota y movimientos de choferes
   centros.js                 # Obras: tabla, catálogo, asignar/devolver, editar, eliminar
 scripts/
   subir-documentos.js        # Sube la carpeta PATENTE/ a producción (pull+add+commit+push) → npm run subir:docs
@@ -135,11 +136,12 @@ tests/
   vehiculos-numeracion.test.js  # Numeración de vehículos (código cliente) → npm run test:numeracion
   import-vehiculos.test.js   # Import masivo de vehículos (código cliente) → npm run test:import
   deshabilitado-orden.test.js  # Campo deshabilitado + orden de Vencimientos → npm run test:deshabilitado
-  informes-config.test.js    # Config del informe, plantillas y cron → npm run test:informes (42 checks)
+  informes-config.test.js    # Config del informe, plantillas y cron → npm run test:informes (45 checks)
   informe-flota.test.js      # Novedades de flota: período, filtros, correo, pendientes y errores → npm run test:flota (40 checks)
-  empleados.test.js          # API Empleados con fake Firestore y GitHub mockeado (traslado, cartel, desasignar) → npm run test:empleados (56 checks)
-  github-empleados.test.js   # Helpers PATENTE/EMPLEADOS/ y exclusión del árbol de patentes → npm run test:github (9 checks)
-  equipos-instrumentos.test.js  # Reglas de Equipos e Instrumentos, tolerancias y catálogo → npm run test:equipos (37 checks)
+  informe-empleados.test.js  # Choferes y movimientos: altas, traslado/desasignación, cambios de vencimiento y cursor → npm run test:empleados-movimientos (35 checks)
+  empleados.test.js          # API Empleados con fake Firestore y GitHub mockeado (traslado, cartel, desasignar) → npm run test:empleados (73 checks)
+  github-empleados.test.js   # Helpers PATENTE/EMPLEADOS/ y exclusión del árbol de patentes → npm run test:github (13 checks)
+  equipos-instrumentos.test.js  # Reglas de Equipos e Instrumentos, tolerancias y catálogo → npm run test:equipos (61 checks)
   inventario-casares.test.js # Import/inventario Casares → npm run test:inventario (21 checks)
   README.md                  # Cómo escribir tests + las trampas del fake
 PATENTE/
@@ -187,6 +189,7 @@ Doc con campo `current` para auto-increment. Hay **varios docs**, no uno solo. *
 ### `config` (documentos de configuración)
 - `config/informesMail` → config del informe de vencimientos (ver `lib/informe-config.js`).
 - `config/informesNovedadesFlota` → `ultimoEnvio` (fecha de corte del último envío de novedades **aceptado** por el mail) + `actualizadoPor`. Si no existe, el primer resumen cubre los últimos **7 días**. Lo escribe `guardarEnvio()` de `lib/informe-flota.js` **después** de que el mail fue aceptado.
+- `config/informesEmpleados` → `ultimoEnvio`, `ultimosVencimientos` (snapshot por perfil de DNI/Registro para mostrar anterior → nueva) y `actualizadoPor`. Si no existe, el primer resumen cubre los últimos **7 días**. Lo escribe `guardarEnvio()` de `lib/informe-empleados.js` **después** de que el mail fue aceptado.
 - `config/serviceParametros` → `{ items: [{ nombre, km, meses, fijo }], actualizadoEn, actualizadoPor }`. Creado el 2026-11-21; **21 ítems en producción**, de los cuales **10 `fijo:true`** (los 5 de km + los 5 solo por fecha) y 11 sugerencias no fijas. Si el doc no existe, se usan los defaults de `lib/service-parametros.js` y de `SERVICE_PARAMS_DEFAULT` (cliente). Ver sección "Parámetros de service" en Patrones importantes.
 
 ### `centros` (Centros de Trabajo / Obras)
@@ -263,6 +266,7 @@ Cuando llega un PDF con todas las constancias juntas, el **procedimiento complet
 
 ## Registro de cambios recientes (para puesta al día de IA)
 
+- **Sesión 2026-12-16 (Admin → Correos: rediseño visual + Choferes y movimientos; sin commit)** — se rediseñó `/informes` sin tocar la lógica existente: encabezado con acciones separadas por color, `Guardar` movido al pie de **Asunto y cuerpo**, grilla 40/60, variables como badges clicables, badge Activo/Apagado y vistas previas con scroll. El botón principal ahora dice **Enviar reporte de vencimientos** e incluye la fecha de corte. Se agregó la card **Choferes y movimientos** con revisión/envío manual, sin PDF y **sin cron**: altas (nombre, DNI, quién cargó, camión), movimientos (origen → destino y fecha, incluye desasignaciones), cambios de vencimiento DNI/Registro (anterior → nueva, con snapshot cuando no hay registro previo) y vencimientos de choferes activos (vencidos + próximos 90 días). Backend nuevo: `lib/informe-empleados.js`, `GET /api/informes/empleados/pendientes`, `POST /api/informes/empleados/enviar` (`verifyToken` + `requireAdmin`) y cursor `config/informesEmpleados.ultimoEnvio` guardado solo tras mail aceptado. Tests: `npm run test:empleados-movimientos` = **35 OK**; `npm test` = **452 checks, 0 fallas**. Verificado con `node --check` limpio y render EJS con IDs intactos. El hook de Camiones queda marcado en el código para futuras integraciones. Sin Firestore writes ni commit; `stash@{0}` intacto.
 - **Sesión 2026-12-11 (Manuales de Equipos e Instrumentos: estilo corporativo; sin commit)** — se regeneró el Manual de Usuario **v3.2** con el estilo del `Manual del Usuario.pdf` original (portada azul, logo, encabezado/pie, tablas, notas, índice con números de página reales) y se creó el **Manual Técnico v1.0** para IT/Admin. Resultado: usuario **35 páginas** (80 entradas de índice, 53+27, 2 figuras) y técnico **17 páginas** (49 entradas en una sola página; la página residual del índice se eliminó ajustando `toc_num.leading`). Se completó el Anexo E del usuario con una tabla de referencias y se corrigieron `?` residuales (`calibración`, `volvió`, `continúa`, `edición`, `liberación`, `acción`); se retiró la fila v3.3 del registro de cambios. Verificado: 0 páginas vacías, 0 "omitida", versiones 3.2/1.0, DOCX con 80/49 headings y 3/1 imágenes. Sin escrituras en Firestore; `stash@{0}` intacto; pendiente revisión visual y commit. Detalle: `documentacion/Update_2026.12.11_manuales-brand.md`.
 - **Sesión 2026-12-03 (Manual de Equipos e Instrumentos v3.0; sin commit)** — se reescribió desde cero `Equipos e Instrumentos/MANUAL-USUARIO-Equipos-e-Instrumentos.md` (v2.0 → **v3.0**, 30 páginas) y se regeneraron `.pdf` (30 páginas, 0 vacías, 32 imágenes, 0 residuos Markdown) y `.docx` (435 párrafos, 76 tablas, 3 imágenes). Se agregaron **2 figuras** (flujo operativo y criterio Apto/No apto) y se corrigieron precisiones contra el código real: tema en botón flotante, sin semáforo formal, documentos/periodicidad obligatorios, campos que no bloquean guardado, historial no editable, `Calibración` única, Humedad/Probetas fuera del módulo y `Balanza UTEST` como Peso. Se documentaron permisos, importación JSON FO 07-01, validaciones, No apto/NO USAR y auditoría. El manual original `Manual del Usuario.pdf` no se tocó; no hubo cambios de código ni escrituras en Firestore; `stash@{0}` intacto. Detalle y WSP final en `documentacion/Update_2026.12.03_manual-equipos-v3.md`.
 

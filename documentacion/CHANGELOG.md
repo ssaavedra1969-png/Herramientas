@@ -1,6 +1,15 @@
 # CHANGELOG — Sistema de Control de Mantenimiento
 
-Cambios registrados por sesión. Última actualización: 2026-12-11.
+Cambios registrados por sesión. Última actualización: 2026-12-16.
+
+## 2026-12-16 — Admin → Correos: rediseño visual y Choferes y movimientos (sin commit)
+
+- Se rediseñó `/informes` sin tocar la lógica existente: acciones separadas por color, `Guardar` al pie de **Asunto y cuerpo**, grilla 40/60, variables como badges clicables, badge Activo/Apagado y vistas previas con scroll.
+- El botón principal ahora dice **Enviar reporte de vencimientos** y muestra la fecha de corte; se conservan los IDs originales (`#btn-vista`, `#btn-pdf`, `#btn-guardar`, `#btn-enviar`, `#btn-flota-previa`, `#btn-flota-enviar`, `#estado`, `#aviso-mail`).
+- Nueva card **Choferes y movimientos** (debajo de Novedades de flota): altas, traslados/asignaciones/desasignaciones, cambios de vencimiento DNI/Registro y vencimientos de activos (vencidos + próximos 90 días). Sin PDF y **sin cron**.
+- Backend nuevo: `lib/informe-empleados.js`, `GET /api/informes/empleados/pendientes`, `POST /api/informes/empleados/enviar` (`verifyToken` + `requireAdmin`) y cursor `config/informesEmpleados.ultimoEnvio` guardado recién tras mail aceptado. El snapshot `ultimosVencimientos` permite mostrar `anterior → nueva`.
+- Se agregó el script `npm run test:empleados-movimientos` (**35 checks**) y se actualizaron `AGENTS.md` y `documentacion/README.md`.
+- Verificación: `npm test` = **452 checks, 0 fallas**; `node --check` limpio; EJS renderiza con los IDs nuevos y los existentes. Sin Firestore writes ni commit/push; `stash@{0}` intacto.
 
 ## 2026-12-11 — Manuales de Equipos e Instrumentos: estilo corporativo y Manual Técnico v1.0
 

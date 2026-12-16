@@ -57,8 +57,9 @@
 | `lib/informe-config.js` | Config del informe por mail en `config/informesMail` (destinatarios, asunto, cuerpo, días, `activo`) + defaults, normalización, `resolverEnvio()` y plantillas `{{fecha}} {{dias}} {{total}} {{hoy}} {{flota}} {{hoy_linea}}`. |
 | `lib/mailer.js` | `enviarInforme()`: **Brevo** (API HTTPS) → SMTP (nodemailer) → `{enviado:false,motivo}`. Remitente `INFORMES_EMAIL_FROM` → `SMTP_USER` → `grupo@falpat.com.ar`. El adjunto es opcional (sirve para las novedades, que son solo texto). |
 | `lib/informe-flota.js` | **Novedades de flota** (envío manual desde Admin → Correos): `obtenerNovedades()` junta los vehículos con `createdAt`/`updatedAt` dentro del período (excluye deshabilitados) y los documentos de `PATENTE/` tocados según GitHub (`cambiosDesde(..., {estricto:true})`). Primer período = **últimos 7 días**; después, desde `config/informesNovedadesFlota.ultimoEnvio`. `armarCorreo()` y `guardarEnvio()`. |
+| `lib/informe-empleados.js` | **Choferes y movimientos** (envío manual, sin cron): altas de `employees`, historial de patentes (traslados/asignaciones/desasignaciones), cambios de vencimiento DNI/Registro con snapshot previo y vencimientos de activos (vencidos + próximos 90 días). Primer período = **últimos 7 días**; después, desde `config/informesEmpleados.ultimoEnvio`. |
 | `lib/service-parametros.js` | **Parámetros de service** en `config/serviceParametros`: defaults (**21 ítems / 10 fijos**), `normalizarItems()`, `getParametros()` y `guardarParametros()`. Si el doc no existe, se usan los defaults; el doc guardado gana siempre. Ver sección "Service / Parámetros de service" más abajo. |
-| `routes/informes.js` | API Admin → Correos: `GET/PUT /api/informes/config`, `GET /api/informes/vista-previa`, `POST /api/informes/enviar`, `GET /api/informes/flota/pendientes`, `POST /api/informes/flota/enviar` (`verifyToken` + `requireAdmin`). |
+| `routes/informes.js` | API Admin → Correos: `GET/PUT /api/informes/config`, `GET /api/informes/vista-previa`, `POST /api/informes/enviar`, `GET /api/informes/flota/pendientes`, `POST /api/informes/flota/enviar`, `GET /api/informes/empleados/pendientes`, `POST /api/informes/empleados/enviar` (`verifyToken` + `requireAdmin`). |
 | `routes/cron.js` | `GET /api/cron/vencimientos` para Vercel Cron (lunes): `CRON_SECRET`, `?forzar=1`, `?mail=0`, `?dias=N`. No escribe en Firestore. |
 | `scripts/subir-documentos.js` | Sube `PATENTE/` a producción (pull+add+commit+push, solo esa carpeta). → `npm run subir:docs` |
 | `scripts/cargar-vencimientos.js` | Carga masiva de vencimientos desde Excel de `PATENTE/Vtos/`. → `npm run cargar:vencimientos` |
@@ -90,7 +91,7 @@
 | `public/js/service.js` | Página Service: tabla sortable, filtros, vencimientos, alta/edición de servicios y UI de **Parámetros de service** (`loadParametros()`, `renderParametros()`, `addParam()`, `removeParam()`, `saveParams()`); el card `#svc-parametros` va arriba de todo y es Admin-only. **Usa `serviceDaysUntil()`** (no colisiona con auth-client). |
 | `public/js/reports.js` | Página Reportes: **3 cards apiladas** - `Flota` (tabla de la flota con columnas visibles), `Documentacion` (checklist por vehículo) y `Vencimientos` (nuevo). Ver "Reportes / Vencimientos" más abajo. |
 | `public/js/admin.js` | Roles de usuario. |
-| `public/js/informes.js` | Página Admin → Correos: chips de destinatarios, asunto/cuerpo, días, toggle, vista previa (`renderLocal()`), Descargar PDF, Guardar y Enviar ahora. Banner `#aviso-mail` si falta Brevo/SMTP y remitente visible en `#remitente-info`. **Novedades de flota**: "Revisar novedades" (previsualiza) y "Enviar novedades" (confirma con SweetAlert y manda solo texto). |
+| `public/js/informes.js` | Página Admin → Correos: chips de destinatarios, asunto/cuerpo con variables clicables, días, toggle con badge Activo/Apagado, vista previa (`renderLocal()`), Descargar PDF, Guardar al pie de Asunto y cuerpo y **Enviar reporte de vencimientos** (con fecha de corte). Banner `#aviso-mail` si falta Brevo/SMTP y remitente visible en `#remitente-info`. **Novedades de flota** y **Choferes y movimientos**: revisar (previsualiza con scroll) y enviar con confirmación de SweetAlert, solo texto. |
 | `public/js/centros.js` | Obras: tabla con filtros, pestaña Catálogo, asignar/devolver, editar y eliminar. |
 | `public/js/theme.js` | Selector de tema persistente (**4 temas**: `pro`, `claro`, `industrial`, `auto`). El color de la barra del navegador se lee del CSS, no hardcodeado. |
 | `public/js/clock.js` | Reloj global: monta en `.topbar-clock` si hay topbar, o en `.clock-float` si la página no tiene barra. |
@@ -110,10 +111,11 @@
 | `tests/import-vehiculos.test.js` | Import masivo: internos duplicados en archivo, persistencia de counter. → `npm run test:import` (17 checks) |
 | `tests/deshabilitado-orden.test.js` | Campo `deshabilitado` y orden de Vencimientos por fecha. → `npm run test:deshabilitado` (30 checks) |
 | `tests/inventario-casares.test.js` | Import/inventario Casares. → `npm run test:inventario` (21 checks) |
-| `tests/informes-config.test.js` | Config del informe, defaults, `resolverEnvio()`, plantillas y cron. → `npm run test:informes` (42 checks) |
+| `tests/informes-config.test.js` | Config del informe, defaults, `resolverEnvio()`, plantillas y cron. → `npm run test:informes` (45 checks) |
 | `tests/informe-flota.test.js` | Novedades de flota: período, filtro de deshabilitados, orden, correo y errores de GitHub. → `npm run test:flota` (40 checks) |
-| `tests/github-empleados.test.js` | Helpers de GitHub para `PATENTE/EMPLEADOS/`, validación de rutas y exclusión del árbol de patentes. → `npm run test:github` (9 checks) |
-| `tests/empleados.test.js` | API Empleados con fake Firestore: alta, edición, perfiles virtuales, conflictos, sincronización, traslado, desasignación sin destino y guardas `sinChofer`. → `npm run test:empleados` (56 checks) |
+| `tests/informe-empleados.test.js` | Choferes y movimientos: altas, traslado/desasignación, cambios de vencimiento y cursor. → `npm run test:empleados-movimientos` (35 checks) |
+| `tests/github-empleados.test.js` | Helpers de GitHub para `PATENTE/EMPLEADOS/`, validación de rutas y exclusión del árbol de patentes. → `npm run test:github` (13 checks) |
+| `tests/empleados.test.js` | API Empleados con fake Firestore: alta, edición, perfiles virtuales, conflictos, sincronización, traslado, desasignación sin destino y guardas `sinChofer`. → `npm run test:empleados` (73 checks) |
 | `tests/README.md` | Cómo escribir tests nuevos + **las trampas del fake ya pisadas**. |
 
 > **Nota — el módulo `maintenance` ya no existe.** Se documentaba
@@ -318,6 +320,31 @@ de vencimientos ni el cron de los lunes: usa los **mismos destinatarios** y el
 - **Estado**: envío real probado en producción (mail aceptado y
   `config/informesNovedadesFlota.ultimoEnvio` guardado). Tests: `npm run
   test:flota` (**40 checks**).
+
+#### Choferes y movimientos (envío manual, sin cron)
+
+Card nueva debajo de Novedades de flota. Usa los **mismos destinatarios** y el
+**mismo `lib/mailer.js`**, manda **solo texto** (sin PDF) y **no programa cron**.
+
+- **Qué junta**: altas de `employees` (nombre, DNI, quién cargó y camión),
+  movimientos del historial (asignación/traslado/desasignación con camión
+  origen → destino y fecha), cambios de vencimiento DNI/Registro y vencimientos
+  de choferes activos (vencidos + próximos 90 días).
+- **Período**: primera revisión = últimos **7 días**. Después arranca en
+  `config/informesEmpleados.ultimoEnvio`, escrito **solo si el mail fue
+  aceptado**. Ese doc también guarda `ultimosVencimientos` (snapshot por perfil
+  de DNI/Registro) para mostrar `anterior → nueva`; si no hay registro previo,
+  el correo indica la actualización sin valor anterior.
+- **API**: `GET /api/informes/empleados/pendientes` devuelve el `texto` ya
+  armado (la vista previa es el mail) y `POST /api/informes/empleados/enviar`
+  confirma, recomputa el período y guarda el cursor tras el envío. Ambos con
+  `verifyToken` + `requireAdmin`.
+- **Regla de envío**: si no hay altas, movimientos ni cambios de vencimiento,
+  el botón queda deshabilitado y el endpoint responde **409**. Los vencimientos
+  se informan dentro del resumen, pero por sí solos no habilitan el envío.
+- **Hook futuro**: `lib/informe-empleados.js` marca el punto donde sumar
+  cambios de chofer registrados directamente desde Camiones, sin tocar el envío.
+- **Tests**: `npm run test:empleados-movimientos` (**35 checks**).
 
 ### Service / Parámetros de service (2026-11-21)
 

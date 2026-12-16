@@ -29,6 +29,12 @@ const {
   hayParaEnviar,
   guardarEnvio
 } = require('../lib/informe-flota');
+const {
+  obtenerNovedades: obtenerNovedadesEmpleados,
+  armarCorreo: armarCorreoEmpleados,
+  hayParaEnviar: hayParaEnviarEmpleados,
+  guardarEnvio: guardarEnvioEmpleados
+} = require('../lib/informe-empleados');
 
 const router = express.Router();
 
@@ -170,6 +176,78 @@ router.post('/flota/enviar', verifyToken, requireAdmin, async (req, res) => {
       mail,
       totalVehiculos: novedades.vehiculos.length,
       totalDocumentos: novedades.documentos.length,
+      hasta: novedades.hasta
+    });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+router.get('/empleados/pendientes', verifyToken, requireAdmin, async (req, res) => {
+  try {
+    const novedades = await obtenerNovedadesEmpleados();
+    const cfg = await getInformeConfig();
+    const { asunto, texto } = armarCorreoEmpleados(novedades);
+    res.json({
+      ok: true,
+      primerEnvio: novedades.primerEnvio,
+      desde: novedades.desde,
+      hasta: novedades.hasta,
+      destinatarios: cfg.destinatarios,
+      altas: novedades.altas,
+      movimientos: novedades.movimientos,
+      cambiosVencimiento: novedades.cambiosVencimiento,
+      vencimientos: novedades.vencimientos,
+      asunto,
+      texto
+    });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+router.post('/empleados/enviar', verifyToken, requireAdmin, async (req, res) => {
+  try {
+    const novedades = await obtenerNovedadesEmpleados();
+    if (!hayParaEnviarEmpleados(novedades)) {
+      return res.status(409).json({ error: 'No hay altas, movimientos ni cambios de vencimiento para enviar.' });
+    }
+
+    const cfg = await getInformeConfig();
+    if (!cfg.destinatarios.length) {
+      return res.status(400).json({ error: 'No hay destinatarios configurados en Admin → Correos.' });
+    }
+
+    const { asunto, texto } = armarCorreoEmpleados(novedades);
+    const mail = await enviarInforme({
+      asunto,
+      texto,
+      destinatarios: cfg.destinatarios
+    });
+    if (!mail.enviado) {
+      return res.status(400).json({ error: mail.motivo || 'No se pudo enviar el mail', mail });
+    }
+
+    try {
+      await guardarEnvioEmpleados(
+        novedades.hasta,
+        req.userData?.displayName || req.user?.email || '',
+        novedades.vencimientosSnapshot
+      );
+    } catch (error) {
+      return res.status(500).json({
+        error: `El correo fue aceptado por el servicio, pero no se pudo registrar el envío: ${error.message}. Si se reintenta, podrían repetirse las novedades.`,
+        mail
+      });
+    }
+
+    res.json({
+      ok: true,
+      asunto,
+      mail,
+      totalAltas: novedades.altas.length,
+      totalMovimientos: novedades.movimientos.length,
+      totalCambios: novedades.cambiosVencimiento.length,
       hasta: novedades.hasta
     });
   } catch (error) {

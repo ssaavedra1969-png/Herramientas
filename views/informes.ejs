@@ -1,4 +1,21 @@
 <%- include('partials/head') %>
+<style>
+  .informes-btn-main { background: linear-gradient(135deg, #f59e0b, #ea580c) !important; color: #fff !important; border: 0 !important; box-shadow: 0 8px 24px rgba(245, 158, 11, .22) !important; }
+  .informes-btn-main:hover:not(:disabled) { filter: brightness(1.06); }
+  .informes-btn-flota { background: linear-gradient(135deg, #2563eb, #4338ca) !important; color: #fff !important; border: 0 !important; box-shadow: 0 8px 24px rgba(37, 99, 235, .22) !important; }
+  .informes-btn-flota:hover:not(:disabled) { filter: brightness(1.06); }
+  .informes-btn-empleados { background: linear-gradient(135deg, #7c3aed, #4f46e5) !important; color: #fff !important; border: 0 !important; box-shadow: 0 8px 24px rgba(124, 58, 237, .22) !important; }
+  .informes-btn-empleados:hover:not(:disabled) { filter: brightness(1.06); }
+  .informes-btn-secondary { background: rgba(148, 163, 184, .08) !important; border-color: rgba(148, 163, 184, .28) !important; color: #cbd5e1 !important; }
+  .informes-btn-secondary:hover:not(:disabled) { background: rgba(148, 163, 184, .16) !important; color: #fff !important; }
+  .informes-preview { max-height: 19rem; overflow: auto; scrollbar-width: thin; scroll-behavior: smooth; }
+  .informes-var { display: inline-flex; align-items: center; padding: .25rem .55rem; border-radius: 9999px; font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: rgba(129, 140, 248, .12); border: 1px solid rgba(129, 140, 248, .28); color: #c7d2fe; transition: background .15s, color .15s; }
+  .informes-var:hover { background: rgba(129, 140, 248, .24); color: #fff; }
+  .informes-badge { display: inline-flex; align-items: center; gap: .35rem; padding: .2rem .6rem; border-radius: 9999px; font-size: 11px; font-weight: 600; }
+  .informes-badge-on { background: rgba(16, 185, 129, .14); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, .32); }
+  .informes-badge-off { background: rgba(148, 163, 184, .10); color: #94a3b8; border: 1px solid rgba(148, 163, 184, .24); }
+  .informes-chip { background: rgba(37, 99, 235, .12); border: 1px solid rgba(37, 99, 235, .26); color: #dbeafe; }
+</style>
 <div class="flex h-screen overflow-hidden">
   <%- include('partials/sidebar', { page: 'informes' }) %>
   <div class="flex-1 flex flex-col overflow-hidden">
@@ -17,10 +34,12 @@
           <p class="text-[#8b9bb4] text-sm">Informe de vencimientos: envío automático de los lunes y envío manual</p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button id="btn-vista" type="button" class="px-4 py-2 text-sm rounded-lg border border-[#2563EB]/30 text-[#8b9bb4] hover:text-[#ffffff] transition-colors">Vista previa</button>
-          <button id="btn-pdf" type="button" class="px-4 py-2 text-sm rounded-lg border border-[#2563EB]/30 text-[#8b9bb4] hover:text-[#ffffff] transition-colors">Descargar PDF</button>
-          <button id="btn-guardar" type="button" class="btn-primary text-sm px-4 py-2">Guardar</button>
-          <button id="btn-enviar" type="button" class="btn-primary text-sm px-4 py-2">Enviar ahora</button>
+          <button id="btn-vista" type="button" class="informes-btn-secondary px-4 py-2 text-sm rounded-lg border transition-colors">Vista previa</button>
+          <button id="btn-pdf" type="button" class="informes-btn-secondary px-4 py-2 text-sm rounded-lg border transition-colors">Descargar PDF</button>
+          <button id="btn-enviar" type="button" class="informes-btn-main px-4 py-2 text-sm rounded-lg font-semibold transition-all">
+            Enviar reporte de vencimientos
+            <span id="btn-enviar-fecha" class="ml-1 text-[11px] font-normal opacity-80"></span>
+          </button>
         </div>
       </div>
 
@@ -31,31 +50,43 @@
       <% } %>
 
       <div id="aviso-mail" class="hidden mt-4 rounded-lg border border-red-400/40 bg-red-400/10 px-4 py-3 text-sm text-red-400">
-        No hay servicio de envío configurado en el servidor: falta <code>BREVO_API_KEY</code> o las variables <code>SMTP_*</code> en Vercel. Podés guardar la configuración, pero "Enviar ahora" y el envío de los lunes van a fallar hasta configurarlo.
+        <div class="flex items-start gap-2">
+          <svg class="w-4 h-4 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+          <span>No hay servicio de envío configurado en el servidor: falta <code>BREVO_API_KEY</code> o las variables <code>SMTP_*</code> en Vercel. Podés guardar la configuración, pero los envíos van a fallar hasta configurarlo.</span>
+        </div>
       </div>
 
-      <div id="estado" class="mt-4 text-sm text-[#8b9bb4]"></div>
+      <div id="estado" class="mt-4 min-h-[20px] border-l-2 border-transparent pl-3 text-sm text-[#8b9bb4]"></div>
 
       <div class="mt-4 grid grid-cols-1 xl:grid-cols-2 gap-4">
-        <section class="glass-card rounded-xl p-5">
-          <h2 class="text-lg font-bold text-[#ffffff]">Destinatarios</h2>
+        <section class="glass-card rounded-xl p-4">
+          <div class="flex items-center gap-2">
+            <svg class="w-5 h-5 text-[#818cf8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.9 5.3a2 2 0 0 0 2.2 0L21 8M5 19h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2Z"/></svg>
+            <h2 class="text-lg font-bold text-[#ffffff]">Destinatarios</h2>
+          </div>
           <p class="text-xs text-[#8b9bb4] mt-1">Reciben el informe automático de los lunes y los envíos manuales.</p>
-          <div id="destinatarios" class="mt-4 flex flex-wrap gap-2"></div>
-          <div class="mt-4 flex gap-2">
+          <div id="destinatarios" class="mt-3 flex flex-wrap gap-2"></div>
+          <div class="mt-3 flex gap-2">
             <input id="nuevo-email" type="email" placeholder="nombre@empresa.com" class="flex-1 px-3 py-2 bg-[#0a0e17]/50 border border-[#2563EB]/20 rounded-lg text-sm text-[#ffffff] input-neon">
             <button id="btn-agregar" type="button" class="btn-primary text-sm px-4 py-2">Agregar</button>
           </div>
           <p class="text-[11px] text-[#4a5568] mt-2">Máximo 20. Se descartan duplicados y direcciones inválidas.</p>
         </section>
 
-        <section class="glass-card rounded-xl p-5">
-          <h2 class="text-lg font-bold text-[#ffffff]">Envío automático</h2>
+        <section class="glass-card rounded-xl p-4">
+          <div class="flex items-center gap-2">
+            <svg class="w-5 h-5 text-[#34d399]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
+            <h2 class="text-lg font-bold text-[#ffffff]">Envío automático</h2>
+          </div>
           <p class="text-xs text-[#8b9bb4] mt-1">Vercel Cron corre todos los lunes a las 08:00 (hora Argentina).</p>
-          <label class="mt-4 flex items-center gap-3 cursor-pointer">
-            <input id="activo" type="checkbox" class="w-4 h-4 accent-[#2563EB]">
-            <span class="text-sm text-[#ffffff]">Enviar automáticamente los lunes</span>
-          </label>
-          <div class="mt-4">
+          <div class="mt-3 flex flex-wrap items-center gap-3">
+            <label class="flex items-center gap-3 cursor-pointer">
+              <input id="activo" type="checkbox" class="w-4 h-4 accent-[#2563EB]">
+              <span class="text-sm text-[#ffffff]">Enviar automáticamente los lunes</span>
+            </label>
+            <span id="activo-badge" class="informes-badge informes-badge-off">Apagado</span>
+          </div>
+          <div class="mt-3">
             <label class="block text-sm font-medium text-[#8b9bb4] mb-1">Ventana de vencimientos (días)</label>
             <input id="dias" type="number" min="1" max="365" class="w-32 px-3 py-2 bg-[#0a0e17]/50 border border-[#2563EB]/20 rounded-lg text-sm text-[#ffffff] input-neon">
           </div>
@@ -64,42 +95,83 @@
         </section>
       </div>
 
-      <section class="glass-card rounded-xl p-5 mt-4">
-        <h2 class="text-lg font-bold text-[#ffffff]">Asunto y cuerpo</h2>
-        <div class="mt-4">
-          <label class="block text-sm font-medium text-[#8b9bb4] mb-1">Asunto</label>
-          <input id="asunto" type="text" maxlength="200" class="w-full px-3 py-2 bg-[#0a0e17]/50 border border-[#2563EB]/20 rounded-lg text-sm text-[#ffffff] input-neon">
+      <section class="glass-card rounded-xl p-4 mt-4">
+        <div class="flex items-center gap-2">
+          <svg class="w-5 h-5 text-[#f472b6]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-5m-3.4-9.6a2.1 2.1 0 0 1 3 3L11 13l-4 1 1-4 7.6-7.6Z"/></svg>
+          <h2 class="text-lg font-bold text-[#ffffff]">Asunto y cuerpo</h2>
         </div>
-        <div class="mt-4">
-          <label class="block text-sm font-medium text-[#8b9bb4] mb-1">Cuerpo del mail</label>
-          <textarea id="cuerpo" rows="7" maxlength="5000" class="w-full px-3 py-2 bg-[#0a0e17]/50 border border-[#2563EB]/20 rounded-lg text-sm text-[#ffffff] input-neon font-mono"></textarea>
+        <div class="mt-3 grid grid-cols-1 md:grid-cols-[2fr_3fr] gap-4">
+          <div>
+            <label class="block text-sm font-medium text-[#8b9bb4] mb-1">Asunto</label>
+            <input id="asunto" type="text" maxlength="200" class="w-full px-3 py-2 bg-[#0a0e17]/50 border border-[#2563EB]/20 rounded-lg text-sm text-[#ffffff] input-neon">
+            <p class="text-[11px] text-[#4a5568] mt-2">Se usa tal cual en el informe de vencimientos.</p>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-[#8b9bb4] mb-1">Cuerpo del mail</label>
+            <textarea id="cuerpo" rows="8" maxlength="5000" class="w-full px-3 py-2 bg-[#0a0e17]/50 border border-[#2563EB]/20 rounded-lg text-sm text-[#ffffff] input-neon font-mono"></textarea>
+            <div id="variables" class="mt-2 flex flex-wrap gap-1.5">
+              <button type="button" class="informes-var" data-var="fecha">{{fecha}}</button>
+              <button type="button" class="informes-var" data-var="dias">{{dias}}</button>
+              <button type="button" class="informes-var" data-var="total">{{total}}</button>
+              <button type="button" class="informes-var" data-var="hoy">{{hoy}}</button>
+              <button type="button" class="informes-var" data-var="flota">{{flota}}</button>
+              <button type="button" class="informes-var" data-var="hoy_linea">{{hoy_linea}}</button>
+            </div>
+            <p class="text-[11px] text-[#4a5568] mt-2">Clic en una variable para insertarla donde esté el cursor. El PDF del informe se adjunta siempre.</p>
+          </div>
         </div>
-        <p class="text-[11px] text-[#4a5568] mt-2">
-          Placeholders: <code>{{fecha}}</code> <code>{{dias}}</code> <code>{{total}}</code> <code>{{hoy}}</code> <code>{{flota}}</code> <code>{{hoy_linea}}</code>.
-          El PDF del informe se adjunta siempre.
-        </p>
+        <div class="mt-3 flex justify-end">
+          <button id="btn-guardar" type="button" class="btn-primary text-sm px-4 py-2">Guardar</button>
+        </div>
       </section>
 
-      <section class="glass-card rounded-xl p-5 mt-4">
+      <section class="glass-card rounded-xl p-4 mt-4">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <h2 class="text-lg font-bold text-[#ffffff]">Novedades de flota</h2>
+            <div class="flex items-center gap-2">
+              <svg class="w-5 h-5 text-[#60a5fa]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7h18M5 7v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>
+              <h2 class="text-lg font-bold text-[#ffffff]">Novedades de flota</h2>
+            </div>
             <p class="text-xs text-[#8b9bb4] mt-1">
               Envío independiente y manual. Revisa las altas y actualizaciones de vehículos y la documentación publicada desde el último envío. Al final agrega la documentación pendiente de toda la flota habilitada, verificada contra lo publicado online.
             </p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button id="btn-flota-previa" type="button" class="px-4 py-2 text-sm rounded-lg border border-[#2563EB]/30 text-[#8b9bb4] hover:text-[#ffffff] transition-colors">Revisar novedades</button>
-            <button id="btn-flota-enviar" type="button" class="btn-primary text-sm px-4 py-2" disabled>Enviar novedades</button>
+            <button id="btn-flota-previa" type="button" class="informes-btn-secondary px-4 py-2 text-sm rounded-lg border transition-colors">Revisar novedades</button>
+            <button id="btn-flota-enviar" type="button" class="informes-btn-flota px-4 py-2 text-sm rounded-lg font-semibold transition-all" disabled>Enviar novedades</button>
           </div>
         </div>
-        <p id="estado-flota" class="mt-3 text-sm text-[#8b9bb4]"></p>
-        <pre id="resumen-flota" class="hidden mt-3 rounded-lg bg-[#0a0e17]/50 border border-[#2563EB]/20 p-3 text-xs text-[#cbd5e1] whitespace-pre-wrap font-sans"></pre>
+        <p id="estado-flota" class="mt-3 min-h-[20px] text-sm text-[#8b9bb4]"></p>
+        <pre id="resumen-flota" class="hidden mt-3 informes-preview rounded-lg bg-[#0a0e17]/50 border border-[#2563EB]/20 p-3 text-xs text-[#cbd5e1] whitespace-pre-wrap font-sans"></pre>
         <p class="text-[11px] text-[#4a5568] mt-3">
           Usa los destinatarios configurados arriba y el mismo servicio de correo. No está programado ni modifica el envío automático de los lunes.
           La primera revisión considera los últimos 7 días; después, los cambios desde el último envío aceptado.
           La documentación pendiente se controla contra PATENTE/ en GitHub y los PDF subidos desde la ficha.
           Si no hay novedades, igual se puede enviar para reportar los pendientes.
+        </p>
+      </section>
+
+      <section class="glass-card rounded-xl p-4 mt-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <svg class="w-5 h-5 text-[#c4b5fd]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21v-2a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2"/></svg>
+              <h2 class="text-lg font-bold text-[#ffffff]">Choferes y movimientos</h2>
+            </div>
+            <p class="text-xs text-[#8b9bb4] mt-1">
+              Revisión manual de altas de choferes, traslados/asignaciones/desasignaciones, cambios de vencimiento de DNI y Registro, y el estado de vencimientos de los choferes activos (vencidos y próximos 90 días).
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-empleados-previa" type="button" class="informes-btn-secondary px-4 py-2 text-sm rounded-lg border transition-colors">Revisar movimientos</button>
+            <button id="btn-empleados-enviar" type="button" class="informes-btn-empleados px-4 py-2 text-sm rounded-lg font-semibold transition-all" disabled>Enviar movimientos</button>
+          </div>
+        </div>
+        <p id="estado-empleados" class="mt-3 min-h-[20px] text-sm text-[#8b9bb4]"></p>
+        <pre id="resumen-empleados" class="hidden mt-3 informes-preview rounded-lg bg-[#0a0e17]/50 border border-[#7c3aed]/25 p-3 text-xs text-[#cbd5e1] whitespace-pre-wrap font-sans"></pre>
+        <p class="text-[11px] text-[#4a5568] mt-3">
+          Usa los mismos destinatarios y servicio de correo, sin PDF y sin cron. Primera revisión: últimos 7 días; después, desde el último envío aceptado.
+          Si no hay altas, movimientos ni cambios de vencimiento, el envío queda deshabilitado. La fecha anterior se muestra cuando hay registro; si no, se indica la actualización.
         </p>
       </section>
     </main>

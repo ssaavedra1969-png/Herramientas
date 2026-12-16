@@ -1,9 +1,11 @@
 let informesCfg = { destinatarios: [], asunto: '', cuerpo: '', dias: 90, activo: true };
 let novedadesFlota = null;
+let novedadesEmpleados = null;
 
 document.addEventListener('DOMContentLoaded', () => {
   initMobileMenu();
   bindEventos();
+  actualizarBotonPrincipal();
   cargarConfig();
 });
 
@@ -27,20 +29,55 @@ function bindEventos() {
   document.getElementById('btn-vista')?.addEventListener('click', vistaPrevia);
   document.getElementById('btn-flota-previa')?.addEventListener('click', revisarNovedadesFlota);
   document.getElementById('btn-flota-enviar')?.addEventListener('click', enviarNovedadesFlota);
+  document.getElementById('btn-empleados-previa')?.addEventListener('click', revisarMovimientos);
+  document.getElementById('btn-empleados-enviar')?.addEventListener('click', enviarMovimientos);
+  document.getElementById('activo')?.addEventListener('change', actualizarBadgeActivo);
+  document.getElementById('variables')?.addEventListener('click', (e) => {
+    const boton = e.target.closest('[data-var]');
+    if (boton) insertarVariable(boton.dataset.var);
+  });
 
   if (window.__DEV_READ_ONLY) {
-    ['btn-guardar', 'btn-enviar', 'btn-agregar', 'btn-flota-enviar'].forEach((id) => {
+    ['btn-guardar', 'btn-enviar', 'btn-agregar', 'btn-flota-enviar', 'btn-empleados-enviar'].forEach((id) => {
       const b = document.getElementById(id);
       if (b) b.disabled = true;
     });
   }
 }
 
+function actualizarBotonPrincipal() {
+  const el = document.getElementById('btn-enviar-fecha');
+  if (!el) return;
+  el.textContent = new Intl.DateTimeFormat('es-AR', {
+    dateStyle: 'short',
+    timeZone: 'America/Argentina/Buenos_Aires'
+  }).format(new Date());
+}
+
+function actualizarBadgeActivo() {
+  const badge = document.getElementById('activo-badge');
+  if (!badge) return;
+  const activo = !!document.getElementById('activo')?.checked;
+  badge.textContent = activo ? 'Activo' : 'Apagado';
+  badge.className = 'informes-badge ' + (activo ? 'informes-badge-on' : 'informes-badge-off');
+}
+
+function insertarVariable(clave) {
+  const campo = document.getElementById('cuerpo');
+  if (!campo || !clave) return;
+  const token = `{{${clave}}}`;
+  const inicio = campo.selectionStart == null ? campo.value.length : campo.selectionStart;
+  const fin = campo.selectionEnd == null ? inicio : campo.selectionEnd;
+  campo.setRangeText(token, inicio, fin, 'end');
+  campo.focus();
+}
+
 function estado(msg, error) {
   const el = document.getElementById('estado');
   if (!el) return;
   el.textContent = msg || '';
-  el.className = 'mt-4 text-sm ' + (error ? 'text-red-400' : 'text-[#8b9bb4]');
+  el.className = 'mt-4 min-h-[20px] border-l-2 pl-3 text-sm ' +
+    (error ? 'border-red-400/60 text-red-300' : 'border-transparent text-[#8b9bb4]');
 }
 
 function emailValido(s) {
@@ -55,7 +92,8 @@ function renderDestinatarios() {
     return;
   }
   cont.innerHTML = informesCfg.destinatarios.map((email, i) => `
-    <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm bg-[#2563EB]/15 text-[#ffffff] border border-[#2563EB]/25">
+    <span class="informes-chip inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm">
+      <svg class="w-3.5 h-3.5 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 20v-1a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v1"/></svg>
       ${email}
       <button type="button" onclick="quitarDestinatario(${i})" class="text-[#8b9bb4] hover:text-red-400" title="Quitar" ${window.__DEV_READ_ONLY ? 'disabled' : ''}>
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -104,6 +142,7 @@ function pintarFormulario(cfg) {
   document.getElementById('cuerpo').value = cfg.cuerpo || '';
   document.getElementById('dias').value = cfg.dias || 90;
   document.getElementById('activo').checked = cfg.activo !== false;
+  actualizarBadgeActivo();
   renderDestinatarios();
 }
 
@@ -288,6 +327,103 @@ async function enviarNovedadesFlota() {
   } catch (e) {
     estadoFlota('Error al enviar novedades: ' + e.message, true);
     showToast('Error al enviar novedades: ' + e.message, 'error');
+    if (btn) btn.disabled = !!window.__DEV_READ_ONLY;
+  } finally {
+    if (previaBtn) previaBtn.disabled = false;
+  }
+}
+
+function estadoEmpleados(msg, error) {
+  const el = document.getElementById('estado-empleados');
+  if (!el) return;
+  el.textContent = msg || '';
+  el.className = 'mt-3 min-h-[20px] border-l-2 pl-3 text-sm ' +
+    (error ? 'border-red-400/60 text-red-300' : 'border-transparent text-[#8b9bb4]');
+}
+
+function textoMovimientos(data) {
+  return data.texto || '';
+}
+
+async function revisarMovimientos() {
+  const btn = document.getElementById('btn-empleados-previa');
+  const enviarBtn = document.getElementById('btn-empleados-enviar');
+  const resumen = document.getElementById('resumen-empleados');
+  if (btn) btn.disabled = true;
+  if (enviarBtn) enviarBtn.disabled = true;
+  estadoEmpleados('Consultando altas, movimientos y vencimientos de choferes...');
+  try {
+    const headers = await getAuthHeaders();
+    const res = await fetch('/api/informes/empleados/pendientes', { headers });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'No se pudieron consultar los movimientos');
+    novedadesEmpleados = data;
+    if (resumen) {
+      resumen.textContent = textoMovimientos(data);
+      resumen.classList.remove('hidden');
+    }
+    const altas = (data.altas || []).length;
+    const movimientos = (data.movimientos || []).length;
+    const cambios = (data.cambiosVencimiento || []).length;
+    const vencidos = (data.vencimientos?.vencidos || []).length;
+    const proximos = (data.vencimientos?.proximos || []).length;
+    const partes = [];
+    if (altas) partes.push(`${altas} alta(s)`);
+    if (movimientos) partes.push(`${movimientos} movimiento(s)`);
+    if (cambios) partes.push(`${cambios} cambio(s) de vencimiento`);
+    if (vencidos) partes.push(`${vencidos} vencido(s)`);
+    if (proximos) partes.push(`${proximos} próximo(s) a vencer`);
+    estadoEmpleados(partes.length ? `${partes.join(' · ')}.` : 'No hay novedades de choferes en el período.');
+    if (enviarBtn) enviarBtn.disabled = (!altas && !movimientos && !cambios) || !!window.__DEV_READ_ONLY;
+  } catch (e) {
+    novedadesEmpleados = null;
+    if (resumen) resumen.classList.add('hidden');
+    estadoEmpleados('Error al consultar movimientos: ' + e.message, true);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function enviarMovimientos() {
+  if (!novedadesEmpleados) {
+    await revisarMovimientos();
+    if (!novedadesEmpleados) return;
+  }
+  const altas = (novedadesEmpleados.altas || []).length;
+  const movimientos = (novedadesEmpleados.movimientos || []).length;
+  const cambios = (novedadesEmpleados.cambiosVencimiento || []).length;
+  if (!altas && !movimientos && !cambios) return;
+
+  const confirm = await Swal.fire({
+    title: '¿Enviar los movimientos de choferes?',
+    html: `<div class="text-left text-sm whitespace-pre-wrap max-h-[60vh] overflow-auto informes-preview">${escapeHtml(textoMovimientos(novedadesEmpleados))}</div>`,
+    icon: 'question',
+    showCancelButton: true,
+    confirmButtonText: 'Enviar movimientos',
+    cancelButtonText: 'Cancelar',
+    confirmButtonColor: '#7c3aed',
+    cancelButtonColor: '#6B7280'
+  });
+  if (!confirm.isConfirmed) return;
+
+  const btn = document.getElementById('btn-empleados-enviar');
+  const previaBtn = document.getElementById('btn-empleados-previa');
+  if (btn) btn.disabled = true;
+  if (previaBtn) previaBtn.disabled = true;
+  estadoEmpleados('Enviando resumen...');
+  try {
+    const headers = await getAuthHeaders();
+    const res = await fetch('/api/informes/empleados/enviar', { method: 'POST', headers, body: '{}' });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'No se pudo enviar el resumen');
+    const okMsg = `Enviado por ${data.mail.via} a ${data.mail.destinatarios.join(', ')}.`;
+    showToast('Movimientos de choferes enviados');
+    novedadesEmpleados = null;
+    await revisarMovimientos();
+    estadoEmpleados(okMsg);
+  } catch (e) {
+    estadoEmpleados('Error al enviar movimientos: ' + e.message, true);
+    showToast('Error al enviar movimientos: ' + e.message, 'error');
     if (btn) btn.disabled = !!window.__DEV_READ_ONLY;
   } finally {
     if (previaBtn) previaBtn.disabled = false;
