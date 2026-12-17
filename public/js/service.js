@@ -162,13 +162,14 @@ function buildDetailRow(v, sum) {
           <tbody>${rows || '<tr><td colspan="6" class="px-3 py-4 text-center text-[#4a5568]">Sin services</td></tr>'}</tbody>
         </table>
       </div>
-      <div class="px-4 pb-3 flex justify-end"><a href="/vehicle/${v.id}" class="text-[11px] font-medium text-[#2563EB] hover:text-[#60A5FA] transition-colors">Ver vehículo →</a></div>
+      <div class="px-4 pb-3 flex justify-end"><a href="/vehicle/${encodeURIComponent(v.id || '')}" class="text-[11px] font-medium text-[#2563EB] hover:text-[#60A5FA] transition-colors">Ver vehículo →</a></div>
     </div>
   </td></tr>`;
 }
 
 function buildProximos(list) {
   const wrap = document.getElementById('svc-proximos');
+  SVC.proximos = list.slice();
   if (!list.length) { wrap.classList.add('hidden'); wrap.innerHTML = ''; return; }
   wrap.classList.remove('hidden');
   wrap.innerHTML = `
@@ -178,6 +179,10 @@ function buildProximos(list) {
       <h2 class="text-xs font-bold tracking-wide text-[#F97316]">Próximos a realizar</h2>
       <span class="px-2 py-0.5 rounded-md bg-[#F97316]/15 text-[#F97316] text-[10px] font-bold">${list.length}</span>
       ${list.some(r => r.info.estado === 'vencido') ? '<span class="text-[10px] text-[#EF4444] font-semibold">Incluye vencidos</span>' : ''}
+      <button type="button" onclick="service.exportProximosPDF()" class="ml-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-semibold bg-white/5 border border-white/10 text-[#cbd5e1] hover:bg-white/10 hover:text-[#ffffff] transition-colors" title="Descargar PDF para taller">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3 3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        PDF taller
+      </button>
     </div>
     <div class="divide-y divide-white/5">
       ${list.map(r => {
@@ -185,8 +190,9 @@ function buildProximos(list) {
         const days = r.info.days;
         const txt = Number.isFinite(days) ? (days <= 0 ? `vencido hace ${Math.abs(days)} día${Math.abs(days) === 1 ? '' : 's'}` : `en ${days} día${days === 1 ? '' : 's'}`) : '—';
         const border = r.info.estado === 'vencido' ? 'border-l-[#EF4444]' : 'border-l-[#F97316]';
+        const vid = encodeURIComponent(r.id || v.id || '');
         return `
-      <a href="/vehicle/${v.id}" class="flex items-center gap-3 px-3 py-2 hover:bg-white/[0.03] transition-colors border-l-2 ${border}">
+      <a href="/vehicle/${vid}" data-vehicle-id="${esc(r.id || v.id || '')}" class="flex items-center gap-3 px-3 py-2 hover:bg-white/[0.03] transition-colors border-l-2 ${border}">
         <span class="w-24 sm:w-32 font-bold text-sm text-[#ffffff] tracking-wide truncate">${esc(v.patente)}</span>
         <span class="text-xs text-[#8b9bb4] flex-1 truncate">${esc(v.marca || '')} ${esc(v.modelo || '')}${v.empresa ? ' · ' + esc(v.empresa) : ''}</span>
         <span class="hidden sm:block text-xs text-[#ffffff]">${esc(sum.nextTipo || '—')} · ${sum.minFecha ? fmtFecha(sum.minFecha) : '—'}</span>
@@ -328,6 +334,17 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
   initRealtime();
+  if (location.hash === '#svc-parametros') {
+    const body = document.getElementById('svc-parametros-body');
+    const chevron = document.getElementById('svc-parametros-chevron');
+    const btn = document.getElementById('svc-parametros-toggle');
+    if (body?.classList.contains('hidden')) {
+      body.classList.remove('hidden');
+      btn?.setAttribute('aria-expanded', 'true');
+      if (chevron) chevron.style.transform = 'rotate(180deg)';
+    }
+    document.getElementById('svc-parametros')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 });
 
 function initMobileMenu() {
@@ -466,6 +483,103 @@ async function saveParams() {
   }
 }
 
+function toggleParametros() {
+  const body = document.getElementById('svc-parametros-body');
+  const chevron = document.getElementById('svc-parametros-chevron');
+  const btn = document.getElementById('svc-parametros-toggle');
+  if (!body) return;
+  const hidden = body.classList.toggle('hidden');
+  btn?.setAttribute('aria-expanded', hidden ? 'false' : 'true');
+  if (chevron) chevron.style.transform = hidden ? '' : 'rotate(180deg)';
+}
+
+function exportProximosPDF() {
+  const list = SVC.proximos || [];
+  if (!list.length) { showToast?.('No hay servicios próximos para exportar', 'error'); return; }
+  if (!window.jspdf || !window.jspdf.jsPDF) { showToast?.('No se pudo cargar el generador de PDF', 'error'); return; }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF('l', 'mm', 'a4');
+  const pageW = doc.internal.pageSize.getWidth();
+  const pageH = doc.internal.pageSize.getHeight();
+  const fecha = new Date().toLocaleDateString('es-AR');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(15);
+  doc.setTextColor(15, 23, 42);
+  doc.text('Servicios próximos a realizar', 14, 14);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9);
+  doc.setTextColor(71, 85, 105);
+  doc.text('Grupo Falpat SRL · Control de flota · Generado ' + fecha, 14, 20);
+  doc.text('Listado para taller: vencidos y próximos a vencer', 14, 25);
+
+  const head = [['Patente', 'Interno', 'Vehículo', 'Empresa', 'Service', 'Próx. fecha', 'Vencimiento', 'Estado']];
+  const body = list.map(r => {
+    const v = r.v || {};
+    const sum = r.sum || {};
+    const days = r.info?.days;
+    const venc = Number.isFinite(days)
+      ? (days <= 0 ? `Vencido hace ${Math.abs(days)} día${Math.abs(days) === 1 ? '' : 's'}` : `En ${days} día${days === 1 ? '' : 's'}`)
+      : '—';
+    const estado = r.info?.estado === 'vencido' ? 'Vencido' : (r.info?.estado === 'por_vencer' ? 'Por vencer' : (r.info?.estado || '—'));
+    return [
+      v.patente || '—',
+      v.interno || '—',
+      [v.marca, v.modelo, v.tipo].filter(Boolean).join(' ') || '—',
+      v.empresa || '—',
+      sum.nextTipo || '—',
+      sum.minFecha ? fmtFecha(sum.minFecha) : '—',
+      venc,
+      estado
+    ];
+  });
+
+  const total = list.length;
+  const vencidos = list.filter(r => r.info?.estado === 'vencido').length;
+  const porVencer = total - vencidos;
+
+  doc.autoTable({
+    head,
+    body,
+    startY: 30,
+    margin: { left: 14, right: 14, top: 30, bottom: 16 },
+    styles: { font: 'helvetica', fontSize: 8.5, cellPadding: 2.2, lineColor: [226, 232, 240], lineWidth: 0.2, textColor: [30, 41, 59], valign: 'middle' },
+    headStyles: { fillColor: [15, 23, 42], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 8.5 },
+    alternateRowStyles: { fillColor: [248, 250, 252] },
+    columnStyles: {
+      0: { cellWidth: 24, fontStyle: 'bold' },
+      1: { cellWidth: 16 },
+      2: { cellWidth: 58 },
+      3: { cellWidth: 38 },
+      4: { cellWidth: 38 },
+      5: { cellWidth: 24 },
+      6: { cellWidth: 38 },
+      7: { cellWidth: 22 }
+    },
+    didParseCell(data) {
+      if (data.section !== 'body') return;
+      const row = list[data.row.index];
+      if (data.column.index === 7 && row?.info?.estado === 'vencido') {
+        data.cell.styles.textColor = [185, 28, 28];
+        data.cell.styles.fontStyle = 'bold';
+      }
+      if (data.column.index === 7 && row?.info?.estado === 'por_vencer') {
+        data.cell.styles.textColor = [194, 65, 12];
+        data.cell.styles.fontStyle = 'bold';
+      }
+    },
+    didDrawPage() {
+      const p = doc.internal.getCurrentPageInfo().pageNumber;
+      const pages = doc.internal.getNumberOfPages();
+      doc.setFontSize(8);
+      doc.setTextColor(100, 116, 139);
+      doc.text(`Vencidos: ${vencidos} · Por vencer: ${porVencer} · Total: ${total}`, 14, pageH - 8);
+      doc.text(`Página ${p} de ${pages}`, pageW - 14, pageH - 8, { align: 'right' });
+    }
+  });
+
+  doc.save(`services-proximos-taller-${new Date().toISOString().split('T')[0]}.pdf`);
+}
+
 const service = {
   toggle(id) {
     const detail = document.getElementById('detail-' + id);
@@ -479,6 +593,8 @@ const service = {
   addParam,
   removeParam,
   saveParams,
+  toggleParametros,
+  exportProximosPDF,
   reload() {
     clearListeners();
     if (SVC.timer) { clearInterval(SVC.timer); SVC.timer = null; }

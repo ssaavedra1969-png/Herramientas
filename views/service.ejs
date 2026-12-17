@@ -19,33 +19,13 @@
         </button>
       </div>
 
-      <% if (currentUserData?.role === 'Admin') { %>
-      <div class="glass-card rounded-xl overflow-hidden mb-4" id="svc-parametros">
-        <div class="px-4 py-3 flex flex-wrap items-center gap-2 border-b border-white/5 bg-white/[0.02]">
-          <span class="w-2 h-2 rounded-full bg-[#FACC15]"></span>
-          <h2 class="text-sm font-bold tracking-wide text-[#ffffff]">Parámetros de service</h2>
-          <button type="button" onclick="service.addParam()" class="ml-auto px-2 py-1 rounded-md text-xs font-semibold bg-[#2563EB]/15 text-[#2563EB] hover:bg-[#2563EB]/25 transition-colors">+ Agregar ítem</button>
-          <button type="button" onclick="service.saveParams()" class="px-2 py-1 rounded-md text-xs font-semibold bg-[#00E5FF]/15 text-[#00E5FF] hover:bg-[#00E5FF]/25 transition-colors">Guardar cambios</button>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm min-w-[620px]">
-            <thead>
-              <tr class="border-b border-white/5 text-[10px] uppercase tracking-widest text-[#4a5568]">
-                <th class="px-3 py-2.5 text-left font-semibold">Ítem</th>
-                <th class="px-2 py-2.5 text-center font-semibold">Fijo</th>
-                <th class="px-2 py-2.5 text-right font-semibold">Km</th>
-                <th class="px-2 py-2.5 text-right font-semibold">Meses</th>
-                <th class="px-3 py-2.5 text-right font-semibold">Acción</th>
-              </tr>
-            </thead>
-            <tbody id="svc-param-body"></tbody>
-          </table>
-        </div>
-        <div class="px-4 py-2.5 text-[11px] text-[#4a5568] border-t border-white/5">
-          Solo los ítems marcados como <span class="text-[#FACC15]">Fijo</span> autocompletan. Dejá <b>Km vacío</b> y cargá <b>Meses</b> para controlar solo por fecha (ej. Calibrado de ruedas); si cargás Km, se controla también por kilómetros. Los meses cargados reemplazan la regla por tipo de vehículo (Mixer 9 / Auto y Camioneta 6).
+      <!-- Toolbar -->
+      <div class="mb-3">
+        <div class="relative">
+          <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#4a5568]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input type="text" id="service-search" placeholder="Buscar por patente, interno, marca, tipo... " class="w-full pl-9 pr-3 py-2 bg-[#0a0e17]/60 border border-[#2563EB]/15 rounded-lg text-sm text-[#ffffff] placeholder-[#4a5568] focus:border-[#2563EB]/50 outline-none transition-all">
         </div>
       </div>
-      <% } %>
 
       <!-- Toolbar -->
       <div class="mb-3">
@@ -109,10 +89,47 @@
         </div>
       </div>
 
-    </main>
+    
+      <% if (currentUserData?.role === 'Admin') { %>
+      <div class="glass-card rounded-xl overflow-hidden mt-4 mb-4" id="svc-parametros">
+        <button type="button" id="svc-parametros-toggle" onclick="service.toggleParametros()" class="w-full px-4 py-3 flex flex-wrap items-center gap-2 text-left hover:bg-white/[0.02] transition-colors" aria-expanded="false" aria-controls="svc-parametros-body">
+          <span class="w-2 h-2 rounded-full bg-[#FACC15]"></span>
+          <h2 class="text-sm font-bold tracking-wide text-[#ffffff]">Parámetros de service</h2>
+          <span class="text-[11px] text-[#4a5568]">(click para expandir)</span>
+          <svg id="svc-parametros-chevron" class="w-4 h-4 ml-auto text-[#4a5568] transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div id="svc-parametros-body" class="hidden border-t border-white/5">
+          <div class="px-4 py-3 flex flex-wrap items-center gap-2 border-b border-white/5 bg-white/[0.02]">
+            <button type="button" onclick="service.addParam()" class="px-2 py-1 rounded-md text-xs font-semibold bg-[#2563EB]/15 text-[#2563EB] hover:bg-[#2563EB]/25 transition-colors">+ Agregar ítem</button>
+            <button type="button" onclick="service.saveParams()" class="px-2 py-1 rounded-md text-xs font-semibold bg-[#00E5FF]/15 text-[#00E5FF] hover:bg-[#00E5FF]/25 transition-colors">Guardar cambios</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm min-w-[620px]">
+              <thead>
+                <tr class="border-b border-white/5 text-[10px] uppercase tracking-widest text-[#4a5568]">
+                  <th class="px-3 py-2.5 text-left font-semibold">Ítem</th>
+                  <th class="px-2 py-2.5 text-center font-semibold">Fijo</th>
+                  <th class="px-2 py-2.5 text-right font-semibold">Km</th>
+                  <th class="px-2 py-2.5 text-right font-semibold">Meses</th>
+                  <th class="px-3 py-2.5 text-right font-semibold">Acción</th>
+                </tr>
+              </thead>
+              <tbody id="svc-param-body"></tbody>
+            </table>
+          </div>
+          <div class="px-4 py-2.5 text-[11px] text-[#4a5568] border-t border-white/5">
+            Solo los ítems marcados como <span class="text-[#FACC15]">Fijo</span> autocompletan. Dejá <b>Km vacío</b> y cargá <b>Meses</b> para controlar solo por fecha (ej. Calibrado de ruedas); si cargás Km, se controla también por kilómetros. Los meses cargados reemplazan la regla por tipo de vehículo (Mixer 9 / Auto y Camioneta 6).
+          </div>
+        </div>
+      </div>
+      <% } %>
+
+</main>
   </div>
 </div>
 <%- include('partials/mobile-menu', { page: 'service' }) %>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <script src="/js/service.js?v=<%= Date.now() %>"></script>
 <span id="svc-build-flag" class="hidden"></span>
 <%- include('partials/footer') %>
