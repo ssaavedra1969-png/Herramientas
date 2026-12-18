@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 
 const express = require('express');
 const path = require('path');
@@ -60,7 +60,7 @@ function makeZip(files) {
     const local = Buffer.alloc(30);
     local.writeUInt32LE(0x04034b50, 0);
     local.writeUInt16LE(20, 4);
-    local.writeUInt16LE(0x0800, 6); // UTF-8 filenames
+    local.writeUInt16LE(0x0800, 6);
     local.writeUInt16LE(0, 8);
     local.writeUInt16LE(now.dosTime, 10);
     local.writeUInt16LE(now.dosDate, 12);
@@ -75,7 +75,7 @@ function makeZip(files) {
     central.writeUInt32LE(0x02014b50, 0);
     central.writeUInt16LE(20, 4);
     central.writeUInt16LE(20, 6);
-    central.writeUInt16LE(0x0800, 8); // UTF-8 filenames
+    central.writeUInt16LE(0x0800, 8);
     central.writeUInt16LE(0, 10);
     central.writeUInt16LE(now.dosTime, 12);
     central.writeUInt16LE(now.dosDate, 14);
@@ -157,6 +157,48 @@ async function leerDocVehiculo(vehicle, tipo) {
   return null;
 }
 
+async function manifestChoferes() {
+  const empleados = await obtenerEmpleados(db);
+  const items = [];
+  for (const emp of empleados) {
+    if (emp.activo === false) continue;
+    const nombre = safeName(emp.nombre);
+    for (const tipo of ['dni', 'registro']) {
+      const meta = (emp.documentos || {})[tipo] || {};
+      if (emp.id) {
+        if (meta.presente === false && !emp.patenteActual) continue;
+        items.push({ name: `${nombre} - ${tipo.toUpperCase()}.pdf`, url: `/api/empleados/${emp.id}/documentos/${tipo}` });
+      } else if (emp.patenteActual) {
+        const vehiculoId = (emp.patentes && emp.patentes.find(p => p.patente === emp.patenteActual) || {}).vehiculoId || '';
+        if (vehiculoId) items.push({ name: `${nombre} - ${tipo.toUpperCase()}.pdf`, url: `/api/vehicles/${vehiculoId}/documentos/adjunto/${tipo}` });
+      }
+    }
+  }
+  return { items, nombre: `documentos-choferes-${new Date().toISOString().slice(0,10)}.zip` };
+}
+
+async function manifestCamiones() {
+  const snap = await db.collection('vehicles').get();
+  const vehiculos = snap.docs
+    .map(d => ({ id: d.id, ...d.data() }))
+    .filter(v => v.estadoGeneral !== 'Baja' && !esDeshabilitado(v) && String(v.patente || '').trim())
+    .sort((a, b) => String(a.patente || '').localeCompare(String(b.patente || ''), 'es', { numeric: true }));
+  const tipos = [
+    { key: 'vtv', label: 'VTV' },
+    { key: 'seguro', label: 'SEGURO' },
+    { key: 'titulo', label: 'TITULO' },
+    { key: 'cedula', label: 'CEDULA' }
+  ];
+  const items = [];
+  for (const v of vehiculos) {
+    const patente = safeName(String(v.patente || '').toUpperCase());
+    for (const t of tipos) {
+      items.push({ name: `${patente} - ${t.label}.pdf`, url: `/api/vehicles/${v.id}/documentos/adjunto/${t.key}` });
+    }
+  }
+  return { items, nombre: `documentos-camiones-${new Date().toISOString().slice(0,10)}.zip` };
+}
+
 async function zipChoferes() {
   const empleados = await obtenerEmpleados(db);
   const files = [];
@@ -212,9 +254,19 @@ async function zipCamiones() {
 router.get('/masiva', verifyToken, requireAdmin, async (req, res) => {
   try {
     const tipo = String(req.query.tipo || '').toLowerCase();
+    const formato = String(req.query.formato || '').toLowerCase();
     if (!['choferes', 'camiones'].includes(tipo)) {
-      return res.status(400).json({ error: 'Tipo inválido. Usá choferes o camiones.' });
+      return res.status(400).json({ error: 'Tipo inv?lido. Us? choferes o camiones.' });
     }
+
+    if (formato === 'manifest') {
+      const resultado = tipo === 'choferes' ? await manifestChoferes() : await manifestCamiones();
+      if (!resultado.items.length) {
+        return res.status(404).json({ error: 'No se encontraron documentos para descargar.', faltantes: [] });
+      }
+      return res.json({ ok: true, nombre: resultado.nombre, items: resultado.items });
+    }
+
     const resultado = tipo === 'choferes' ? await zipChoferes() : await zipCamiones();
     if (!resultado.files.length) {
       return res.status(404).json({ error: 'No se encontraron documentos para descargar.', faltantes: resultado.faltantes });
