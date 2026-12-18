@@ -671,6 +671,16 @@ app.get('/informes', requireAuth, requireAdminPage, (req, res) => {
   });
 });
 
+app.get('/descargas', requireAuth, requireAdminPage, (req, res) => {
+  res.render('descargas', {
+    title: 'Descargas',
+    page: 'descargas',
+    clientConfig: res.locals.clientConfig,
+    currentUser: res.locals.currentUser,
+    currentUserData: res.locals.currentUserData
+  });
+});
+
 app.use((err, req, res, next) => {
   console.error('Error:', err.message);
   res.status(500).json({ error: 'Error interno del servidor' });

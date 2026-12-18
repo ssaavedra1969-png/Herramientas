@@ -40,6 +40,9 @@ const qrGroupOpen = ['scan', 'stickers', 'fichas', 'carpeta', 'equipos-instrumen
       <a href="/admin" class="nav-link <%= currentPage === 'admin' ? 'active' : '' %>">
         <svg class="w-5 h-5 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"/></svg>Usuarios
       </a>
+      <a href="/descargas" class="nav-link <%= currentPage === 'descargas' ? 'active' : '' %>">
+        <svg class="w-5 h-5 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>Descargas
+      </a>
       <% } %>
       <div class="nav-group-wrap">
         <button type="button" onclick="toggleNavGroup(this)" class="nav-link w-full justify-between <%= qrGroupOpen ? 'active' : '' %>" style="background:none;border:none;cursor:pointer;font-family:inherit">

@@ -1,0 +1,51 @@
+﻿<%- include('partials/head') %>
+<div class="flex h-screen overflow-hidden">
+  <%- include('partials/sidebar', { page: 'descargas' }) %>
+  <div class="flex-1 flex flex-col overflow-hidden">
+    <div class="lg:hidden header-glass text-[#ffffff] p-3 flex items-center justify-between">
+      <button id="mobile-menu-btn" class="p-1 rounded hover:bg-[#2563EB]/10">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <span class="font-bold text-gradient-primary">Grupo Falpat SRL</span>
+      <span class="w-8 h-8 bg-gradient-to-br from-[#2563EB] to-[#2563EB] rounded-full flex items-center justify-center text-sm font-bold text-white shadow-lg"><%= (currentUserData?.displayName || 'U').charAt(0).toUpperCase() %></span>
+    </div>
+    <main class="flex-1 overflow-y-auto p-4 md:p-6">
+      <div>
+        <h1 class="text-2xl font-bold title-page">Descargas</h1>
+        <p class="text-[#8b9bb4] text-sm">Descarga masiva de documentación en un ZIP</p>
+      </div>
+
+      <div class="mt-6 glass-card rounded-xl p-5 max-w-2xl">
+        <div class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-[#8b9bb4] mb-1">Tipo de documentación *</label>
+            <select id="tipo-descarga" class="w-full px-3 py-2 bg-[#0a0e17]/50 border border-[#2563EB]/20 rounded-lg text-sm text-[#ffffff] input-neon">
+              <option value="camiones" class="bg-[#0a0e17]">Camiones (VTV, Seguro, Título, Cédula)</option>
+              <option value="choferes" class="bg-[#0a0e17]">Choferes (DNI, Registro)</option>
+            </select>
+          </div>
+
+          <div id="detalle-descarga" class="text-xs text-[#8b9bb4] bg-[#0a0e17]/30 border border-[#2563EB]/10 rounded-lg p-3">
+            <p class="font-medium text-[#cbd5e1] mb-1">Camiones</p>
+            <p>Descarga un PDF por documento disponible: VTV, SEGURO, TÍTULO y CÉDULA.</p>
+            <p class="mt-1">Nombre de archivo: <span class="font-mono text-[#93c5fd]">PATENTE - TIPO.pdf</span> (ej: AB123CD - SEGURO.pdf)</p>
+          </div>
+
+          <div class="flex items-center gap-3 pt-2">
+            <button id="btn-descargar-zip" onclick="descargarMasiva()" class="btn-primary text-sm px-5 py-2 flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              Generar y descargar ZIP
+            </button>
+            <span id="estado-descarga" class="text-sm text-[#8b9bb4]"></span>
+          </div>
+
+          <p class="text-[11px] text-[#6b7a90]">Se descargan solo los documentos que existan. Al descargar vas a poder elegir la carpeta de destino (si tu navegador lo soporta).</p>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<%- include('partials/mobile-menu', { page: 'descargas' }) %>
+<script src="/js/descargas.js"></script>
+<%- include('partials/footer') %>
