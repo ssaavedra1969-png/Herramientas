@@ -77,6 +77,7 @@ const { cargarObraCompleta, agruparPorSector } = require('./lib/centros-docs');
 const adminRoutes = require('./routes/admin');
 const cronRoutes = require('./routes/cron');
 const informesRoutes = require('./routes/informes');
+const descargasRoutes = require('./routes/descargas');
 const empleadosRoutes = require('./routes/empleados');
 const equiposInstrumentosRoutes = require('./routes/equipos-instrumentos');
 
@@ -154,6 +155,7 @@ app.use('/api/centros', centrosRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/cron', cronRoutes);
 app.use('/api/informes', informesRoutes);
+app.use('/api/descargas', descargasRoutes);
 app.use('/api/empleados', empleadosRoutes);
 app.use('/api/equipos-instrumentos', equiposInstrumentosRoutes);
 
