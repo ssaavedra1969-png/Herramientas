@@ -459,5 +459,18 @@ function perfil(nombreCompleto, dni, registro, patenteActual, id) {
   report.check('selector de destino se arma desde la flota real', /fetch\('\/api\/vehicles'/.test(jsEmpleados) && /opcionesPatentes\(flotaData/.test(jsEmpleados), String(/fetch\('\/api\/vehicles'/.test(jsEmpleados)));
   report.check('UI tiene accion de asignar sin origen', /abrirTraslado\('[^']*', 'asignar'\)/.test(jsEmpleados) && /Confirmar asignación/.test(jsEmpleados), String(/'asignar'/.test(jsEmpleados)));
 
+  const columnasOrden = ['nombre', 'dni', 'registro', 'vencimientoDNI', 'vencimientoRegistro', 'patentes', 'documentos', 'estado'];
+  const cabecerasOrdenables = columnasOrden.every(c => vistaEmpleados.includes(`ordenarEmpleados('${c}')`) && vistaEmpleados.includes(`data-emp-sort="${c}"`));
+  report.check('cabeceras de empleados son ordenables', cabecerasOrdenables, String(cabecerasOrdenables));
+  const mFechaOrden = /function fechaOrdenEmpleado\(valor\) \{[\s\S]*?\n\}/.exec(jsEmpleados);
+  const mValorOrden = /function valorOrdenEmpleado\(e, col\) \{[\s\S]*?\n\}/.exec(jsEmpleados);
+  report.check('helpers de orden extraibles del JS', !!mFechaOrden && !!mValorOrden, String(!!mFechaOrden && !!mValorOrden));
+  if (mFechaOrden && mValorOrden) {
+    const valorOrdenEmpleado = new Function('estadoTexto', mFechaOrden[0] + mValorOrden[0] + '; return valorOrdenEmpleado;')(() => 'Asignado');
+    report.check('orden de vencimientos usa anio-mes-dia', valorOrdenEmpleado({ vencimientoDNI: '05/05/2029' }, 'vencimientoDNI') === '2029-05-05', valorOrdenEmpleado({ vencimientoDNI: '05/05/2029' }, 'vencimientoDNI'));
+    report.check('orden por nombre usa el texto del empleado', valorOrdenEmpleado({ nombre: 'Torres Brain Andres' }, 'nombre') === 'Torres Brain Andres', valorOrdenEmpleado({ nombre: 'Torres Brain Andres' }, 'nombre'));
+    report.check('orden por documentos cuenta los presentes', valorOrdenEmpleado({ documentos: { dni: { presente: true }, registro: { presente: false } } }, 'documentos') === 1, String(valorOrdenEmpleado({ documentos: { dni: { presente: true }, registro: { presente: false } } }, 'documentos')));
+  }
+
   report.done();
 })().catch(e => { console.error(e); process.exit(1); });

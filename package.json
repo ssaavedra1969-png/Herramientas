@@ -13,6 +13,7 @@
     "dev:restore": "node scripts/restore-dev.js",
     "subir:docs": "node scripts/subir-documentos.js",
     "check:patente": "node scripts/verificar-patente.js",
+    "corregir:nombres-empleados": "node scripts/corregir-nombres-empleados.js",
     "prepare": "node scripts/instalar-hooks.js",
     "cargar:vencimientos": "node scripts/cargar-vencimientos.js",
     "cargar:inventario-casares": "node scripts/importar-casares.js",

@@ -82,14 +82,14 @@
           <table class="w-full min-w-[1120px] text-sm">
             <thead class="bg-slate-950/40">
               <tr class="border-b border-slate-800/80 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">
-                <th class="px-4 py-3.5 text-left font-semibold">Empleado</th>
-                <th class="px-4 py-3.5 text-left font-semibold">DNI</th>
-                <th class="px-4 py-3.5 text-left font-semibold">Registro</th>
-                <th class="px-4 py-3.5 text-left font-semibold">Venc. DNI</th>
-                <th class="px-4 py-3.5 text-left font-semibold">Venc. Registro</th>
-                <th class="px-4 py-3.5 text-left font-semibold">Patente(s)</th>
-                <th class="px-4 py-3.5 text-left font-semibold">Documentos</th>
-                <th class="px-4 py-3.5 text-left font-semibold">Estado</th>
+                <th onclick="ordenarEmpleados('nombre')" title="Ordenar por Empleado" class="px-4 py-3.5 text-left font-semibold cursor-pointer select-none hover:text-slate-200">Empleado <span data-emp-sort="nombre"></span></th>
+                <th onclick="ordenarEmpleados('dni')" title="Ordenar por DNI" class="px-4 py-3.5 text-left font-semibold cursor-pointer select-none hover:text-slate-200">DNI <span data-emp-sort="dni"></span></th>
+                <th onclick="ordenarEmpleados('registro')" title="Ordenar por Registro" class="px-4 py-3.5 text-left font-semibold cursor-pointer select-none hover:text-slate-200">Registro <span data-emp-sort="registro"></span></th>
+                <th onclick="ordenarEmpleados('vencimientoDNI')" title="Ordenar por Venc. DNI" class="px-4 py-3.5 text-left font-semibold cursor-pointer select-none hover:text-slate-200">Venc. DNI <span data-emp-sort="vencimientoDNI"></span></th>
+                <th onclick="ordenarEmpleados('vencimientoRegistro')" title="Ordenar por Venc. Registro" class="px-4 py-3.5 text-left font-semibold cursor-pointer select-none hover:text-slate-200">Venc. Registro <span data-emp-sort="vencimientoRegistro"></span></th>
+                <th onclick="ordenarEmpleados('patentes')" title="Ordenar por Patente(s)" class="px-4 py-3.5 text-left font-semibold cursor-pointer select-none hover:text-slate-200">Patente(s) <span data-emp-sort="patentes"></span></th>
+                <th onclick="ordenarEmpleados('documentos')" title="Ordenar por Documentos" class="px-4 py-3.5 text-left font-semibold cursor-pointer select-none hover:text-slate-200">Documentos <span data-emp-sort="documentos"></span></th>
+                <th onclick="ordenarEmpleados('estado')" title="Ordenar por Estado" class="px-4 py-3.5 text-left font-semibold cursor-pointer select-none hover:text-slate-200">Estado <span data-emp-sort="estado"></span></th>
                 <th class="px-4 py-3.5 text-left font-semibold no-print">Acciones</th>
               </tr>
             </thead>

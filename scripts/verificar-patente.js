@@ -1,18 +1,3 @@
-/**
- * Chequea que no queden cambios de PATENTE/ sin publicar.
- *
- * Falla (exit 1) si:
- *   - hay archivos modificados/borrados/no versionados dentro de PATENTE/ que
- *     NO están en el index (es decir, no se están por commitear);
- *   - hay commits locales que tocan PATENTE/ y todavía no están en origin/main.
- *
- * Uso:
- *   npm run check:patente
- *   node scripts/verificar-patente.js
- *
- * Escape explícito (solo cuando se sabe lo que se hace):
- *   FALPAT_ALLOW_PATENTE_PENDIENTE=1 git commit ...
- */
 const { spawnSync } = require('child_process');
 const path = require('path');
 

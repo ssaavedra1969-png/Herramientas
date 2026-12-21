@@ -4,6 +4,7 @@ let filtro = { search: '', estado: '' };
 let historialData = [];
 let urlDocumentoActual = null;
 let documentoActual = null;
+let ordenEmpleadosState = { col: 'nombre', asc: true };
 
 document.addEventListener('DOMContentLoaded', () => {
   initMobileMenu();
@@ -89,6 +90,34 @@ function estadoTexto(e) {
   return e.activo === false ? base + ' · Inactivo' : base;
 }
 
+function fechaOrdenEmpleado(valor) {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(valor == null ? '' : valor).trim());
+  return m ? `${m[3]}-${m[2]}-${m[1]}` : '';
+}
+
+function valorOrdenEmpleado(e, col) {
+  if (col === 'vencimientoDNI' || col === 'vencimientoRegistro') return fechaOrdenEmpleado(e[col]);
+  if (col === 'patentes') return (e.patentes || []).map(p => String(p.patente || '')).join(' ');
+  if (col === 'documentos') return ['dni', 'registro'].filter(t => !!(e.documentos && e.documentos[t] && e.documentos[t].presente)).length;
+  if (col === 'estado') return estadoTexto(e);
+  return String(e[col] == null ? '' : e[col]);
+}
+
+function ordenarEmpleados(col) {
+  if (ordenEmpleadosState.col === col) ordenEmpleadosState.asc = !ordenEmpleadosState.asc;
+  else {
+    ordenEmpleadosState.col = col;
+    ordenEmpleadosState.asc = true;
+  }
+  renderEmpleados();
+}
+
+function actualizarIndicadoresOrden() {
+  document.querySelectorAll('[data-emp-sort]').forEach(el => {
+    el.textContent = el.dataset.empSort === ordenEmpleadosState.col ? (ordenEmpleadosState.asc ? ' ▲' : ' ▼') : '';
+  });
+}
+
 async function cargarEmpleados() {
   const tbody = document.getElementById('empleados-tbody');
   try {
@@ -135,6 +164,14 @@ function renderEmpleados() {
   const tbody = document.getElementById('empleados-tbody');
   if (!tbody) return;
   const lista = filtrarEmpleados();
+  const dir = ordenEmpleadosState.asc ? 1 : -1;
+  lista.sort((a, b) => {
+    const va = valorOrdenEmpleado(a, ordenEmpleadosState.col);
+    const vb = valorOrdenEmpleado(b, ordenEmpleadosState.col);
+    return String(va).localeCompare(String(vb), 'es', { numeric: true, sensitivity: 'base' }) * dir ||
+      String(a.nombre || '').localeCompare(String(b.nombre || ''), 'es', { numeric: true, sensitivity: 'base' });
+  });
+  actualizarIndicadoresOrden();
   if (!lista.length) {
     tbody.innerHTML = '<tr><td colspan="9" class="py-8 text-center text-slate-500">No hay empleados para mostrar</td></tr>';
     return;

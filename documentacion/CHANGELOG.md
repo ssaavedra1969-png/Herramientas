@@ -2,6 +2,12 @@
 
 Cambios registrados por sesión. Última actualización: 2026-12-21.
 
+## 2026-12-21 — Empleados: nombres con apellido primero y tabla ordenable
+
+- Se corrigieron 9 perfiles de `/empleados` para que `nombre` quede como **Apellido y Nombre**: `Alfredo Coronel → Coronel Alfredo`, `Juan Cruz Dovale → Dovale Juan Cruz`, `Juan Molina → Molina Juan`, `Javier Pequer → Pequer Javier`, `Enzo Schlluzar → Schlluzar Enzo`, `Jose Segovia → Segovia Jose`, `Brain Andres Torres → Torres Brain Andres`, `Matias Trigo → Trigo Matias` y `Leonardo Valentini → Valentini Leonardo`. Se mantuvo la escritura `Schlluzar` del listado del usuario aunque los PDF digan `SCHULLZAR`.
+- Nuevo `npm run corregir:nombres-empleados` (dry-run por defecto, `--apply` para escribir): actualiza `nombre`, `nombreNormalizado`, `clave` y los espejos de `vehicles` vía `actualizarEmpleado()`. Verificado en Firestore: 9/9 perfiles y 5 espejos (`AG255NT`, `AC264CZ`, `AH136TE`, `AE943EN`, `AH052ZE`).
+- La tabla de `/empleados` ahora ordena por el clic en cualquier cabecera de datos (Empleado, DNI, Registro, Venc. DNI, Venc. Registro, Patente(s), Documentos, Estado), con indicador `▲`/`▼`; las fechas `dd/mm/aaaa` se ordenan como `aaaa-mm-dd`. Tests: `npm run test:empleados` 78 OK; `npm test` 484 checks, 0 fallas. Detalle: `documentacion/Update_2026.12.21_empleados-nombres-y-orden.md`.
+
 ## 2026-12-21 — Documentos de choferes: Trigo en AE943EN, corrección de Vivas/Tolosa y Quiroz/Aranda (commit `aa8cbae`)
 
 - Se verificó que `AE943EN` ya tenía asignado a **Matias Trigo** en Firestore (DNI `18/11/2027`, Registro `25/06/2028`) y que los PDF de Torres ya estaban archivados en `PATENTE/EMPLEADOS/YQdKQo0XjHWaIx6ujvsw/` por un `pull` previo, no por esta sesión. El usuario dejó los PNG de Trigo en la carpeta del camión y se convirtieron en `dni.pdf` (304.983 B) y `registro.pdf` (257.991 B); no hizo falta escribir Firestore porque el visor cae a `PATENTE/{patenteActual}/{tipo}` cuando `ruta` es `null` (`lib/empleados.js:727`).

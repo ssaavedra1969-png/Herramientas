@@ -1,8 +1,3 @@
-/**
- * Instala el hook pre-commit versionado en .git/hooks/pre-commit.
- * Se llama automáticamente con `npm install` (script "prepare") y también
- * puede ejecutarse a mano con `node scripts/instalar-hooks.js`.
- */
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
