@@ -9,6 +9,7 @@ Cambios registrados por sesión. Última actualización: 2026-12-21.
 - Se detectó que **Vivas Leonel** tenía en `AE335KK` los PDF de Tolosa (`PATENTE/AH784OY/`), confirmado por OCR (`TOLOSA CESAR HUGO`, DNI `21502322`). Los reales de Vivas (DNI `31532457`) estaban en `AI417ZZ`; se copiaron a `AE335KK` con respaldo de los incorrectos como `*_al 21.12.26_TOLOSA.pdf`.
 - Causa común: `moverChofer()` / `documentosDeVehiculo()` archivan por carpeta y tipo sin validar el DNI impreso, así que un PDF mal ubicado se propaga a otro chofer.
 - Publicado con `npm run subir:docs` (commit `aa8cbae`, push a `main`, deploy automático). Verificado en GitHub: `AE335KK` 208.559/178.664 B, Quiroz 242.715/155.716 B, `AE943EN` 304.983/257.991 B. Sin cambios de código ni escrituras en Firestore. Detalle: `documentacion/Update_2026.12.21_documentos-choferes.md`.
+- Se publicaron también los VTV de `AG976PD` (246.549 B) y `AG976PE` (249.223 B): el cambio estaba solo en el disco y GitHub seguía sirviendo las versiones viejas de 3.277.561 y 1.163.578 B. Firestore ya tenía `vtv.fechaVencimiento = 21/11/2027` en ambos; no hicieron falta escrituras. Los PDF locales son certificados válidos de 3 páginas (OCR confirma `CERTIFICADO DE APTITUD TECNICA`). No se incluyeron otros cambios pendientes de `PATENTE/`.
 
 ## 2026-12-16 — Correos: plantilla HTML corporativa para los 3 envíos (sin commit)
 
