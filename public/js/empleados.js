@@ -5,6 +5,8 @@ let historialData = [];
 let urlDocumentoActual = null;
 let documentoActual = null;
 let ordenEmpleadosState = { col: 'nombre', asc: true };
+let empleadoSeleccionadoRef = null;
+const urlsVistaPreviaDocumento = { dni: null, registro: null };
 
 document.addEventListener('DOMContentLoaded', () => {
   initMobileMenu();
@@ -15,6 +17,11 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('emp-filter')?.addEventListener('change', (e) => {
     filtro.estado = e.target.value;
     renderEmpleados();
+  });
+  document.getElementById('empleados-tbody')?.addEventListener('click', (evento) => {
+    if (evento.target.closest('button,a')) return;
+    const fila = evento.target.closest('tr[data-emp-ref]');
+    if (fila) seleccionarEmpleado(fila.dataset.empRef);
   });
   document.getElementById('btn-nuevo-empleado')?.addEventListener('click', abrirNuevoEmpleado);
   document.getElementById('btn-sincronizar')?.addEventListener('click', sincronizarEmpleados);
@@ -90,6 +97,66 @@ function estadoTexto(e) {
   return e.activo === false ? base + ' · Inactivo' : base;
 }
 
+function inicialesEmpleado(e) {
+  return String(e?.nombre || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map(p => p.charAt(0).toUpperCase()).join('') || '?';
+}
+
+function textoDatoEmpleado(valor) {
+  const s = String(valor == null ? '' : valor).trim();
+  return s && s !== '-' ? escEmp(s) : 'Sin dato';
+}
+
+function claseDatoEmpleado(valor) {
+  const s = String(valor == null ? '' : valor).trim();
+  return s && s !== '-' ? 'emp-subcard-value' : 'emp-subcard-value emp-subcard-value--muted';
+}
+
+function clasePillEmpleado(e) {
+  if (e.sinAsignar) return 'emp-pill emp-pill--amber';
+  if (e.activo === false) return 'emp-pill emp-pill--inactive';
+  return 'emp-pill';
+}
+
+function estadoPillEmpleado(e) {
+  return `<span class="${clasePillEmpleado(e)}">${estadoTexto(e)}</span>`;
+}
+
+function patentesEmpleadoHtml(e) {
+  return (e.patentes || []).map(p => p.vehiculoId
+    ? `<a href="/vehicle/${escEmp(p.vehiculoId)}" class="emp-badge" title="${escEmp(p.interno || '')}">${escEmp(p.patente || '—')}</a>`
+    : `<span class="emp-badge">${escEmp(p.patente || '—')}</span>`).join('') || '<span class="emp-subcard-value emp-subcard-value--muted">Sin dato</span>';
+}
+
+function badgesEmpleadoHtml(e) {
+  const badges = [];
+  if (e.sinAsignar) badges.push('<span class="emp-chip emp-chip--amber" title="Sin patente asignada">Sin asignar</span>');
+  if (e.virtual) badges.push('<span class="emp-chip emp-chip--violet">Virtual</span>');
+  if ((e.conflictos || []).length) badges.push(`<span class="emp-chip emp-chip--red" title="${escEmp(e.conflictos.join(' · '))}">Conflictos (${e.conflictos.length})</span>`);
+  return badges.join('');
+}
+
+function botonesAccionEmpleado(e, compacta = false) {
+  const accionCls = compacta ? 'emp-action-btn' : 'emp-action-btn';
+  const acciones = [];
+  if (isAdmin()) {
+    if (e.id) {
+      acciones.push(`<button type="button" onclick="editarEmpleado('${escEmp(e.id)}')" class="${accionCls}" title="Editar"><svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-5M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4Z"/></svg>Editar</button>`);
+      if (e.patenteActual) {
+        acciones.push(`<button type="button" onclick="abrirTraslado('${escEmp(e.id)}')" class="${accionCls}" title="Trasladar"><svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-6-6 6 6-6 6"/></svg>Trasladar</button>`);
+      } else {
+        acciones.push(`<button type="button" onclick="abrirTraslado('${escEmp(e.id)}', 'asignar')" class="${accionCls}" title="Asignar a un camión"><svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14m-7-7h14"/></svg>Asignar</button>`);
+      }
+      if ((e.patentes || []).length) acciones.push(`<button type="button" onclick="desasignarEmpleado('${escEmp(e.id)}')" class="${accionCls}" title="Desasignar"><svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2-11H7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Z"/></svg>Desasignar</button>`);
+    } else {
+      acciones.push(`<button type="button" onclick="sincronizarEmpleados()" class="${accionCls}" title="Crear perfil desde los vehículos"><svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 11a8.1 8.1 0 0 0-15.5-2M4 4v5h5M4 13a8.1 8.1 0 0 0 15.5 2M20 20v-5h-5"/></svg>Sincronizar</button>`);
+    }
+  }
+  acciones.push(e.id
+    ? `<button type="button" onclick="verHistorial('${escEmp(e.id)}')" class="${accionCls}" title="Historial"><svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 2m6-2a9 9 0 1 1-9-9 9 9 0 0 1 9 9Z"/></svg>Historial</button>`
+    : `<button type="button" disabled class="emp-action-btn" title="Sincronizá el perfil para ver el historial"><svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 2m6-2a9 9 0 1 1-9-9 9 9 0 0 1 9 9Z"/></svg>Historial</button>`);
+  return acciones.join('');
+}
+
 function fechaOrdenEmpleado(valor) {
   const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(valor == null ? '' : valor).trim());
   return m ? `${m[3]}-${m[2]}-${m[1]}` : '';
@@ -131,7 +198,7 @@ async function cargarEmpleados() {
     empleadosData = Array.isArray(data.empleados) ? data.empleados : (Array.isArray(data) ? data : []);
     renderEmpleados();
   } catch (e) {
-    if (tbody) tbody.innerHTML = '<tr><td colspan="9" class="text-center py-8 text-red-400">Error al cargar empleados: ' + escEmp(e.message) + '</td></tr>';
+    if (tbody) tbody.innerHTML = '<tr><td colspan="4" class="emp-empty">Error al cargar empleados: ' + escEmp(e.message) + '</td></tr>';
     showToast('Error al cargar empleados: ' + e.message, 'error');
   }
 }
@@ -173,84 +240,160 @@ function renderEmpleados() {
   });
   actualizarIndicadoresOrden();
   if (!lista.length) {
-    tbody.innerHTML = '<tr><td colspan="9" class="py-8 text-center text-slate-500">No hay empleados para mostrar</td></tr>';
+    empleadoSeleccionadoRef = null;
+    tbody.innerHTML = '<tr><td colspan="4" class="emp-empty">No hay empleados para mostrar</td></tr>';
+    renderFichaEmpleado();
     return;
+  }
+  const refs = lista.map(e => String(refEmpleado(e)));
+  if (!empleadoSeleccionadoRef || !refs.includes(String(empleadoSeleccionadoRef))) {
+    empleadoSeleccionadoRef = refEmpleado(lista[0]);
   }
   tbody.innerHTML = lista.map(e => {
     const ref = escEmp(refEmpleado(e));
-    const vencDni = fechaEmpleado(e.vencimientoDNI);
-    const vencReg = fechaEmpleado(e.vencimientoRegistro);
-    const dato = valor => {
-      const s = String(valor == null ? '' : valor).trim();
-      return s && s !== '-'
-        ? `<span class="font-mono text-sm text-slate-300 tabular-nums">${escEmp(s)}</span>`
-        : '<span class="text-xs italic text-slate-500">Sin dato</span>';
-    };
-    const iniciales = String(e.nombre || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map(p => p.charAt(0).toUpperCase()).join('') || '?';
-    const patentes = (e.patentes || []).map(p => p.vehiculoId
-      ? `<a href="/vehicle/${escEmp(p.vehiculoId)}" class="inline-flex items-center rounded-md border border-slate-700 bg-slate-800 px-2.5 py-0.5 font-mono text-xs font-semibold tracking-wider text-cyan-300 transition-colors hover:border-cyan-500/50 hover:text-cyan-200" title="${escEmp(p.interno || '')}">${escEmp(p.patente || '—')}</a>`
-      : `<span class="inline-flex items-center rounded-md border border-slate-700 bg-slate-800 px-2.5 py-0.5 font-mono text-xs font-semibold tracking-wider text-cyan-300">${escEmp(p.patente || '—')}</span>`).join(' ') || '<span class="text-xs italic text-slate-500">Sin dato</span>';
-    const documentos = ['dni', 'registro'].map(tipo => {
-      const doc = e.documentos && e.documentos[tipo];
-      const presente = !!(doc && doc.presente);
-      const etiqueta = tipo === 'dni' ? 'DNI' : 'Registro';
-      const cls = presente
-        ? 'inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-400'
-        : 'inline-flex items-center gap-1.5 rounded-full border border-amber-500/25 bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-400';
-      const icono = presente
-        ? '<svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>'
-        : '<svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>';
-      return presente
-        ? `<button type="button" onclick="verDocumento('${ref}','${tipo}')" class="${cls} transition hover:bg-emerald-500/20" title="Ver ${etiqueta}">${icono}${etiqueta}</button>`
-        : `<span class="${cls}" title="Sin ${etiqueta} cargado">${icono}${etiqueta}</span>`;
-    }).join('');
-    const badges = [];
-    if (e.sinAsignar) badges.push('<span class="rounded-full border border-amber-500/25 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-bold text-amber-400">Sin asignar</span>');
-    if (e.virtual) badges.push('<span class="rounded-full border border-violet-500/25 bg-violet-500/10 px-1.5 py-0.5 text-[10px] font-bold text-violet-400">Virtual</span>');
-    if ((e.conflictos || []).length) badges.push(`<span class="rounded-full border border-rose-500/25 bg-rose-500/10 px-1.5 py-0.5 text-[10px] font-bold text-rose-400" title="${escEmp(e.conflictos.join(' · '))}">Conflictos (${e.conflictos.length})</span>`);
-    const estadoCls = e.sinAsignar
-      ? 'border-amber-500/25 bg-amber-500/10 text-amber-400'
-      : 'border-emerald-500/25 bg-emerald-500/10 text-emerald-400';
-    const puntoCls = e.sinAsignar ? 'bg-amber-400' : 'bg-emerald-400';
-    const accionCls = 'inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs text-slate-400 transition-colors hover:bg-slate-800 hover:text-white';
-    const acciones = [];
-    if (isAdmin()) {
-      if (e.id) {
-        acciones.push(`<button type="button" onclick="editarEmpleado('${escEmp(e.id)}')" class="${accionCls}" title="Editar"><svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-5M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4Z"/></svg>Editar</button>`);
-        if (e.patenteActual) {
-          acciones.push(`<button type="button" onclick="abrirTraslado('${escEmp(e.id)}')" class="${accionCls}" title="Trasladar"><svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-6-6 6 6-6 6"/></svg>Trasladar</button>`);
-        } else {
-          acciones.push(`<button type="button" onclick="abrirTraslado('${escEmp(e.id)}', 'asignar')" class="${accionCls}" title="Asignar a un camión"><svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14m-7-7h14"/></svg>Asignar</button>`);
-        }
-        if ((e.patentes || []).length) acciones.push(`<button type="button" onclick="desasignarEmpleado('${escEmp(e.id)}')" class="${accionCls}" title="Desasignar"><svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2-11H7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Z"/></svg>Desasignar</button>`);
-      } else {
-        acciones.push(`<button type="button" onclick="sincronizarEmpleados()" class="${accionCls}" title="Crear perfil desde los vehículos"><svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 11a8.1 8.1 0 0 0-15.5-2M4 4v5h5M4 13a8.1 8.1 0 0 0 15.5 2M20 20v-5h-5"/></svg>Sincronizar</button>`);
-      }
-    }
-    acciones.push(e.id
-      ? `<button type="button" onclick="verHistorial('${escEmp(e.id)}')" class="${accionCls}" title="Historial"><svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 2m6-2a9 9 0 1 1-9-9 9 9 0 0 1 9 9Z"/></svg>Historial</button>`
-      : '<button type="button" disabled class="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs text-slate-500 opacity-50 cursor-not-allowed" title="Sincronizá el perfil para ver el historial"><svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 2m6-2a9 9 0 1 1-9-9 9 9 0 0 1 9 9Z"/></svg>Historial</button>');
+    const activo = String(empleadoSeleccionadoRef) === String(refEmpleado(e)) ? ' is-active' : '';
     return `
-      <tr class="border-b border-slate-800/70 transition-colors hover:bg-slate-800/40">
-        <td class="px-4 py-3.5">
-          <div class="flex items-center gap-3">
-            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-indigo-500/30 bg-indigo-500/15 text-[11px] font-semibold text-indigo-400">${iniciales}</span>
-            <span class="font-medium text-slate-100">${escEmp(e.nombre || '—')}</span>
-          </div>
-        </td>
-        <td class="px-4 py-3.5">${dato(e.dni)}</td>
-        <td class="px-4 py-3.5">${dato(e.registro)}</td>
-        <td class="px-4 py-3.5">${dato(vencDni)}</td>
-        <td class="px-4 py-3.5">${dato(vencReg)}</td>
-        <td class="px-4 py-3.5"><div class="flex flex-wrap items-center gap-1.5">${patentes}</div></td>
-        <td class="px-4 py-3.5"><div class="flex items-center gap-2">${documentos}</div></td>
-        <td class="px-4 py-3.5">
-          <span class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium ${estadoCls}"><span class="h-1.5 w-1.5 rounded-full ${puntoCls}"></span>${estadoTexto(e)}</span>
-          <div class="mt-1 flex flex-wrap gap-1">${badges.join('')}</div>
-        </td>
-        <td class="no-print px-4 py-3.5"><div class="flex items-center gap-1.5">${acciones.join('')}</div></td>
+      <tr data-emp-ref="${ref}" class="${activo}">
+        <td><div class="emp-name"><span class="emp-avatar">${inicialesEmpleado(e)}</span><span>${escEmp(e.nombre || '—')}</span></div></td>
+        <td><div class="emp-badges">${patentesEmpleadoHtml(e)}</div></td>
+        <td>${estadoPillEmpleado(e)}${badgesEmpleadoHtml(e) ? `<div class="emp-badges">${badgesEmpleadoHtml(e)}</div>` : ''}</td>
+        <td class="no-print"><div class="emp-actions">${botonesAccionEmpleado(e, true)}</div></td>
       </tr>`;
   }).join('');
+  renderFichaEmpleado();
+}
+
+function seleccionarEmpleado(ref) {
+  if (String(empleadoSeleccionadoRef) === String(ref)) return;
+  empleadoSeleccionadoRef = ref;
+  document.querySelectorAll('#empleados-tbody tr[data-emp-ref]').forEach(fila => {
+    fila.classList.toggle('is-active', String(fila.dataset.empRef) === String(ref));
+  });
+  renderFichaEmpleado();
+}
+
+function renderFichaEmpleado() {
+  limpiarVistasPrevias();
+  const e = resolverEmpleado(empleadoSeleccionadoRef);
+  const setTexto = (id, texto) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = texto;
+  };
+  const setHtml = (id, html) => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = html;
+  };
+  if (!e) {
+    setTexto('emp-ficha-subtitulo', '— · Chofer seleccionado');
+    setTexto('emp-ficha-avatar', '?');
+    setTexto('emp-ficha-nombre', '—');
+    setHtml('emp-ficha-patentes', '');
+    ['dni', 'registro', 'vencimiento-dni', 'vencimiento-registro', 'patentes'].forEach(id => setTexto(`emp-detalle-${id}`, '—'));
+    const estados = ['emp-ficha-estado', 'emp-detalle-estado', 'emp-doc-dni-estado', 'emp-doc-registro-estado'];
+    estados.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) { el.className = 'emp-pill emp-pill--amber'; el.textContent = '—'; }
+    });
+    setHtml('emp-ficha-acciones', '');
+    return;
+  }
+  const ref = escEmp(refEmpleado(e));
+  setTexto('emp-ficha-subtitulo', `${e.nombre || '—'} · Chofer seleccionado`);
+  setTexto('emp-ficha-avatar', inicialesEmpleado(e));
+  setTexto('emp-ficha-nombre', e.nombre || '—');
+  ['emp-ficha-estado', 'emp-detalle-estado'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.className = clasePillEmpleado(e); el.textContent = estadoTexto(e); }
+  });
+  setHtml('emp-ficha-patentes', patentesEmpleadoHtml(e));
+  setHtml('emp-detalle-patentes', patentesEmpleadoHtml(e));
+  [
+    ['emp-detalle-dni', e.dni],
+    ['emp-detalle-registro', e.registro],
+    ['emp-detalle-vencimiento-dni', fechaEmpleado(e.vencimientoDNI)],
+    ['emp-detalle-vencimiento-registro', fechaEmpleado(e.vencimientoRegistro)]
+  ].forEach(([id, valor]) => {
+    const el = document.getElementById(id);
+    if (el) { el.className = claseDatoEmpleado(valor); el.textContent = textoDatoEmpleado(valor); }
+  });
+  ['dni', 'registro'].forEach(tipo => {
+    const doc = e.documentos && e.documentos[tipo];
+    const presente = !!(doc && doc.presente);
+    const fecha = fechaEmpleado(tipo === 'dni' ? e.vencimientoDNI : e.vencimientoRegistro);
+    const estado = document.getElementById(`emp-doc-${tipo}-estado`);
+    if (estado) {
+      estado.className = presente ? 'emp-pill' : 'emp-pill emp-pill--amber';
+      estado.textContent = presente
+        ? (fecha ? `Presente · Vence ${fecha}` : 'Presente')
+        : (fecha ? `Faltante · Vencía ${fecha}` : 'Faltante');
+    }
+    const ampliar = document.getElementById(`emp-doc-${tipo}-ampliar`);
+    if (ampliar) ampliar.setAttribute('onclick', `verDocumento('${ref}','${tipo}')`);
+  });
+  setHtml('emp-ficha-acciones', botonesAccionEmpleado(e));
+}
+
+function limpiarVistasPrevias() {
+  ['dni', 'registro'].forEach(tipo => {
+    if (urlsVistaPreviaDocumento[tipo]) {
+      URL.revokeObjectURL(urlsVistaPreviaDocumento[tipo]);
+      urlsVistaPreviaDocumento[tipo] = null;
+    }
+    const frame = document.getElementById(`emp-doc-${tipo}-frame`);
+    if (frame) frame.src = 'about:blank';
+    const cuerpo = document.getElementById(`emp-doc-${tipo}`);
+    if (cuerpo) cuerpo.classList.add('hidden');
+    const boton = document.getElementById(`emp-acordeon-${tipo}`);
+    if (boton) { boton.classList.remove('open'); boton.setAttribute('aria-expanded', 'false'); }
+    const mensaje = document.getElementById(`emp-doc-${tipo}-mensaje`);
+    if (mensaje) mensaje.textContent = '';
+  });
+  documentoActual = null;
+}
+
+async function cargarVistaPreviaDocumento(tipo) {
+  const e = resolverEmpleado(empleadoSeleccionadoRef);
+  const frame = document.getElementById(`emp-doc-${tipo}-frame`);
+  const mensaje = document.getElementById(`emp-doc-${tipo}-mensaje`);
+  if (!frame) return;
+  if (!e || !e.id) {
+    frame.src = 'about:blank';
+    if (mensaje) mensaje.textContent = 'Sin perfil sincronizado para este documento.';
+    return;
+  }
+  const doc = e.documentos && e.documentos[tipo];
+  if (!doc || !doc.presente) {
+    frame.src = 'about:blank';
+    if (mensaje) mensaje.textContent = 'Documento no cargado.';
+    return;
+  }
+  try {
+    const headers = await getAuthHeaders();
+    const res = await fetch(`/api/empleados/${encodeURIComponent(e.id)}/documentos/${encodeURIComponent(tipo)}`, { headers });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error(data.error || 'HTTP ' + res.status);
+    }
+    if (urlsVistaPreviaDocumento[tipo]) URL.revokeObjectURL(urlsVistaPreviaDocumento[tipo]);
+    urlsVistaPreviaDocumento[tipo] = URL.createObjectURL(await res.blob());
+    frame.src = urlsVistaPreviaDocumento[tipo];
+    documentoActual = { id: e.id, tipo, nombre: e.nombre || '' };
+    if (mensaje) mensaje.textContent = '';
+  } catch (err) {
+    frame.src = 'about:blank';
+    if (mensaje) mensaje.textContent = 'No se pudo cargar la vista previa: ' + err.message;
+  }
+}
+
+function toggleDocumentoEmpleado(tipo) {
+  const cuerpo = document.getElementById(`emp-doc-${tipo}`);
+  const boton = document.getElementById(`emp-acordeon-${tipo}`);
+  if (!cuerpo || !boton) return;
+  const abrir = cuerpo.classList.contains('hidden');
+  cuerpo.classList.toggle('hidden', !abrir);
+  boton.classList.toggle('open', abrir);
+  boton.setAttribute('aria-expanded', String(abrir));
+  if (abrir) cargarVistaPreviaDocumento(tipo);
 }
 
 function abrirNuevoEmpleado() {

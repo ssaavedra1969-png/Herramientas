@@ -1,102 +1,180 @@
 <%- include('partials/head') %>
-<div class="flex h-screen overflow-hidden">
+<link rel="stylesheet" href="/css/empleados.css?v=<%= Date.now() %>">
+<div class="flex h-screen overflow-hidden emp-root">
   <%- include('partials/sidebar', { page: 'empleados' }) %>
-  <div class="flex-1 flex flex-col overflow-hidden">
+  <div class="flex-1 flex flex-col overflow-hidden emp-main">
     <%- include('partials/topbar', { page: 'empleados' }) %>
-    <main class="flex-1 overflow-y-auto p-4 md:p-6">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3 mb-4">
-        <div>
-          <h1 class="text-xl sm:text-2xl font-bold title-page">Empleados</h1>
-          <p class="text-[11px] sm:text-xs text-slate-400 mt-1 max-w-2xl">
-            Perfiles agrupados por chofer/DNI, con DNI y Registro como documentos e historial de asignaciones.
-          </p>
+    <main class="flex-1 overflow-y-auto emp-scroll">
+      <div class="emp-page">
+        <div class="emp-header">
+          <div class="emp-header-copy">
+            <h1 class="title-page">Empleados</h1>
+            <p class="emp-subtitle">Perfiles agrupados por chofer/DNI, con DNI y Registro como documentos e historial de asignaciones.</p>
+          </div>
+          <div class="emp-toolbar no-print">
+            <% if (currentUserData?.role === 'Admin') { %>
+            <button id="btn-nuevo-empleado" type="button" class="emp-btn emp-btn--primary btn-primary">
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg> + Nuevo empleado
+            </button>
+            <button id="btn-sincronizar" type="button" class="emp-btn">
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 11a8.1 8.1 0 0 0-15.5-2M4 4v5h5M4 13a8.1 8.1 0 0 0 15.5 2M20 20v-5h-5"/></svg> Sincronizar
+            </button>
+            <% } %>
+            <button id="btn-exportar" type="button" class="emp-btn">
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v3h16v-3"/></svg> Excel
+            </button>
+            <button id="btn-imprimir" type="button" class="emp-btn">
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5"/></svg> PDF
+            </button>
+          </div>
         </div>
-        <div class="flex flex-wrap items-center gap-2 no-print">
-          <% if (currentUserData?.role === 'Admin') { %>
-          <button id="btn-nuevo-empleado" type="button" class="btn-primary inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs sm:px-4 sm:py-2 sm:text-sm">
-            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg> Nuevo empleado
-          </button>
-          <button id="btn-sincronizar" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900/70 px-2.5 py-1.5 text-xs text-slate-300 transition-colors hover:border-indigo-500/40 hover:bg-slate-800 hover:text-white sm:px-4 sm:py-2 sm:text-sm">
-            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 11a8.1 8.1 0 0 0-15.5-2M4 4v5h5M4 13a8.1 8.1 0 0 0 15.5 2M20 20v-5h-5"/></svg> Sincronizar
-          </button>
-          <% } %>
-          <button id="btn-exportar" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900/70 px-2.5 py-1.5 text-xs text-slate-300 transition-colors hover:border-indigo-500/40 hover:bg-slate-800 hover:text-white sm:px-4 sm:py-2 sm:text-sm">
-            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v3h16v-3"/></svg> Excel
-          </button>
-          <button id="btn-imprimir" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900/70 px-2.5 py-1.5 text-xs text-slate-300 transition-colors hover:border-indigo-500/40 hover:bg-slate-800 hover:text-white sm:px-4 sm:py-2 sm:text-sm">
-            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5"/></svg> PDF
-          </button>
-        </div>
-      </div>
 
-      <div class="grid grid-cols-1 gap-4 mb-5 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="relative overflow-hidden rounded-xl border border-slate-800/80 bg-slate-900/90 p-4 shadow-lg shadow-black/20">
-          <div class="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-lg border border-indigo-500/20 bg-indigo-500/10 text-indigo-400">
-            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <div class="emp-kpis">
+          <div class="emp-kpi">
+            <p class="emp-kpi-label">TOTAL EMPLEADOS</p>
+            <p class="emp-kpi-value"><span id="emp-total">0</span></p>
+            <div class="emp-kpi-icon"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
           </div>
-          <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Total empleados</p>
-          <p class="mt-3 text-3xl font-bold leading-none text-slate-100 tabular-nums"><span id="emp-total">0</span></p>
-        </div>
-        <div class="relative overflow-hidden rounded-xl border border-slate-800/80 bg-slate-900/90 p-4 shadow-lg shadow-black/20">
-          <div class="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-lg border border-emerald-500/20 bg-emerald-500/10 text-emerald-400">
-            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM16 11l2 2 4-4"/></svg>
+          <div class="emp-kpi emp-kpi--green">
+            <p class="emp-kpi-label">ASIGNADOS</p>
+            <p class="emp-kpi-value"><span id="emp-asignados">0</span></p>
+            <div class="emp-kpi-icon"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM16 11l2 2 4-4"/></svg></div>
           </div>
-          <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Asignados</p>
-          <p class="mt-3 text-3xl font-bold leading-none text-emerald-400 tabular-nums"><span id="emp-asignados">0</span></p>
-        </div>
-        <div class="relative overflow-hidden rounded-xl border border-slate-800/80 bg-slate-900/90 p-4 shadow-lg shadow-black/20">
-          <div class="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-lg border border-amber-500/20 bg-amber-500/10 text-amber-400">
-            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM16 11h6"/></svg>
+          <div class="emp-kpi emp-kpi--amber">
+            <p class="emp-kpi-label">SIN ASIGNAR</p>
+            <p class="emp-kpi-value"><span id="emp-sin-asignar">0</span></p>
+            <div class="emp-kpi-icon"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM16 11h6"/></svg></div>
           </div>
-          <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Sin asignar</p>
-          <p class="mt-3 text-3xl font-bold leading-none text-amber-400 tabular-nums"><span id="emp-sin-asignar">0</span></p>
-        </div>
-        <div class="relative overflow-hidden rounded-xl border border-slate-800/80 bg-slate-900/90 p-4 shadow-lg shadow-black/20">
-          <div class="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-lg border border-rose-500/20 bg-rose-500/10 text-rose-400">
-            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0ZM12 9v4M12 17h.01"/></svg>
+          <div class="emp-kpi emp-kpi--red">
+            <p class="emp-kpi-label">CONFLICTOS</p>
+            <p class="emp-kpi-value"><span id="emp-conflictos">0</span></p>
+            <div class="emp-kpi-icon"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0ZM12 9v4M12 17h.01"/></svg></div>
           </div>
-          <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Conflictos</p>
-          <p class="mt-3 text-3xl font-bold leading-none text-rose-400 tabular-nums"><span id="emp-conflictos">0</span></p>
         </div>
-      </div>
 
-      <div class="overflow-hidden rounded-xl border border-slate-800/80 bg-slate-900/80 shadow-lg shadow-black/20 mb-4">
-        <div class="flex flex-col gap-3 p-3 sm:p-4 search-controls">
-          <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-            <div class="relative min-w-[220px] flex-1">
-              <svg class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z"/></svg>
-              <input type="text" id="emp-search" placeholder="Buscar empleado, DNI o patente..." class="w-full rounded-lg border border-slate-800 bg-slate-950/60 py-2.5 pl-9 pr-3 text-sm text-slate-100 placeholder-slate-500 transition-all focus:border-indigo-500/60 focus:outline-none focus:ring-2 focus:ring-indigo-500/15">
+        <div class="emp-workspace">
+          <section class="emp-panel emp-list-panel">
+            <div class="emp-panel-head">
+              <div>
+                <h2>Listado de empleados</h2>
+                <p>Seleccioná una fila para ver su ficha completa.</p>
+              </div>
             </div>
-            <select id="emp-filter" class="rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2.5 text-xs font-medium text-slate-300 transition-colors hover:border-indigo-500/40 hover:text-white focus:border-indigo-500/60 focus:outline-none">
-              <option value="todos">Todos</option>
-              <option value="asignados">Asignados</option>
-              <option value="sinAsignar">Sin asignar</option>
-              <option value="conflictos">Conflictos</option>
-            </select>
-          </div>
-        </div>
-      </div>
+            <div class="emp-search-row no-print">
+              <div class="emp-search-wrap">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z"/></svg>
+                <input type="text" id="emp-search" placeholder="Buscar empleado, DNI o patente..." class="emp-input">
+              </div>
+              <select id="emp-filter" class="emp-select">
+                <option value="todos">Todos</option>
+                <option value="asignados">Asignados</option>
+                <option value="sinAsignar">Sin asignar</option>
+                <option value="conflictos">Conflictos</option>
+              </select>
+            </div>
+            <div class="emp-table-wrap">
+              <table class="emp-table">
+                <thead>
+                  <tr>
+                    <th class="emp-col-empleado" onclick="ordenarEmpleados('nombre')" title="Ordenar por Empleado">Empleado <span class="emp-sort" data-emp-sort="nombre"></span></th>
+                    <th class="emp-col-patentes" onclick="ordenarEmpleados('patentes')" title="Ordenar por Patente(s)">Patente(s) <span class="emp-sort" data-emp-sort="patentes"></span></th>
+                    <th class="emp-col-estado" onclick="ordenarEmpleados('estado')" title="Ordenar por Estado">Estado <span class="emp-sort" data-emp-sort="estado"></span></th>
+                    <th class="emp-col-acciones no-print">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="empleados-tbody">
+                  <tr><td colspan="4" class="emp-empty">Cargando...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
 
-      <div class="overflow-hidden rounded-xl border border-slate-800/80 bg-slate-900/80 shadow-lg shadow-black/20">
-        <div class="overflow-x-auto">
-          <table class="w-full min-w-[1120px] text-sm">
-            <thead class="bg-slate-950/40">
-              <tr class="border-b border-slate-800/80 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">
-                <th onclick="ordenarEmpleados('nombre')" title="Ordenar por Empleado" class="px-4 py-3.5 text-left font-semibold cursor-pointer select-none hover:text-slate-200">Empleado <span data-emp-sort="nombre"></span></th>
-                <th onclick="ordenarEmpleados('dni')" title="Ordenar por DNI" class="px-4 py-3.5 text-left font-semibold cursor-pointer select-none hover:text-slate-200">DNI <span data-emp-sort="dni"></span></th>
-                <th onclick="ordenarEmpleados('registro')" title="Ordenar por Registro" class="px-4 py-3.5 text-left font-semibold cursor-pointer select-none hover:text-slate-200">Registro <span data-emp-sort="registro"></span></th>
-                <th onclick="ordenarEmpleados('vencimientoDNI')" title="Ordenar por Venc. DNI" class="px-4 py-3.5 text-left font-semibold cursor-pointer select-none hover:text-slate-200">Venc. DNI <span data-emp-sort="vencimientoDNI"></span></th>
-                <th onclick="ordenarEmpleados('vencimientoRegistro')" title="Ordenar por Venc. Registro" class="px-4 py-3.5 text-left font-semibold cursor-pointer select-none hover:text-slate-200">Venc. Registro <span data-emp-sort="vencimientoRegistro"></span></th>
-                <th onclick="ordenarEmpleados('patentes')" title="Ordenar por Patente(s)" class="px-4 py-3.5 text-left font-semibold cursor-pointer select-none hover:text-slate-200">Patente(s) <span data-emp-sort="patentes"></span></th>
-                <th onclick="ordenarEmpleados('documentos')" title="Ordenar por Documentos" class="px-4 py-3.5 text-left font-semibold cursor-pointer select-none hover:text-slate-200">Documentos <span data-emp-sort="documentos"></span></th>
-                <th onclick="ordenarEmpleados('estado')" title="Ordenar por Estado" class="px-4 py-3.5 text-left font-semibold cursor-pointer select-none hover:text-slate-200">Estado <span data-emp-sort="estado"></span></th>
-                <th class="px-4 py-3.5 text-left font-semibold no-print">Acciones</th>
-              </tr>
-            </thead>
-            <tbody id="empleados-tbody">
-              <tr><td colspan="9" class="py-8 text-center text-slate-400">Cargando...</td></tr>
-            </tbody>
-          </table>
+          <aside class="emp-panel emp-detail-panel" id="emp-ficha">
+            <div class="emp-detail-head">
+              <h2>FICHA DEL EMPLEADO</h2>
+              <p class="emp-detail-subtitle" id="emp-ficha-subtitulo">— · Chofer seleccionado</p>
+            </div>
+            <div class="emp-ficha-hero">
+              <span class="emp-avatar" id="emp-ficha-avatar">?</span>
+              <div class="emp-ficha-id">
+                <strong id="emp-ficha-nombre">—</strong>
+                <div class="emp-ficha-meta">
+                  <span id="emp-ficha-estado" class="emp-pill emp-pill--amber">Sin asignar</span>
+                  <span id="emp-ficha-patentes" class="emp-badges"></span>
+                </div>
+              </div>
+            </div>
+            <section class="emp-block">
+              <h3>DATOS Y VENCIMIENTOS</h3>
+              <div class="emp-subgrid">
+                <div class="emp-subcard">
+                  <span class="emp-subcard-label" onclick="ordenarEmpleados('dni')" title="Ordenar por DNI">DNI <span class="emp-sort" data-emp-sort="dni"></span></span>
+                  <span id="emp-detalle-dni" class="emp-subcard-value emp-subcard-value--mono">—</span>
+                </div>
+                <div class="emp-subcard">
+                  <span class="emp-subcard-label" onclick="ordenarEmpleados('registro')" title="Ordenar por Registro">REGISTRO <span class="emp-sort" data-emp-sort="registro"></span></span>
+                  <span id="emp-detalle-registro" class="emp-subcard-value emp-subcard-value--mono">—</span>
+                </div>
+                <div class="emp-subcard">
+                  <span class="emp-subcard-label" onclick="ordenarEmpleados('vencimientoDNI')" title="Ordenar por Venc. DNI">VENC. DNI <span class="emp-sort" data-emp-sort="vencimientoDNI"></span></span>
+                  <span id="emp-detalle-vencimiento-dni" class="emp-subcard-value">—</span>
+                </div>
+                <div class="emp-subcard">
+                  <span class="emp-subcard-label" onclick="ordenarEmpleados('vencimientoRegistro')" title="Ordenar por Venc. Registro">VENC. REGISTRO <span class="emp-sort" data-emp-sort="vencimientoRegistro"></span></span>
+                  <span id="emp-detalle-vencimiento-registro" class="emp-subcard-value">—</span>
+                </div>
+                <div class="emp-subcard">
+                  <span class="emp-subcard-label" onclick="ordenarEmpleados('patentes')" title="Ordenar por Patente(s)">PATENTE(S) <span class="emp-sort" data-emp-sort="patentes"></span></span>
+                  <span id="emp-detalle-patentes" class="emp-badges"></span>
+                </div>
+                <div class="emp-subcard">
+                  <span class="emp-subcard-label">ESTADO</span>
+                  <span id="emp-detalle-estado" class="emp-pill emp-pill--amber">Sin asignar</span>
+                </div>
+              </div>
+            </section>
+            <section class="emp-block">
+              <h3 onclick="ordenarEmpleados('documentos')" title="Ordenar por Documentos">DOCUMENTO <span class="emp-sort" data-emp-sort="documentos"></span></h3>
+              <div class="emp-doc-list">
+                <div class="emp-doc-card">
+                  <button type="button" id="emp-acordeon-dni" class="emp-doc-toggle" onclick="toggleDocumentoEmpleado('dni')" aria-expanded="false">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 0 0 2-2V9l-5-5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Zm7-16v6h6"/></svg>
+                    <strong>DNI</strong>
+                    <span id="emp-doc-dni-estado" class="emp-pill emp-pill--amber">—</span>
+                    <svg class="emp-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m6 9 6 6 6-6"/></svg>
+                  </button>
+                  <div id="emp-doc-dni" class="emp-doc-body hidden">
+                    <iframe id="emp-doc-dni-frame" class="emp-doc-frame" title="Vista previa del DNI"></iframe>
+                    <div class="emp-doc-actions no-print">
+                      <button type="button" id="emp-doc-dni-ampliar" class="emp-btn">Ampliar / abrir</button>
+                      <button type="button" id="emp-doc-dni-descargar" class="emp-btn" onclick="descargarDocumentoActual()">Descargar</button>
+                    </div>
+                    <p id="emp-doc-dni-mensaje" class="emp-doc-message"></p>
+                  </div>
+                </div>
+                <div class="emp-doc-card">
+                  <button type="button" id="emp-acordeon-registro" class="emp-doc-toggle" onclick="toggleDocumentoEmpleado('registro')" aria-expanded="false">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 0 0 2-2V9l-5-5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Zm7-16v6h6"/></svg>
+                    <strong>Registro</strong>
+                    <span id="emp-doc-registro-estado" class="emp-pill emp-pill--amber">—</span>
+                    <svg class="emp-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m6 9 6 6 6-6"/></svg>
+                  </button>
+                  <div id="emp-doc-registro" class="emp-doc-body hidden">
+                    <iframe id="emp-doc-registro-frame" class="emp-doc-frame" title="Vista previa del Registro"></iframe>
+                    <div class="emp-doc-actions no-print">
+                      <button type="button" id="emp-doc-registro-ampliar" class="emp-btn">Ampliar / abrir</button>
+                      <button type="button" id="emp-doc-registro-descargar" class="emp-btn" onclick="descargarDocumentoActual()">Descargar</button>
+                    </div>
+                    <p id="emp-doc-registro-mensaje" class="emp-doc-message"></p>
+                  </div>
+                </div>
+              </div>
+            </section>
+            <section class="emp-block no-print">
+              <h3>ACCIONES</h3>
+              <div id="emp-ficha-acciones" class="emp-detail-actions"></div>
+            </section>
+          </aside>
         </div>
       </div>
     </main>
@@ -105,7 +183,7 @@
 
 <%- include('partials/mobile-menu', { page: 'empleados' }) %>
 
-<div id="modal-empleado" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center">
+<div id="modal-empleado" class="emp-modal hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center">
   <div class="w-full max-w-lg mx-4 max-h-[92vh] overflow-y-auto rounded-xl border border-slate-800 bg-slate-900/95 p-6 shadow-2xl shadow-black/50">
     <div class="flex items-center justify-between mb-4">
       <h3 class="text-lg font-bold text-slate-100">Empleado</h3>
@@ -151,7 +229,7 @@
   </div>
 </div>
 
-<div id="modal-traslado" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center">
+<div id="modal-traslado" class="emp-modal hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center">
   <div class="w-full max-w-md mx-4 rounded-xl border border-slate-800 bg-slate-900/95 p-6 shadow-2xl shadow-black/50">
     <div class="flex items-center justify-between mb-4">
       <h3 id="emp-traslado-titulo" class="text-lg font-bold text-slate-100">Trasladar empleado</h3>
@@ -181,7 +259,7 @@
   </div>
 </div>
 
-<div id="modal-historial" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center">
+<div id="modal-historial" class="emp-modal hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center">
   <div class="w-full max-w-3xl mx-4 max-h-[90vh] overflow-y-auto rounded-xl border border-slate-800 bg-slate-900/95 p-6 shadow-2xl shadow-black/50">
     <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-800">
       <h3 class="text-lg font-bold text-slate-100">Historial de asignaciones</h3>
@@ -191,7 +269,7 @@
   </div>
 </div>
 
-<div id="modal-documento" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center">
+<div id="modal-documento" class="emp-modal hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center">
   <div class="w-full max-w-4xl mx-4 rounded-xl border border-slate-800 bg-slate-900/95 p-4 shadow-2xl shadow-black/50" style="height:90vh">
     <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-800">
       <h3 id="emp-documento-titulo" class="text-sm font-bold text-slate-100">Documento</h3>

@@ -439,7 +439,8 @@ function perfil(nombreCompleto, dni, registro, patenteActual, id) {
   report.check('cartel de traslado avisa que queda Sin asignar', /quedará Sin asignar/.test(jsEmpleados) && /quedó Sin asignar/.test(jsEmpleados), String(/quedará Sin asignar/.test(jsEmpleados) && /quedó Sin asignar/.test(jsEmpleados)));
   let vistaOk = true;
   try { require('ejs').compile(vistaEmpleados, { filename: rutaVista }); } catch { vistaOk = false; }
-  report.check('vista compila y tiene las 2 columnas', vistaOk && /Venc\. DNI/.test(vistaEmpleados) && /Venc\. Registro/.test(vistaEmpleados) && /colspan="9"/.test(vistaEmpleados), String(vistaOk));
+  report.check('vista compila y usa maestro-detalle de 4 columnas', vistaOk && /Venc\. DNI/.test(vistaEmpleados) && /Venc\. Registro/.test(vistaEmpleados) && /colspan="4"/.test(vistaEmpleados) && /FICHA DEL EMPLEADO/.test(vistaEmpleados), String(vistaOk));
+  report.check('JS mantiene seleccion, ficha y acordeon de documentos', /empleados-tbody/.test(jsEmpleados) && /function seleccionarEmpleado\(/.test(jsEmpleados) && /function renderFichaEmpleado\(/.test(jsEmpleados) && /function toggleDocumentoEmpleado\(/.test(jsEmpleados), String(/function renderFichaEmpleado\(/.test(jsEmpleados)));
   report.check('modal de traslado menciona reemplazar chofer', /Reemplazar chofer, DNI y Registro/.test(vistaEmpleados), String(/Reemplazar chofer, DNI y Registro/.test(vistaEmpleados)));
   report.check('UI tiene boton de desasignar', /desasignarEmpleado\(/.test(jsEmpleados) && /\/api\/empleados\/desasignar/.test(jsEmpleados), String(/desasignarEmpleado\(/.test(jsEmpleados)));
 
