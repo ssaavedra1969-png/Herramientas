@@ -21,10 +21,15 @@ Si hay conflictos: resolver manualmente (mirar qué línea quedó de cada lado),
 3. **Si el repo tiene cambios nuevos, AVISAR** antes de seguir. No asumir que el código local es el más reciente.
 4. **NUNCA sobreescribir producción.** No hacer cambios en archivos compartidos sin pull previo.
 5. **Si el usuario dice "volvió atras"**: NO intentar arreglar rápido. Hacer `git log` y explicar qué pasó.
+6. **NUNCA dejar cambios en `PATENTE/` sin publicar o sin avisar.** Antes de decir "ya está", correr `npm run check:patente`. Si muestra algo, publicar con `npm run subir:docs` o avisar explícitamente al usuario y esperar su decisión.
 
 ### Hook pre-commit
 
-Si el hook detecta que el branch está desactualizado, bloquea el commit. Hacer `git pull origin main` antes de commitear. Para saltar el hook (NO recomendado): `git commit --no-verify`.
+El hook versionado vive en `scripts/hooks/pre-commit` y se instala solo con `npm install` (`scripts/instalar-hooks.js`, también corrible a mano). Bloquea el commit si:
+1. el branch está desactualizado respecto de `origin/main` (hacer `git pull origin main` antes de commitear);
+2. quedan cambios en `PATENTE/` fuera del index, o commits locales que tocan `PATENTE/` y aún no se pushearon. Muestra el listado con `npm run check:patente`.
+
+Para saltear **solo** la guarda de PATENTE con una decisión explícita: `FALPAT_ALLOW_PATENTE_PENDIENTE=1 git commit ...`. Para saltear el hook entero (NO recomendado): `git commit --no-verify`. Nunca usar el escape sin avisar al usuario.
 
 ### Rutina diaria (INICIO y CIERRE de cada sesión)
 
@@ -37,6 +42,7 @@ npm start
 
 **Al CERRAR sesión (antes de irse):**
 ```bash
+npm run check:patente   # si muestra algo: npm run subir:docs o avisar al usuario
 git add .
 git commit -m "descripcion"
 git push origin main
