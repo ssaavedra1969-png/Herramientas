@@ -1,6 +1,14 @@
 # CHANGELOG — Sistema de Control de Mantenimiento
 
-Cambios registrados por sesión. Última actualización: 2026-12-16.
+Cambios registrados por sesión. Última actualización: 2026-12-21.
+
+## 2026-12-21 — Documentos de choferes: Trigo en AE943EN, corrección de Vivas/Tolosa y Quiroz/Aranda (commit `aa8cbae`)
+
+- Se verificó que `AE943EN` ya tenía asignado a **Matias Trigo** en Firestore (DNI `18/11/2027`, Registro `25/06/2028`) y que los PDF de Torres ya estaban archivados en `PATENTE/EMPLEADOS/YQdKQo0XjHWaIx6ujvsw/` por un `pull` previo, no por esta sesión. El usuario dejó los PNG de Trigo en la carpeta del camión y se convirtieron en `dni.pdf` (304.983 B) y `registro.pdf` (257.991 B); no hizo falta escribir Firestore porque el visor cae a `PATENTE/{patenteActual}/{tipo}` cuando `ruta` es `null` (`lib/empleados.js:727`).
+- Se detectó que los PDF de **Quiroz Julian** eran byte-idénticos a los de Aranda (mismos SHA256). Sus documentos reales estaban en `dni_al 30.11.26.pdf` / `registro_al 30.11.26.pdf` (y las copias `_AE947GR`): durante el traslado del 30/11, `AG719US` quedó con los PDF de Aranda y la desasignación posterior archivó esos en la carpeta de Quiroz. Se respaldaron los incorrectos como `*_al 21.12.26_ARANDA.pdf` y se restauraron los originales.
+- Se detectó que **Vivas Leonel** tenía en `AE335KK` los PDF de Tolosa (`PATENTE/AH784OY/`), confirmado por OCR (`TOLOSA CESAR HUGO`, DNI `21502322`). Los reales de Vivas (DNI `31532457`) estaban en `AI417ZZ`; se copiaron a `AE335KK` con respaldo de los incorrectos como `*_al 21.12.26_TOLOSA.pdf`.
+- Causa común: `moverChofer()` / `documentosDeVehiculo()` archivan por carpeta y tipo sin validar el DNI impreso, así que un PDF mal ubicado se propaga a otro chofer.
+- Publicado con `npm run subir:docs` (commit `aa8cbae`, push a `main`, deploy automático). Verificado en GitHub: `AE335KK` 208.559/178.664 B, Quiroz 242.715/155.716 B, `AE943EN` 304.983/257.991 B. Sin cambios de código ni escrituras en Firestore. Detalle: `documentacion/Update_2026.12.21_documentos-choferes.md`.
 
 ## 2026-12-16 — Correos: plantilla HTML corporativa para los 3 envíos (sin commit)
 
