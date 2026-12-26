@@ -94,7 +94,7 @@ function opcionesPatentes(flota, empleados) {
 
 function estadoTexto(e) {
   const base = e.sinAsignar ? 'Sin asignar' : 'Asignado';
-  return e.activo === false ? base + ' · Inactivo' : base;
+  return e.activo === false ? base + ' · Dado de baja' : base;
 }
 
 function inicialesEmpleado(e) {
