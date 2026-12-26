@@ -1,6 +1,12 @@
 # CHANGELOG — Sistema de Control de Mantenimiento
 
-Cambios registrados por sesión. Última actualización: 2026-12-21.
+Cambios registrados por sesión. Última actualización: 2026-12-26.
+
+## 2026-12-26 — Diagnóstico completo (solo lectura) de Empleados y dependencias
+
+- Se documentó el diagnóstico previo a cualquier cambio para evaluar `funcion` y `categoriaLicencia` en `employees` y el pedido de Maribel (ayudantes/operadores sin camión, aviso 90 días + reporte lunes), sin modificar código, Firestore ni `PATENTE/`: `documentacion/Update_2026.12.26_diagnostico-empleados.md`.
+- Puntos clave relevados: `actualizarEmpleado()` usa whitelist; `obtenerEmpleados()` mezcla `employees` + `vehicles` con patentes múltiples; `Sincronizar` copia `vehicles → employees` y no propaga campos nuevos; `lib/informe-vencimientos.js` (PDF semanal y cron lunes 11 UTC, default 90 días; comentarios desactualizados dicen viernes/30) **solo lee `vehicles`**, por lo que un empleado sin camión no aparece y hoy no hay deduplicación por DNI; `lib/informe-empleados.js` excluye `activo === false` solo del bloque de vencimientos; `firestore.rules` no tiene regla para `employees` (Admin SDK).
+- Tests vigentes: `npm run test:empleados` 95 checks, `npm run test:informes` 45, `npm run test:empleados-movimientos` 40, `npm run test:github` 13; `AGENTS.md` registra `npm test` = 484 checks, 0 fallas. `HEAD == origin/main == 6ab284a`, `stash@{0}`/`stash@{1}` intactos.
 
 ## 2026-12-21 — Empleados: nombres con apellido primero y tabla ordenable
 
