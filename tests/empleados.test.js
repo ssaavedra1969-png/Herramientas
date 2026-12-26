@@ -473,5 +473,40 @@ function perfil(nombreCompleto, dni, registro, patenteActual, id) {
     report.check('orden por documentos cuenta los presentes', valorOrdenEmpleado({ documentos: { dni: { presente: true }, registro: { presente: false } } }, 'documentos') === 1, String(valorOrdenEmpleado({ documentos: { dni: { presente: true }, registro: { presente: false } } }, 'documentos')));
   }
 
+  const mEstado = /function estadoTexto\(e\) \{[\s\S]*?\n\}/.exec(jsEmpleados);
+  const mClasePill = /function clasePillEmpleado\(e\) \{[\s\S]*?\n\}/.exec(jsEmpleados);
+  const mBadges = /function badgesEmpleadoHtml\(e\) \{[\s\S]*?\n\}/.exec(jsEmpleados);
+  report.check('helpers de estado extraibles del JS', !!mEstado && !!mClasePill && !!mBadges, String(!!mEstado && !!mClasePill && !!mBadges));
+  if (mEstado && mClasePill && mBadges) {
+    const estadoTexto = new Function('e', mEstado[0] + '; return estadoTexto;')();
+    const clasePillEmpleado = new Function('e', mClasePill[0] + '; return clasePillEmpleado;')();
+    const badgesEmpleadoHtml = new Function('e', mBadges[0] + '; return badgesEmpleadoHtml;')();
+    const baja = { activo: false, sinAsignar: true, virtual: false, conflictos: [] };
+    report.check('dado de baja muestra solo "Dado de baja" (no "Sin asignar")', estadoTexto(baja) === 'Dado de baja' && !/Sin asignar/.test(estadoTexto(baja)), estadoTexto(baja));
+    report.check('activo sin asignar conserva "Sin asignar"', estadoTexto({ activo: true, sinAsignar: true }) === 'Sin asignar', estadoTexto({ activo: true, sinAsignar: true }));
+    report.check('activo asignado conserva "Asignado"', estadoTexto({ activo: true, sinAsignar: false }) === 'Asignado', estadoTexto({ activo: true, sinAsignar: false }));
+    report.check('pill de dado de baja usa estilo inactive', clasePillEmpleado(baja) === 'emp-pill emp-pill--inactive', clasePillEmpleado(baja));
+    report.check('dado de baja no muestra chip "Sin asignar"', !/Sin asignar/.test(badgesEmpleadoHtml(baja)), badgesEmpleadoHtml(baja));
+    report.check('activo sin asignar muestra chip "Sin asignar"', /Sin asignar/.test(badgesEmpleadoHtml({ activo: true, sinAsignar: true, virtual: false, conflictos: [] })), badgesEmpleadoHtml({ activo: true, sinAsignar: true, virtual: false, conflictos: [] }));
+  }
+  const mFiltrar = /function filtrarEmpleados\(\) \{[\s\S]*?\n\}/.exec(jsEmpleados);
+  report.check('helper de filtro extraible del JS', !!mFiltrar, String(!!mFiltrar));
+  if (mFiltrar) {
+    const datosPrueba = [
+      { nombre: 'Activo Asignado', activo: true, sinAsignar: false, conflictos: [] },
+      { nombre: 'Activo Sin Asignar', activo: true, sinAsignar: true, conflictos: [] },
+      { nombre: 'Baja Sin Asignar', activo: false, sinAsignar: true, conflictos: [] }
+    ];
+    const filtrarCon = (filtro) => new Function('empleadosData', 'filtro', mFiltrar[0] + '; return filtrarEmpleados;')(datosPrueba, filtro)();
+    report.check('filtro Sin asignar excluye dados de baja', filtrarCon({ search: '', estado: 'sinAsignar' }).map(e => e.nombre).join(',') === 'Activo Sin Asignar', filtrarCon({ search: '', estado: 'sinAsignar' }).map(e => e.nombre).join(','));
+    report.check('filtro Asignados excluye dados de baja', filtrarCon({ search: '', estado: 'asignados' }).map(e => e.nombre).join(',') === 'Activo Asignado', filtrarCon({ search: '', estado: 'asignados' }).map(e => e.nombre).join(','));
+    report.check('filtro Dado de baja lista solo bajas', filtrarCon({ search: '', estado: 'dadoBaja' }).map(e => e.nombre).join(',') === 'Baja Sin Asignar', filtrarCon({ search: '', estado: 'dadoBaja' }).map(e => e.nombre).join(','));
+  }
+  const cssEmpleados = fs.readFileSync(path.join(__dirname, '..', 'public', 'css', 'empleados.css'), 'utf8');
+  report.check('KPIs Asignados y Sin asignar excluyen dados de baja', /!e\.sinAsignar && e\.activo !== false/.test(jsEmpleados) && /e\.sinAsignar && e\.activo !== false/.test(jsEmpleados), String(/e\.sinAsignar && e\.activo !== false/.test(jsEmpleados)));
+  report.check('fila completa se grisa para dado de baja', /is-baja/.test(jsEmpleados) && /tr\.is-baja\s*\{[^}]*opacity/.test(cssEmpleados) && /tr\.is-baja\s*\{[^}]*grayscale/.test(cssEmpleados), String(/tr\.is-baja/.test(cssEmpleados)));
+  report.check('ficha del dado de baja tambien se grisa', /getElementById\('emp-ficha'\)\?\.classList\.toggle\('is-baja', e\.activo === false\)/.test(jsEmpleados) && /\.emp-detail-panel\.is-baja\s*\{[^}]*grayscale/.test(cssEmpleados), String(/\.emp-detail-panel\.is-baja/.test(cssEmpleados)));
+  report.check('selector ofrece filtro Dado de baja', /value="dadoBaja"/.test(vistaEmpleados), String(/value="dadoBaja"/.test(vistaEmpleados)));
+
   report.done();
 })().catch(e => { console.error(e); process.exit(1); });

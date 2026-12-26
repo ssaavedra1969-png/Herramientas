@@ -272,6 +272,24 @@
   box-shadow: inset 3px 0 0 var(--emp-accent);
 }
 .emp-table tbody tr.is-active td { border-bottom-color: rgba(91, 92, 230, 0.25); }
+.emp-table tbody tr.is-baja {
+  opacity: 0.42;
+  filter: grayscale(1);
+  background: rgba(152, 161, 190, 0.04);
+}
+.emp-table tbody tr.is-baja:hover { background: rgba(152, 161, 190, 0.08); }
+.emp-table tbody tr.is-baja.is-active {
+  background: rgba(152, 161, 190, 0.1);
+  box-shadow: inset 3px 0 0 var(--emp-muted);
+}
+.emp-table tbody tr.is-baja .emp-avatar,
+.emp-table tbody tr.is-baja .emp-badge,
+.emp-table tbody tr.is-baja .emp-action-btn { filter: grayscale(1); }
+.emp-detail-panel.is-baja {
+  opacity: 0.55;
+  filter: grayscale(1);
+  background: rgba(152, 161, 190, 0.06);
+}
 .emp-col-empleado { width: 36%; }
 .emp-col-patentes { width: 24%; }
 .emp-col-estado { width: 22%; }

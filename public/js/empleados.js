@@ -93,8 +93,8 @@ function opcionesPatentes(flota, empleados) {
 }
 
 function estadoTexto(e) {
-  const base = e.sinAsignar ? 'Sin asignar' : 'Asignado';
-  return e.activo === false ? base + ' · Dado de baja' : base;
+  if (e.activo === false) return 'Dado de baja';
+  return e.sinAsignar ? 'Sin asignar' : 'Asignado';
 }
 
 function inicialesEmpleado(e) {
@@ -112,8 +112,8 @@ function claseDatoEmpleado(valor) {
 }
 
 function clasePillEmpleado(e) {
-  if (e.sinAsignar) return 'emp-pill emp-pill--amber';
   if (e.activo === false) return 'emp-pill emp-pill--inactive';
+  if (e.sinAsignar) return 'emp-pill emp-pill--amber';
   return 'emp-pill';
 }
 
@@ -129,7 +129,7 @@ function patentesEmpleadoHtml(e) {
 
 function badgesEmpleadoHtml(e) {
   const badges = [];
-  if (e.sinAsignar) badges.push('<span class="emp-chip emp-chip--amber" title="Sin patente asignada">Sin asignar</span>');
+  if (e.sinAsignar && e.activo !== false) badges.push('<span class="emp-chip emp-chip--amber" title="Sin patente asignada">Sin asignar</span>');
   if (e.virtual) badges.push('<span class="emp-chip emp-chip--violet">Virtual</span>');
   if ((e.conflictos || []).length) badges.push(`<span class="emp-chip emp-chip--red" title="${escEmp(e.conflictos.join(' · '))}">Conflictos (${e.conflictos.length})</span>`);
   return badges.join('');
@@ -212,8 +212,9 @@ function filtrarEmpleados() {
       (e.patentes || []).some(p => String(p.patente || '').toLowerCase().includes(s))
     );
   }
-  if (filtro.estado === 'asignados') lista = lista.filter(e => !e.sinAsignar);
-  if (filtro.estado === 'sinAsignar') lista = lista.filter(e => e.sinAsignar);
+  if (filtro.estado === 'asignados') lista = lista.filter(e => !e.sinAsignar && e.activo !== false);
+  if (filtro.estado === 'sinAsignar') lista = lista.filter(e => e.sinAsignar && e.activo !== false);
+  if (filtro.estado === 'dadoBaja') lista = lista.filter(e => e.activo === false);
   if (filtro.estado === 'conflictos') lista = lista.filter(e => (e.conflictos || []).length > 0);
   return lista;
 }
@@ -224,8 +225,8 @@ function renderEmpleados() {
   const sinAsignarEl = document.getElementById('emp-sin-asignar');
   const conflictosEl = document.getElementById('emp-conflictos');
   if (totalEl) totalEl.textContent = empleadosData.length;
-  if (asignadosEl) asignadosEl.textContent = empleadosData.filter(e => !e.sinAsignar).length;
-  if (sinAsignarEl) sinAsignarEl.textContent = empleadosData.filter(e => e.sinAsignar).length;
+  if (asignadosEl) asignadosEl.textContent = empleadosData.filter(e => !e.sinAsignar && e.activo !== false).length;
+  if (sinAsignarEl) sinAsignarEl.textContent = empleadosData.filter(e => e.sinAsignar && e.activo !== false).length;
   if (conflictosEl) conflictosEl.textContent = empleadosData.filter(e => (e.conflictos || []).length > 0).length;
 
   const tbody = document.getElementById('empleados-tbody');
@@ -252,8 +253,9 @@ function renderEmpleados() {
   tbody.innerHTML = lista.map(e => {
     const ref = escEmp(refEmpleado(e));
     const activo = String(empleadoSeleccionadoRef) === String(refEmpleado(e)) ? ' is-active' : '';
+    const baja = e.activo === false ? ' is-baja' : '';
     return `
-      <tr data-emp-ref="${ref}" class="${activo}">
+      <tr data-emp-ref="${ref}" class="${activo}${baja}">
         <td><div class="emp-name"><span class="emp-avatar">${inicialesEmpleado(e)}</span><span>${escEmp(e.nombre || '—')}</span></div></td>
         <td><div class="emp-badges">${patentesEmpleadoHtml(e)}</div></td>
         <td>${estadoPillEmpleado(e)}${badgesEmpleadoHtml(e) ? `<div class="emp-badges">${badgesEmpleadoHtml(e)}</div>` : ''}</td>
@@ -284,6 +286,7 @@ function renderFichaEmpleado() {
     if (el) el.innerHTML = html;
   };
   if (!e) {
+    document.getElementById('emp-ficha')?.classList.remove('is-baja');
     setTexto('emp-ficha-subtitulo', '— · Chofer seleccionado');
     setTexto('emp-ficha-avatar', '?');
     setTexto('emp-ficha-nombre', '—');
@@ -298,6 +301,7 @@ function renderFichaEmpleado() {
     return;
   }
   const ref = escEmp(refEmpleado(e));
+  document.getElementById('emp-ficha')?.classList.toggle('is-baja', e.activo === false);
   setTexto('emp-ficha-subtitulo', `${e.nombre || '—'} · Chofer seleccionado`);
   setTexto('emp-ficha-avatar', inicialesEmpleado(e));
   setTexto('emp-ficha-nombre', e.nombre || '—');
