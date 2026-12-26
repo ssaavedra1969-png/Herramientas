@@ -217,10 +217,13 @@
             <input type="text" id="emp-vencimiento-registro" maxlength="30" class="w-full px-3 py-2 border border-slate-800 bg-slate-950/60 rounded-lg text-sm text-slate-100 input-neon" placeholder="dd/mm/aaaa">
           </div>
         </div>
-        <label class="flex items-center gap-2 cursor-pointer">
-          <input type="checkbox" id="emp-activo" checked class="w-4 h-4 accent-indigo-500">
-          <span class="text-sm text-slate-100">Activo (desmarcar = dado de baja)</span>
-        </label>
+        <div>
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" id="emp-activo" checked class="w-4 h-4 accent-indigo-500">
+            <span class="text-sm text-slate-100">Activo</span>
+          </label>
+          <p class="mt-1 text-[11px] text-slate-500">Desmarcar = dado de baja (ya no trabaja en la empresa). Para asignar un camión usá el botón <strong>Asignar</strong> o <strong>Trasladar</strong> en la fila del empleado.</p>
+        </div>
       </div>
       <div class="flex gap-2 mt-4">
         <button type="button" id="emp-cancelar" onclick="hideModal('modal-empleado')" class="flex-1 px-4 py-2 text-sm rounded-lg border border-slate-700 text-slate-400 hover:text-slate-100 transition-colors">Cancelar</button>

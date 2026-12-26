@@ -129,7 +129,6 @@ function patentesEmpleadoHtml(e) {
 
 function badgesEmpleadoHtml(e) {
   const badges = [];
-  if (e.sinAsignar && e.activo !== false) badges.push('<span class="emp-chip emp-chip--amber" title="Sin patente asignada">Sin asignar</span>');
   if (e.virtual) badges.push('<span class="emp-chip emp-chip--violet">Virtual</span>');
   if ((e.conflictos || []).length) badges.push(`<span class="emp-chip emp-chip--red" title="${escEmp(e.conflictos.join(' · '))}">Conflictos (${e.conflictos.length})</span>`);
   return badges.join('');
@@ -141,10 +140,12 @@ function botonesAccionEmpleado(e, compacta = false) {
   if (isAdmin()) {
     if (e.id) {
       acciones.push(`<button type="button" onclick="editarEmpleado('${escEmp(e.id)}')" class="${accionCls}" title="Editar"><svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-5M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4Z"/></svg>Editar</button>`);
-      if (e.patenteActual) {
-        acciones.push(`<button type="button" onclick="abrirTraslado('${escEmp(e.id)}')" class="${accionCls}" title="Trasladar"><svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-6-6 6 6-6 6"/></svg>Trasladar</button>`);
-      } else {
-        acciones.push(`<button type="button" onclick="abrirTraslado('${escEmp(e.id)}', 'asignar')" class="${accionCls}" title="Asignar a un camión"><svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14m-7-7h14"/></svg>Asignar</button>`);
+      if (e.activo !== false) {
+        if (e.patenteActual) {
+          acciones.push(`<button type="button" onclick="abrirTraslado('${escEmp(e.id)}')" class="${accionCls}" title="Trasladar"><svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-6-6 6 6-6 6"/></svg>Trasladar</button>`);
+        } else {
+          acciones.push(`<button type="button" onclick="abrirTraslado('${escEmp(e.id)}', 'asignar')" class="${accionCls}" title="Asignar a un camión"><svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14m-7-7h14"/></svg>Asignar</button>`);
+        }
       }
       if ((e.patentes || []).length) acciones.push(`<button type="button" onclick="desasignarEmpleado('${escEmp(e.id)}')" class="${accionCls}" title="Desasignar"><svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2-11H7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Z"/></svg>Desasignar</button>`);
     } else {
