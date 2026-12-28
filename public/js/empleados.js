@@ -30,6 +30,9 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btn-descargar-documento')?.addEventListener('click', descargarDocumentoActual);
   document.getElementById('form-empleado')?.addEventListener('submit', guardarEmpleado);
   document.getElementById('emp-traslado-confirmar')?.addEventListener('click', confirmarTraslado);
+  ['dni', 'registro'].forEach(tipo => {
+    document.getElementById(`emp-file-${tipo}`)?.addEventListener('change', (ev) => subirDocumentoEmpleadoEmp(tipo, ev.target));
+  });
   cargarFlota();
   cargarEmpleados();
 });
@@ -278,6 +281,14 @@ function seleccionarEmpleado(ref) {
 function renderFichaEmpleado() {
   limpiarVistasPrevias();
   const e = resolverEmpleado(empleadoSeleccionadoRef);
+  ['dni', 'registro'].forEach(tipo => {
+    const btnSubir = document.getElementById(`emp-doc-${tipo}-subir`);
+    if (btnSubir) {
+      const sePuede = isAdmin() && !!(e && e.id);
+      btnSubir.disabled = !sePuede;
+      btnSubir.title = e && e.id ? `Subir PDF de ${tipo.toUpperCase()}` : 'Sincronizá el perfil del empleado antes de subir documentos';
+    }
+  });
   const setTexto = (id, texto) => {
     const el = document.getElementById(id);
     if (el) el.textContent = texto;
@@ -399,6 +410,76 @@ function toggleDocumentoEmpleado(tipo) {
   boton.classList.toggle('open', abrir);
   boton.setAttribute('aria-expanded', String(abrir));
   if (abrir) cargarVistaPreviaDocumento(tipo);
+}
+
+function elegirDocumentoSubir(tipo) {
+  if (!isAdmin()) return showToast('No tenés permisos para esta acción', 'error');
+  const e = resolverEmpleado(empleadoSeleccionadoRef);
+  if (!e || !e.id) return showToast('Sincronizá el perfil del empleado antes de subir documentos', 'error');
+  document.getElementById(`emp-file-${tipo}`)?.click();
+}
+
+function leerArchivoComoBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || '').split(',')[1] || '');
+    reader.onerror = () => reject(new Error('No se pudo leer el archivo seleccionado'));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function subirDocumentoEmpleadoEmp(tipo, input) {
+  const file = input && input.files && input.files[0];
+  if (!file) return;
+  try {
+    if (!isAdmin()) throw new Error('No tenés permisos para esta acción');
+    const e = resolverEmpleado(empleadoSeleccionadoRef);
+    if (!e || !e.id) throw new Error('Sincronizá el perfil del empleado antes de subir documentos');
+    if (!/\.pdf$/i.test(file.name || '')) throw new Error('Solo se permiten archivos PDF (.pdf)');
+    if (file.size > 5 * 1024 * 1024) throw new Error('Archivo muy grande (máx 5MB)');
+    const etiqueta = tipo === 'dni' ? 'DNI' : 'Registro';
+    if (e.documentos && e.documentos[tipo] && e.documentos[tipo].presente) {
+      const conf = await Swal.fire({
+        title: `¿Reemplazar ${etiqueta}?`,
+        text: `${e.nombre || 'Este empleado'} ya tiene ${etiqueta} cargado. ¿Reemplazarlo por "${file.name}"?`,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Reemplazar',
+        cancelButtonText: 'Cancelar'
+      });
+      if (!conf || !conf.isConfirmed) return;
+    }
+    const base64 = await leerArchivoComoBase64(file);
+    const boton = document.getElementById(`emp-doc-${tipo}-subir`);
+    if (boton) { boton.disabled = true; boton.textContent = 'Subiendo...'; }
+    const destinoTxt = e.patenteActual ? `la patente ${e.patenteActual}` : 'la carpeta del empleado';
+    try {
+      const headers = await getAuthHeaders();
+      const res = await fetch(`/api/empleados/${encodeURIComponent(e.id)}/documentos/${encodeURIComponent(tipo)}/upload`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ nombre: file.name, mime: file.type || 'application/pdf', base64 })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'HTTP ' + res.status);
+      const empId = e.id;
+      await cargarEmpleados();
+      empleadoSeleccionadoRef = empId;
+      renderEmpleados();
+      const cuerpo = document.getElementById(`emp-doc-${tipo}`);
+      const acordeon = document.getElementById(`emp-acordeon-${tipo}`);
+      if (cuerpo) cuerpo.classList.remove('hidden');
+      if (acordeon) { acordeon.classList.add('open'); acordeon.setAttribute('aria-expanded', 'true'); }
+      await cargarVistaPreviaDocumento(tipo);
+      showToast(`${etiqueta} subido correctamente a ${destinoTxt}`);
+    } finally {
+      if (boton) { boton.disabled = false; boton.textContent = 'Subir'; }
+    }
+  } catch (err) {
+    showToast('Error al subir: ' + err.message, 'error');
+  } finally {
+    if (input) input.value = '';
+  }
 }
 
 function abrirNuevoEmpleado() {

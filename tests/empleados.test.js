@@ -74,6 +74,15 @@ const vehiculoRoutes = require('../routes/vehicles');
 const adminRoutes = require('../routes/admin');
 const report = makeReporter('EMPLEADOS');
 
+async function leerPdfHttp(id, tipo) {
+  const { server } = require('./helpers');
+  const res = await fetchReal(`http://127.0.0.1:${server.address().port}/api/empleados/${encodeURIComponent(id)}/documentos/${encodeURIComponent(tipo)}`, {
+    headers: { Authorization: 'Bearer testAdmin' }
+  });
+  const texto = res.status === 200 ? Buffer.from(await res.arrayBuffer()).toString('utf8') : '';
+  return { status: res.status, texto };
+}
+
 function limpiarDatos() {
   for (const k of [...fake.db.store.keys()]) {
     if (k === 'vehicles' || k.startsWith('employees')) fake.db.store.get(k).clear();
@@ -282,7 +291,7 @@ function perfil(nombreCompleto, dni, registro, patenteActual, id) {
   r = await req('POST', '/api/empleados/mover', { as: 'admin', body: { empleadoId: 'empA', patenteOrigen: 'ORIA', patenteDestino: 'DESTB', reemplazar: true } });
   report.check('mover con reemplazo -> 200', r.status === 200 && r.json?.ok === true, `status=${r.status} ${JSON.stringify(r.json)}`);
   report.check('DNI de A queda en destino', Buffer.from(archivos.get('PATENTE/DESTB/dni.pdf') || '', 'base64').toString() === 'DNI-ANA', [...archivos.keys()].join(','));
-  report.check('B queda estacionado en EMPLEADOS', Buffer.from(archivos.get('PATENTE/EMPLEADOS/empB/dni.pdf') || '', 'base64').toString() === 'DNI-BETO', [...archivos.keys()].join(','));
+  report.check('B queda estacionado en EMPLEADOS (carpeta con nombre)', Buffer.from(archivos.get('PATENTE/EMPLEADOS/Beto Gomez (empB)/dni.pdf') || '', 'base64').toString() === 'DNI-BETO', [...archivos.keys()].join(','));
   report.check('origen queda sin chofer y sin documentos', !archivos.has('PATENTE/ORIA/dni.pdf') && (fake.dump('vehicles').find(v => v.patente === 'ORIA')?.documentacion?.dni?.sinChofer === true), [...archivos.keys()].join(','));
 
   const trasladados = fake.dump('employees');
@@ -385,7 +394,7 @@ function perfil(nombreCompleto, dni, registro, patenteActual, id) {
   const planeado = await empleadosLib.desasignarChofer(fake.db, { empleadoId: 'empDes' }, 'Admin', { dryRun: true });
   report.check('dry-run lista TODAS las patentes', planeado.dryRun === true && planeado.patentes.join(',') === 'ORIA,VIEJA', JSON.stringify(planeado.patentes));
   report.check('dry-run NO toca Firestore', fake.dump('vehicles').find(v => v.patente === 'ORIA')?.chofer === 'Ana Sola' && fake.dump('employees').find(e => e.id === 'empDes')?.patenteActual === 'ORIA', 'chofer/patenteActual intactos');
-  report.check('dry-run NO mueve PDFs', archivos.has('PATENTE/ORIA/dni.pdf') && !archivos.has('PATENTE/EMPLEADOS/empDes/dni.pdf'), [...archivos.keys()].join(','));
+  report.check('dry-run NO mueve PDFs', archivos.has('PATENTE/ORIA/dni.pdf') && !archivos.has('PATENTE/EMPLEADOS/Ana Sola (empDes)/dni.pdf'), [...archivos.keys()].join(','));
 
   r = await req('POST', '/api/empleados/desasignar', { as: 'admin', body: { empleadoId: 'empDes' } });
   report.check('desasignar sin destino -> 200', r.status === 200 && r.json?.ok === true && r.json.dryRun === false, `status=${r.status} ${JSON.stringify(r.json?.error || '')}`);
@@ -397,13 +406,107 @@ function perfil(nombreCompleto, dni, registro, patenteActual, id) {
   report.check('todos los espejos quedan sin chofer', [vehOriDes, vehViejaDes].every(v => v.chofer === '' && v.dni === '' && v.empleadoId === undefined && v.documentacion?.dni?.sinChofer === true && v.documentacion?.registro?.noVence === true), JSON.stringify([vehOriDes, vehViejaDes]));
   report.check('legacy conductorHabitual tambien se limpia', vehViejaDes?.conductorHabitual === '', String(vehViejaDes?.conductorHabitual));
   report.check('historial se cierra', fake.dump('employees/empDes/historial').every(h => !!h.hasta), JSON.stringify(fake.dump('employees/empDes/historial')));
-  report.check('PDF se archiva en la carpeta del empleado', Buffer.from(archivos.get('PATENTE/EMPLEADOS/empDes/dni.pdf') || '', 'base64').toString() === 'DNI-ORIA', [...archivos.keys()].join(','));
-  report.check('PDF anterior se conserva como respaldo', [...archivos.keys()].some(k => /^PATENTE\/EMPLEADOS\/empDes\/dni_al .*_VIEJA\.pdf$/.test(k)) && Buffer.from(archivos.get([...archivos.keys()].find(k => /^PATENTE\/EMPLEADOS\/empDes\/dni_al .*_VIEJA\.pdf$/.test(k))) || '', 'base64').toString() === 'DNI-VIEJA', [...archivos.keys()].join(','));
+  report.check('PDF se archiva en la carpeta del empleado (con nombre y codigo)', Buffer.from(archivos.get('PATENTE/EMPLEADOS/Ana Sola (empDes)/dni.pdf') || '', 'base64').toString() === 'DNI-ORIA', [...archivos.keys()].join(','));
+  report.check('PDF anterior se conserva como respaldo', [...archivos.keys()].some(k => /^PATENTE\/EMPLEADOS\/Ana Sola \(empDes\)\/dni_al .*_VIEJA\.pdf$/.test(k)) && Buffer.from(archivos.get([...archivos.keys()].find(k => /^PATENTE\/EMPLEADOS\/Ana Sola \(empDes\)\/dni_al .*_VIEJA\.pdf$/.test(k))) || '', 'base64').toString() === 'DNI-VIEJA', [...archivos.keys()].join(','));
   report.check('PDFs salen de las patentes', !archivos.has('PATENTE/ORIA/dni.pdf') && !archivos.has('PATENTE/VIEJA/dni.pdf') && !archivos.has('PATENTE/ORIA/registro.pdf') && !archivos.has('PATENTE/VIEJA/registro.pdf'), [...archivos.keys()].join(','));
-  report.check('metadata del perfil apunta a EMPLEADOS', perfilDes?.documentos?.dni?.ruta === 'PATENTE/EMPLEADOS/empDes/dni.pdf' && perfilDes?.documentos?.registro?.presente === true, JSON.stringify(perfilDes?.documentos));
+  report.check('metadata del perfil apunta a EMPLEADOS', perfilDes?.documentos?.dni?.ruta === 'PATENTE/EMPLEADOS/Ana Sola (empDes)/dni.pdf' && perfilDes?.documentos?.registro?.presente === true, JSON.stringify(perfilDes?.documentos));
 
   r = await req('POST', '/api/empleados/desasignar', { as: 'admin', body: { empleadoId: 'empDes', patente: 'NOEXISTE' } });
   report.check('desasignar de patente inexistente -> 409', r.status === 409, `status=${r.status}`);
+
+  report.section('CARPETAS CON NOMBRE Y COMPATIBILIDAD LEGADA');
+  limpiarDatos();
+  archivos.set('PATENTE/EMPLEADOS/qleg/dni.pdf', b64('DNI-LEG-Q'));
+  archivos.set('PATENTE/EMPLEADOS/qleg/registro.pdf', b64('REG-LEG-Q'));
+  const perfilLeg = perfil('Quiroz Legado', '333', 'R3', null, 'qleg');
+  perfilLeg.documentos = {
+    dni: { ruta: 'PATENTE/EMPLEADOS/qleg/dni.pdf', presente: false },
+    registro: { ruta: 'PATENTE/EMPLEADOS/qleg/registro.pdf', presente: false }
+  };
+  fake.seed('employees', 'qleg', perfilLeg);
+
+  archivos.set('PATENTE/EMPLEADOS/Paz Diaz (pnom)/dni.pdf', b64('DNI-PAZ'));
+  archivos.set('PATENTE/EMPLEADOS/Paz Diaz (pnom)/registro.pdf', b64('REG-PAZ'));
+  const perfilNom = perfil('Paz Diaz', '444', 'R4', null, 'pnom');
+  perfilNom.documentos = {
+    dni: { ruta: null, presente: false },
+    registro: { ruta: null, presente: false }
+  };
+  fake.seed('employees', 'pnom', perfilNom);
+  fake.seed('vehicles', 'vPaz', vehiculo('PZNOM', { interno: 'V200' }));
+
+  r = await req('GET', '/api/empleados', { as: 'user' });
+  const listQleg = r.json?.empleados?.find(e => e.id === 'qleg');
+  const listPnom = r.json?.empleados?.find(e => e.id === 'pnom');
+  report.check('listado marca presente en carpeta legada por ID aunque meta.presente sea false', listQleg?.documentos?.dni?.presente === true && listQleg?.documentos?.registro?.presente === true, JSON.stringify(listQleg?.documentos));
+  report.check('listado marca presente en carpeta Nombre (id) sin ruta en meta', listPnom?.documentos?.dni?.presente === true && listPnom?.documentos?.registro?.presente === true, JSON.stringify(listPnom?.documentos));
+
+  let httpDoc = await leerPdfHttp('pnom', 'dni');
+  report.check('descarga desde carpeta Nombre (id) sin ruta en meta', httpDoc.status === 200 && httpDoc.texto === 'DNI-PAZ', JSON.stringify(httpDoc));
+
+  r = await req('POST', '/api/empleados/mover', { as: 'admin', body: { empleadoId: 'pnom', patenteOrigen: '', patenteDestino: 'PZNOM' } });
+  report.check('asignar mueve PDFs desde carpeta Nombre (id) aunque meta.ruta sea null', r.status === 200 && Buffer.from(archivos.get('PATENTE/PZNOM/dni.pdf') || '', 'base64').toString() === 'DNI-PAZ' && !archivos.has('PATENTE/EMPLEADOS/Paz Diaz (pnom)/dni.pdf'), JSON.stringify([r.status, [...archivos.keys()]]));
+
+  fake.seed('vehicles', 'vQleg', vehiculo('PZLQ', { interno: 'V201' }));
+  r = await req('POST', '/api/empleados/mover', { as: 'admin', body: { empleadoId: 'qleg', patenteOrigen: '', patenteDestino: 'PZLQ' } });
+  report.check('asignar desde Sin asignar con carpeta legada mueve los PDFs a la patente', r.status === 200 && Buffer.from(archivos.get('PATENTE/PZLQ/dni.pdf') || '', 'base64').toString() === 'DNI-LEG-Q' && !archivos.has('PATENTE/EMPLEADOS/qleg/dni.pdf'), JSON.stringify([r.status, r.json]));
+
+  report.section('SUBIR PDF DE DNI Y REGISTRO');
+  limpiarDatos();
+  const pdfUp1 = '%PDF-1.4\nDNI-UPLOAD-1';
+  const pdfUp2 = '%PDF-1.4\nDNI-UPLOAD-2';
+
+  r = await req('POST', '/api/empleados/empUpS/documentos/dni/upload', { as: 'none', body: { nombre: 'dni.pdf', base64: b64(pdfUp1) } });
+  report.check('upload sin token -> 401', r.status === 401, `status=${r.status}`);
+  r = await req('POST', '/api/empleados/empUpS/documentos/dni/upload', { as: 'user', body: { nombre: 'dni.pdf', base64: b64(pdfUp1) } });
+  report.check('upload como Usuario -> 403', r.status === 403, `status=${r.status}`);
+
+  const perfilUpS = perfil('Pia Gomez', '555', 'RP1', null, 'empUpS');
+  perfilUpS.patenteActual = null;
+  perfilUpS.documentos.dni = { ruta: null, presente: false };
+  fake.seed('employees', 'empUpS', perfilUpS);
+
+  r = await req('POST', '/api/empleados/empUpS/documentos/seguro/upload', { as: 'admin', body: { nombre: 'seguro.pdf', base64: b64(pdfUp1) } });
+  report.check('upload tipo invalido -> 400', r.status === 400, `status=${r.status}`);
+  r = await req('POST', '/api/empleados/empUpS/documentos/dni/upload', { as: 'admin', body: { nombre: 'foto.png', base64: b64(pdfUp1) } });
+  report.check('upload extension no PDF -> 400', r.status === 400, `status=${r.status}`);
+  r = await req('POST', '/api/empleados/empUpS/documentos/dni/upload', { as: 'admin', body: { nombre: 'dni.pdf', base64: b64('esto no es pdf') } });
+  report.check('upload sin cabecera %PDF- -> 400', r.status === 400, `status=${r.status}`);
+  r = await req('POST', '/api/empleados/empUpS/documentos/dni/upload', { as: 'admin', body: { nombre: 'dni.pdf', base64: '' } });
+  report.check('upload vacio -> 400', r.status === 400, `status=${r.status}`);
+  r = await req('POST', '/api/empleados/noExiste/documentos/dni/upload', { as: 'admin', body: { nombre: 'dni.pdf', base64: b64(pdfUp1) } });
+  report.check('upload empleado inexistente -> 404', r.status === 404, `status=${r.status}`);
+
+  const rutaEmpUpS = 'PATENTE/EMPLEADOS/Pia Gomez (empUpS)/dni.pdf';
+  r = await req('POST', '/api/empleados/empUpS/documentos/dni/upload', { as: 'admin', body: { nombre: 'escaneo frente.pdf', base64: b64(pdfUp1) } });
+  const perfilDespUpS = fake.dump('employees').find(e => e.id === 'empUpS');
+  report.check('upload empleado Sin asignar guarda en Nombre (id)/dni.pdf y devuelve ruta', r.status === 200 && r.json?.ruta === rutaEmpUpS && archivos.get(rutaEmpUpS) === b64(pdfUp1), JSON.stringify([r.status, r.json]));
+  report.check('upload Sin asignar no cambia patenteActual, vencimiento ni creadoPor', perfilDespUpS?.patenteActual === null && perfilDespUpS?.vencimientoDNI === '01/01/2030' && perfilDespUpS?.creadoPor === 'Admin' && perfilDespUpS?.documentos?.dni?.presente === true, JSON.stringify(perfilDespUpS));
+
+  httpDoc = await leerPdfHttp('empUpS', 'dni');
+  report.check('GET documento devuelve el PDF recien subido', httpDoc.status === 200 && httpDoc.texto === pdfUp1, JSON.stringify(httpDoc));
+
+  r = await req('POST', '/api/empleados/empUpS/documentos/dni/upload', { as: 'admin', body: { nombre: 'dni.pdf', base64: b64(pdfUp2) } });
+  httpDoc = await leerPdfHttp('empUpS', 'dni');
+  report.check('reemplazo de PDF ya existente funciona y pisa el contenido', r.status === 200 && httpDoc.status === 200 && httpDoc.texto === pdfUp2, JSON.stringify([r.status, httpDoc.texto]));
+
+  const perfilUpA = perfil('Carlos Ruiz', '666', 'RC1', 'RUPAT', 'empUpA');
+  fake.seed('employees', 'empUpA', perfilUpA);
+  fake.seed('vehicles', 'vRUPAT', vehiculo('RUPAT', { chofer: 'Carlos Ruiz', empleadoId: 'empUpA', docsAdjuntos: { registro: { nombre: 'viejo.pdf' } } }));
+  await fake.db.collection('vehicles').doc('vRUPAT').collection('docsadjuntos').doc('registro').set({ bytes: Buffer.from('ADJUNTO-VIEJO') });
+  const pdfRegUp = '%PDF-1.4\nREG-RUPAT';
+  r = await req('POST', '/api/empleados/empUpA/documentos/registro/upload', { as: 'admin', body: { nombre: 'reg.pdf', base64: b64(pdfRegUp) } });
+  const vehUpA = fake.dump('vehicles').find(v => v.patente === 'RUPAT');
+  const subAdj = await fake.db.collection('vehicles').doc('vRUPAT').collection('docsadjuntos').doc('registro').get();
+  report.check('upload empleado asignado guarda en PATENTE/{patente}/ y limpia adjuntos viejos', r.status === 200 && r.json?.ruta === 'PATENTE/RUPAT/registro.pdf' && archivos.get('PATENTE/RUPAT/registro.pdf') === b64(pdfRegUp) && !vehUpA.docsAdjuntos?.registro && !subAdj.exists, JSON.stringify([r.status, vehUpA.docsAdjuntos]));
+  httpDoc = await leerPdfHttp('empUpA', 'registro');
+  report.check('GET registro del asignado lee el PDF subido de GitHub', httpDoc.status === 200 && httpDoc.texto === pdfRegUp, JSON.stringify(httpDoc));
+
+  const tokGuardado = process.env.GITHUB_TOKEN;
+  delete process.env.GITHUB_TOKEN;
+  r = await req('POST', '/api/empleados/empUpS/documentos/registro/upload', { as: 'admin', body: { nombre: 'registro.pdf', base64: b64('%PDF-1.4\nX') } });
+  process.env.GITHUB_TOKEN = tokGuardado;
+  report.check('upload sin GITHUB_TOKEN -> 503', r.status === 503, `status=${r.status}`);
 
   report.section('GUARDAS sinChofer EN REPORTES');
   limpiarDatos();
@@ -508,6 +611,15 @@ function perfil(nombreCompleto, dni, registro, patenteActual, id) {
   report.check('checkbox del modal dice solo "Activo" y explica como asignar', /<span class="text-sm text-slate-100">Activo<\/span>/.test(vistaEmpleados) && /botón <strong>Asignar<\/strong> o <strong>Trasladar<\/strong>/.test(vistaEmpleados), String(/botón <strong>Asignar<\/strong>/.test(vistaEmpleados)));
   report.check('dado de baja no ofrece botones Asignar/Trasladar', /if \(e\.activo !== false\) \{\s*if \(e\.patenteActual\)/.test(jsEmpleados), String(/if \(e\.activo !== false\)/.test(jsEmpleados)));
   report.check('selector ofrece filtro Dado de baja', /value="dadoBaja"/.test(vistaEmpleados), String(/value="dadoBaja"/.test(vistaEmpleados)));
+  report.check('UI tiene botones Subir e inputs de PDF para DNI y Registro',
+    /id="emp-doc-dni-subir"/.test(vistaEmpleados) && /id="emp-doc-registro-subir"/.test(vistaEmpleados) &&
+    /id="emp-file-dni"[^>]*accept="\.pdf,application\/pdf"/.test(vistaEmpleados) &&
+    /id="emp-file-registro"[^>]*accept="\.pdf,application\/pdf"/.test(vistaEmpleados) &&
+    /onclick="elegirDocumentoSubir\('dni'\)"/.test(vistaEmpleados) &&
+    /onclick="elegirDocumentoSubir\('registro'\)"/.test(vistaEmpleados),
+    'botones/inputs en EJS');
+  report.check('JS conecta subida PDF con la API /upload', /function subirDocumentoEmpleadoEmp\(/.test(jsEmpleados) && /\/upload`/.test(jsEmpleados) && /function elegirDocumentoSubir\(/.test(jsEmpleados), String(/subirDocumentoEmpleadoEmp/.test(jsEmpleados)));
+  report.check('botones Subir fuera del boton acordeon (no botones anidados)', !/<button[^>]*class="emp-doc-toggle"[^>]*>[\s\S]*?emp-doc-dni-subir/.test(vistaEmpleados.split('id="emp-doc-dni"')[0]), 'sin anidar');
 
   report.done();
 })().catch(e => { console.error(e); process.exit(1); });

@@ -15,6 +15,7 @@ function responderError(res, error) {
   if (error.code === 'NO_ENCONTRADO') return res.status(404).json({ error: error.message });
   if (error.code === 'CONFLICTO') return res.status(409).json({ error: error.message, conflictos: error.conflictos || [error.message] });
   if (error.code === 'VALIDACION') return res.status(400).json({ error: error.message });
+  if (error.code === 'NO_TOKEN') return res.status(503).json({ error: error.message });
   return res.status(500).json({ error: error.message });
 }
 
@@ -51,6 +52,22 @@ router.get('/:id/documentos/:tipo', verifyToken, async (req, res) => {
     res.set('Content-Disposition', `${descargar ? 'attachment' : 'inline'}; filename="${doc.nombre}"`);
     res.set('Cache-Control', 'no-store');
     return res.send(doc.buffer);
+  } catch (error) {
+    responderError(res, error);
+  }
+});
+
+router.post('/:id/documentos/:tipo/upload', verifyToken, requireAdmin, async (req, res) => {
+  try {
+    const resultado = await empleados.subirDocumentoEmpleado(
+      db,
+      req.params.id,
+      String(req.params.tipo || '').toLowerCase(),
+      req.body || {},
+      actor(req)
+    );
+    invalidarCachesRelacionados();
+    res.json(resultado);
   } catch (error) {
     responderError(res, error);
   }

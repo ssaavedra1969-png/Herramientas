@@ -158,6 +158,47 @@ global.fetch = async (url, opts = {}) => {
     assert.deepStrictEqual(arbolEmpleados.get('e1').sort(), ['dni.pdf', 'registro.pdf']);
   });
 
+  await t('carpetaEmpleado con nombre arma Nombre (codigo) y limpia caracteres', () => {
+    assert.strictEqual(gh.carpetaEmpleado('EPIEMfBjCy1jztfO52WG', 'Tolosa Cesar'), 'PATENTE/EMPLEADOS/Tolosa Cesar (EPIEMfBjCy1jztfO52WG)');
+    const conRaros = gh.carpetaEmpleado('e9', 'Pérez, Juan / N.');
+    assert.strictEqual(conRaros, 'PATENTE/EMPLEADOS/Perez, Juan N (e9)');
+    assert.strictEqual(gh.idDesdeCarpetaEmpleado(conRaros.split('/').pop()), 'e9');
+    assert.strictEqual(gh.rutaDocumentoEmpleado('e1', 'DNI', 'Juan Pérez'), 'PATENTE/EMPLEADOS/Juan Perez (e1)/dni.pdf');
+  });
+
+  await t('idDesdeCarpetaEmpleado soporta formato nuevo y legado', () => {
+    assert.strictEqual(gh.idDesdeCarpetaEmpleado('Tolosa Cesar (EPIEMfBjCy1jztfO52WG)'), 'EPIEMfBjCy1jztfO52WG');
+    assert.strictEqual(gh.idDesdeCarpetaEmpleado('VmLsPMvSn8P4KTH5V2gs'), 'VmLsPMvSn8P4KTH5V2gs');
+  });
+
+  await t('listarEmpleadosGlobal lee carpetas con nombre y fusiona legada', async () => {
+    const extras = [
+      { type: 'blob', path: 'PATENTE/EMPLEADOS/Juan Perez (e2)/dni.pdf' },
+      { type: 'blob', path: 'PATENTE/EMPLEADOS/Juan Perez (e2)/registro.pdf' },
+      { type: 'blob', path: 'PATENTE/EMPLEADOS/e2/dni.pdf' },
+      { type: 'blob', path: 'PATENTE/EMPLEADOS/Juan Perez (e2)/_originales/dni_viejo.pdf' }
+    ];
+    arbol.push(...extras);
+    try {
+      const arbolEmpleados = await gh.listarEmpleadosGlobal();
+      assert.ok(arbolEmpleados.has('e2'));
+      assert.deepStrictEqual(arbolEmpleados.get('e2').sort(), ['dni.pdf', 'dni.pdf', 'registro.pdf']);
+      assert.strictEqual(arbolEmpleados.has('e2)'), false);
+    } finally {
+      extras.forEach(() => arbol.pop());
+    }
+  });
+
+  await t('moverRuta a carpeta con espacios y parentesis codifica la URL', async () => {
+    reiniciar();
+    estado.archivos.set('PATENTE/AB123CD/dni.pdf', Buffer.from('DNI MOVIDO').toString('base64'));
+    const destino = 'PATENTE/EMPLEADOS/Juan Perez (e77)/dni.pdf';
+    const res = await gh.moverRuta('PATENTE/AB123CD/dni.pdf', destino, { tipoOrigen: 'dni', tipoDestino: 'dni' });
+    assert.strictEqual(res.ok, true);
+    assert.strictEqual(estado.archivos.get(destino), Buffer.from('DNI MOVIDO').toString('base64'));
+    assert.strictEqual(estado.llamadas.some(l => l.url.includes('/PATENTE/EMPLEADOS/Juan%20Perez')), true);
+  });
+
   await t('moverRuta escribe, verifica y solo despues borra el origen', async () => {
     reiniciar();
     const res = await gh.moverRuta(

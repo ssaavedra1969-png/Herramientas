@@ -149,7 +149,11 @@
                     <div class="emp-doc-actions no-print">
                       <button type="button" id="emp-doc-dni-ampliar" class="emp-btn">Ampliar / abrir</button>
                       <button type="button" id="emp-doc-dni-descargar" class="emp-btn" onclick="descargarDocumentoActual()">Descargar</button>
+                      <% if (currentUserData?.role === 'Admin') { %>
+                      <button type="button" id="emp-doc-dni-subir" class="emp-btn emp-btn--primary" onclick="elegirDocumentoSubir('dni')" title="Subir PDF de DNI">Subir</button>
+                      <% } %>
                     </div>
+                    <input type="file" id="emp-file-dni" accept=".pdf,application/pdf" class="hidden">
                     <p id="emp-doc-dni-mensaje" class="emp-doc-message"></p>
                   </div>
                 </div>
@@ -165,7 +169,11 @@
                     <div class="emp-doc-actions no-print">
                       <button type="button" id="emp-doc-registro-ampliar" class="emp-btn">Ampliar / abrir</button>
                       <button type="button" id="emp-doc-registro-descargar" class="emp-btn" onclick="descargarDocumentoActual()">Descargar</button>
+                      <% if (currentUserData?.role === 'Admin') { %>
+                      <button type="button" id="emp-doc-registro-subir" class="emp-btn emp-btn--primary" onclick="elegirDocumentoSubir('registro')" title="Subir PDF de Registro">Subir</button>
+                      <% } %>
                     </div>
+                    <input type="file" id="emp-file-registro" accept=".pdf,application/pdf" class="hidden">
                     <p id="emp-doc-registro-mensaje" class="emp-doc-message"></p>
                   </div>
                 </div>
