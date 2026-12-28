@@ -1,6 +1,16 @@
 # CHANGELOG — Sistema de Control de Mantenimiento
 
-Cambios registrados por sesión. Última actualización: 2026-12-26.
+Cambios registrados por sesión. Última actualización: 2026-12-28.
+
+## 2026-12-28 — Documentos de flota: NYR481, AA704LJ, AD957RY, AH919IQ y corrección de AI417ZZ (commits `e788513`, `634fe60`)
+
+- Se publicaron en `PATENTE/` y en `main` (push con deploy automático de Vercel) los PDF de `NYR481` (`vtv.pdf`, commit `e788513`), `AA704LJ` (`vtv.pdf`, `cedula.pdf`), `AD957RY` (`vtv.pdf`, `cedula.pdf`, `titulo.pdf`), `AH919IQ` (`seguro.pdf`, `vtv.pdf`, `cedula.pdf`, `titulo.pdf`) y `AI417ZZ` (el `seguro.pdf` ya corregido por el usuario y `vtv.pdf`, que en realidad es un **Certificado de Tipificación** hasta `01/01/2042`, más el borrado del backup viejo que hizo el usuario). Los `seguro.pdf` de `AA704LJ` y `AD957RY` ya habían subido por web en `d6da4b3` y `01e9e16`.
+- Directivas del usuario respetadas: `AH919IQ` ya estaba dado de alta (`vehicles/pptCw8TikE4uiKHDwRRa`, `V065`; el usuario cambió `patente` de `AH999IQ` a `AH919IQ`) → **no se renombró** la carpeta; `AI417ZZ` ya estaba corregido por el usuario → **no se tocó Firestore** y no se usó el `01/01/2042` de tipificación como vencimiento de VTV (queda `07/08/2027`). Regla *"las cedulas es raro que vensan"*: `documentacion.cedula = { noVence: true }` **sin** `fechaVencimiento` en `AA704LJ` (el PDF trae `10/11/2017` viejo, avisado), `AD957RY` (dorso *NO TIENE VENCIMIENTO*) y `AH919IQ` (`SIN VENCIMIENTO`).
+- Escrituras en Firestore vía Admin SDK (verificadas releyendo), con Timestamps a las `15:00:00.000Z` (12:00 ART, mismo criterio que `cargar-vencimientos.js`) y manteniendo sincronizados campo principal + `documentacion.<tipo>`:
+  - `AA704LJ` (`KBPwWieiJAbv4I0mxblL`): VTV `07/12/2027` (`vtv.fechaVencimiento` + `documentacion.vtv` con `noVence:false`), Cédula `noVence:true`. Seguro `07/04/2027` ya estaba.
+  - `AD957RY` (`sYPKsR5GEKf8p9F6Xb0c`): VTV `28/01/2027` (`vtv.fechaVencimiento` + `documentacion.vtv`), Cédula `noVence:true` (conserva `dni`/`registro` `sinChofer:true` y seguro `07/04/2027`). **La VTV vence en ~1 mes.**
+  - `AH919IQ` (`pptCw8TikE4uiKHDwRRa`): Seguro `07/04/2027` (`seguro` + `documentacion.seguro`), `documentacion.vtv` sincronizada a `28/08/2027`, Cédula `noVence:true`. No se cargó el `28/11/2026` del título (es de oblea RTO, la cédula dice sin vencimiento).
+- Sin cambios de código. Verificado contra GitHub API (`listarPatenteGlobal()` + `esDeTipo()`) y releído en Firestore. Detalle completo, referencias de código y pendientes (incluido que `AA704LJ` no tiene `titulo.pdf` y que `AA704LJ`/`AH919IQ` cuentan DNI/Registro faltantes por no tener flag `sinChofer` aunque estén sin chofer) en `documentacion/Update_2026.12.28_documentos-flota.md`.
 
 ## 2026-12-26 — Diagnóstico completo (solo lectura) de Empleados y dependencias
 
